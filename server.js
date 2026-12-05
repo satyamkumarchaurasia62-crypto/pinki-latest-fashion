@@ -7,7 +7,7 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-// 1. सही फोल्डर पाथ सेट करना (Capital 'Public')
+// 1. सही फोल्डर पाथ सेट करना
 app.use(express.static(path.join(__dirname, 'Public')));
 
 const emailOtpStore = {};
@@ -34,9 +34,6 @@ app.post('/send-email-otp', async (req, res) => {
     return res.status(500).json({ success: false, message: 'Server configuration error (API Key missing).' });
   }
 
-  const domainUrl = "https://pinkilatestfashions.in"; 
-  const logoFileName = "logo.png"; // यहाँ अपनी इमेज का नाम है
-
   try {
     await axios.post(
       'https://api.brevo.com/v3/smtp/email',
@@ -46,21 +43,16 @@ app.post('/send-email-otp', async (req, res) => {
         subject: "Your Verification Code - Pinki Latest Fashions",
         htmlContent: `
           <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;">
-            <div style="max-width: 500px; margin: 0 auto; background: #ffffff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center;">
-              
-              <!-- यहाँ लोगो इमेज सेट की गई है -->
-              <img src="${domainUrl}/${logoFileName}" alt="Pinki Latest Fashions" style="max-width: 140px; height: auto; margin-bottom: 15px; border-radius: 4px;">
-              
-              <p style="color: #666; font-size: 14px; margin-top: 0;">pinkilatestfashions.in</p>
+            <div style="max-width: 500px; margin: 0 auto; background: #ffffff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+              <h2 style="color: #db2777; text-align: center; margin-bottom: 5px;">Pinki Latest Fashions</h2>
+              <p style="text-align: center; color: #666; font-size: 14px; margin-top: 0;">pinkilatestfashions.in</p>
               <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
-              <p style="font-size: 16px; color: #333; text-align: left;">Hello,</p>
-              <p style="font-size: 16px; color: #333; text-align: left;">Thank you for registering with Pinki Latest Fashions. Please use the One-Time Password (OTP) below to verify your account:</p>
-              
+              <p style="font-size: 16px; color: #333;">Hello,</p>
+              <p style="font-size: 16px; color: #333;">Thank you for registering with Pinki Latest Fashions. Please use the One-Time Password (OTP) below to verify your account:</p>
               <div style="text-align: center; margin: 30px 0;">
                 <span style="font-size: 32px; font-weight: bold; background: #fdf2f8; color: #db2777; padding: 12px 25px; border-radius: 6px; letter-spacing: 4px; display: inline-block;">${otp}</span>
               </div>
-              
-              <p style="font-size: 14px; color: #666; text-align: left;">This OTP is valid for 5 minutes. Do not share this code with anyone.</p>
+              <p style="font-size: 14px; color: #666;">This OTP is valid for 5 minutes. Do not share this code with anyone.</p>
               <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
               <p style="font-size: 12px; color: #999; text-align: center;">© 2026 Pinki Latest Fashions. All rights reserved.</p>
             </div>
