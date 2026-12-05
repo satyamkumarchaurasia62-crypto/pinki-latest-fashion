@@ -3,10 +3,10 @@ const axios = require('axios');
 const admin = require('firebase-admin');
 const cors = require('cors');
 
-// Firebase Admin SDK इनिशियलाइज करें
+// Firebase Admin SDK को Project ID के साथ इनिशियलाइज करें ताकि Render पर कोई एरर न आए
 if (!admin.apps.length) {
   admin.initializeApp({
-    credential: admin.credential.applicationDefault() // या अपनी serviceAccount.json फाइल का पाथ दें
+    projectId: "pinki-latest-fashions"
   });
 }
 const db = admin.firestore();
@@ -45,7 +45,7 @@ app.post('/send-otp', async (req, res) => {
       numbers: phoneNumber
     }, {
       headers: {
-        'authorization': VJ57jGle46OmkLfuTu0dSi4s9gApIKK2qmr8iK7qBL29fVyOuS0r8MwDLN2dDmlsEQXL4MkReaySfkC3,
+        'authorization': FAST2SMS_API_KEY,
         'Content-Type': 'application/json'
       }
     });
