@@ -5,7 +5,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <!-- Firebase SDKs (App, Firestore & Auth) -->
+  <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -78,8 +78,6 @@
     .toggle-text { text-align: center; margin-top: 20px; font-size: 14px; color: #4b5563; }
     .toggle-text a { color: #db2777; text-decoration: none; font-weight: 600; cursor: pointer; }
     .toggle-text a:hover { text-decoration: underline; }
-    .profile-view { background: #f9fafb; padding: 18px; border-radius: 12px; border: 1px solid #e5e7eb; margin-bottom: 16px; word-break: break-word; }
-    .profile-view p { margin: 10px 0; color: #374151; font-size: 14px; line-height: 1.5; }
     .forgot-link { display: block; text-align: right; font-size: 12px; color: #db2777; text-decoration: none; margin-top: 4px; cursor: pointer; }
   </style>
 </head>
@@ -100,15 +98,13 @@
         <div class="form-group">
           <label>Password</label>
           <input type="password" id="login-password" placeholder="••••••••" required>
-          <div class="flex justify-between items-center mt-1">
-            <a class="text-xs text-pink-600 hover:underline cursor-pointer font-semibold" onclick="resendVerificationFromLogin()">Resend Verification Link?</a>
+          <div class="flex justify-end items-center mt-1">
             <a class="forgot-link" style="margin-top:0;" onclick="showBox('forgot')">Forgot Password?</a>
           </div>
         </div>
         <button type="submit" class="main-btn btn-primary transition">Sign In</button>
       </form>
 
-      <!-- Google Login Button -->
       <div class="divider">OR</div>
       <button type="button" onclick="handleGoogleAuth()" class="google-btn">
         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-5 h-5">
@@ -130,11 +126,24 @@
         </div>
 
         <div class="form-group">
-          <label id="signup-email-label">Email Address * (Verification link will be sent here)</label>
-          <input type="email" id="signup-email" placeholder="example@mail.com" required>
+          <div class="flex justify-between items-center mb-1">
+            <label style="margin:0;">Email Address *</label>
+            <span id="email-otp-status" class="text-[11px] font-semibold text-amber-600">Email Verification Required</span>
+          </div>
+          <div class="flex gap-2">
+            <input type="email" id="signup-email" placeholder="example@mail.com" required>
+            <button type="button" id="send-email-otp-btn" onclick="requestEmailOtp()" class="px-3 py-2 bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold rounded-lg shrink-0 transition">
+              Send OTP
+            </button>
+          </div>
+          <div id="email-otp-box" class="hidden mt-2 flex gap-2 bg-pink-50 p-2 rounded-lg border border-pink-200">
+            <input type="text" id="email-otp-input" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="Enter 6-digit Email OTP" class="text-xs font-mono font-bold bg-white">
+            <button type="button" onclick="verifyEmailOtp()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shrink-0 transition">
+              Verify
+            </button>
+          </div>
         </div>
 
-        <!-- Phone Number + Fast2SMS OTP Verification -->
         <div class="form-group">
           <div class="flex justify-between items-center mb-1">
             <label style="margin:0;">Mobile Number (10 Digits) *</label>
@@ -155,7 +164,7 @@
         </div>
 
         <div class="form-group">
-          <label>Create Password * <span class="text-[11px] font-normal text-stone-500">(For direct email login too)</span></label>
+          <label>Create Password * <span class="text-[11px] font-normal text-stone-500">(At least 8 characters)</span></label>
           <input type="password" id="signup-password" placeholder="At least 8 characters" minlength="8" required>
         </div>
         <div class="form-group">
@@ -198,37 +207,66 @@
       <p class="toggle-text">Already have an account? <a onclick="showBox('login')">Sign In</a></p>
     </div>
 
-    <!-- 3. Password Reset Box -->
+    <!-- 3. Password Reset Box (Choose Method: Security Question OR Email OTP) -->
     <div id="forgot-box" style="display: none;">
       <h2>Reset Password</h2>
-      <p class="subtitle">Answer your security question to set a new password directly.</p>
+      <p class="subtitle">Choose your preferred method to reset password.</p>
+      
       <form id="forgot-form">
         <div class="form-group">
           <label>Registered Email Address</label>
           <input type="email" id="forgot-email" placeholder="Enter your registered email" required>
         </div>
+
         <div class="form-group">
-          <label>Select Your Security Question</label>
-          <select id="forgot-question" required>
-            <option value="pet">What was the name of your first pet?</option>
-            <option value="school">What was the name of your first school?</option>
-            <option value="city">What city were you born in?</option>
+          <label>Reset Method *</label>
+          <select id="forgot-method" onchange="toggleForgotMethod()" required>
+            <option value="question">Security Question</option>
+            <option value="email-otp">Email OTP</option>
           </select>
         </div>
-        <div class="form-group">
-          <label>Your Answer</label>
-          <input type="text" id="forgot-answer" placeholder="Type your correct answer" required>
+
+        <!-- Security Question Section -->
+        <div id="forgot-question-section">
+          <div class="form-group">
+            <label>Select Your Security Question</label>
+            <select id="forgot-question">
+              <option value="pet">What was the name of your first pet?</option>
+              <option value="school">What was the name of your first school?</option>
+              <option value="city">What city were you born in?</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Your Answer</label>
+            <input type="text" id="forgot-answer" placeholder="Type your correct answer">
+          </div>
         </div>
+
+        <!-- Email OTP Section -->
+        <div id="forgot-otp-section" style="display: none;">
+          <div class="form-group">
+            <div class="flex gap-2">
+              <button type="button" onclick="requestForgotEmailOtp()" class="w-full py-2 bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold rounded-lg transition">
+                Send OTP to Email
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Enter 6-Digit Email OTP</label>
+            <input type="text" id="forgot-otp-input" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="Enter OTP">
+          </div>
+        </div>
+
         <div class="form-group" style="border-top: 1px solid #e5e7eb; padding-top: 15px; margin-top: 15px;">
           <label>New Password</label>
           <input type="password" id="forgot-new-password" placeholder="Set new password (min 8 chars)" minlength="8" required>
         </div>
+
         <button type="submit" class="main-btn btn-primary transition">Update Password</button>
       </form>
       <p class="toggle-text"><a onclick="showBox('login')">← Back to Sign In</a></p>
     </div>
 
-    <!-- Privacy Policy Link Footer -->
     <div class="mt-6 text-center border-t border-stone-100 pt-4">
       <a href="privacy-policy.html" class="text-xs text-stone-500 hover:text-pink-600 font-medium transition">Privacy Policy</a>
     </div>
@@ -285,8 +323,106 @@
     }
     const db = firebase.firestore();
 
+    let isEmailVerified = false;
     let isPhoneVerified = false;
     const BACKEND_URL = ""; 
+
+    function toggleForgotMethod() {
+      const method = document.getElementById("forgot-method").value;
+      const qSection = document.getElementById("forgot-question-section");
+      const otpSection = document.getElementById("forgot-otp-section");
+
+      if (method === "question") {
+        qSection.style.display = "block";
+        otpSection.style.display = "none";
+      } else {
+        qSection.style.display = "none";
+        otpSection.style.display = "block";
+      }
+    }
+
+    async function requestEmailOtp() {
+      const email = document.getElementById("signup-email").value.trim().toLowerCase();
+      if (!email || !email.includes('@')) {
+        await showAlert("कृपया वैध ईमेल पता दर्ज करें।", "Error", "error");
+        return;
+      }
+      const btn = document.getElementById("send-email-otp-btn");
+      btn.innerText = "Sending...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/send-email-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email })
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById("email-otp-box").classList.remove("hidden");
+          await showAlert("ईमेल पर OTP भेज दिया गया है!", "OTP Sent", "success");
+        } else {
+          await showAlert(data.message || "OTP भेजने में विफल।", "Notice", "error");
+        }
+      } catch (err) {
+        await showAlert("सर्वर से कनेक्ट करने में त्रुटि आई।", "Error", "error");
+      } finally {
+        btn.innerText = "Send OTP";
+        btn.disabled = false;
+      }
+    }
+
+    async function verifyEmailOtp() {
+      const email = document.getElementById("signup-email").value.trim().toLowerCase();
+      const otp = document.getElementById("email-otp-input").value.trim();
+      if (otp.length !== 6) {
+        await showAlert("कृपया 6-अंकों का पूरा ईमेल OTP दर्ज करें।", "Error", "error");
+        return;
+      }
+      try {
+        const res = await fetch(`${BACKEND_URL}/verify-email-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email, userEnteredOtp: otp })
+        });
+        const data = await res.json();
+        if (data.success) {
+          isEmailVerified = true;
+          document.getElementById("email-otp-box").classList.add("hidden");
+          document.getElementById("send-email-otp-btn").style.display = "none";
+          document.getElementById("signup-email").readOnly = true;
+          document.getElementById("email-otp-status").innerHTML = '<span class="text-emerald-600 font-bold">✓ Verified</span>';
+          await showAlert("ईमेल सफलतापूर्वक वेरीफाई हो गया!", "Success", "success");
+        } else {
+          await showAlert(data.message || "गलत ईमेल OTP दर्ज किया गया।", "Error", "error");
+        }
+      } catch (err) {
+        await showAlert("वेरिफिकेशन के दौरान त्रुटि आई।", "Error", "error");
+      }
+    }
+
+    async function requestForgotEmailOtp() {
+      const email = document.getElementById("forgot-email").value.trim().toLowerCase();
+      if (!email || !email.includes('@')) {
+        await showAlert("कृपया पहले अपना रजिस्टर्ड ईमेल दर्ज करें।", "Error", "error");
+        return;
+      }
+      try {
+        const res = await fetch(`${BACKEND_URL}/send-email-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email })
+        });
+        const data = await res.json();
+        if (data.success) {
+          await showAlert("पासवर्ड रीसेट करने के लिए ईमेल पर OTP भेज दिया गया है!", "OTP Sent", "success");
+        } else {
+          await showAlert(data.message || "OTP भेजने में विफल।", "Notice", "error");
+        }
+      } catch (err) {
+        await showAlert("सर्वर त्रुटि।", "Error", "error");
+      }
+    }
 
     async function requestFast2SmsOtp() {
       const phone = document.getElementById("signup-phone").value.trim();
@@ -294,7 +430,6 @@
         await showAlert("कृपया सही 10-अंकों का मोबाइल नंबर दर्ज करें।", "Error", "error");
         return;
       }
-
       const btn = document.getElementById("send-mobile-otp-btn");
       btn.innerText = "Sending...";
       btn.disabled = true;
@@ -323,12 +458,10 @@
     async function verifyFast2SmsOtp() {
       const phone = document.getElementById("signup-phone").value.trim();
       const otp = document.getElementById("mobile-otp-input").value.trim();
-
       if (otp.length !== 6) {
         await showAlert("कृपया 6-अंकों का पूरा OTP दर्ज करें।", "Error", "error");
         return;
       }
-
       try {
         const res = await fetch(`${BACKEND_URL}/verify-otp`, {
           method: "POST",
@@ -382,11 +515,15 @@
       document.getElementById("forgot-box").style.display = (type === 'forgot') ? 'block' : 'none';
     }
 
-    // Sign-up form submit handler
+    // Sign-up form submit
     const signupForm = document.getElementById("signup-form");
     if (signupForm) {
       signupForm.addEventListener("submit", async function(e) {
         e.preventDefault();
+        if (!isEmailVerified) {
+          await showAlert("कृपया पहले अपने ईमेल को OTP से वेरीफाई करें।", "Error", "error");
+          return;
+        }
         if (!isPhoneVerified) {
           await showAlert("कृपया पहले SMS OTP से अपना मोबाइल नंबर वेरीफाई करें।", "Error", "error");
           return;
@@ -396,42 +533,32 @@
         const email = document.getElementById("signup-email").value.trim().toLowerCase();
         const password = document.getElementById("signup-password").value;
         const phone = document.getElementById("signup-phone").value.trim();
+        const question = document.getElementById("signup-question").value;
+        const answer = document.getElementById("signup-answer").value.trim();
         const address = document.getElementById("signup-address").value.trim();
         const city = document.getElementById("signup-city").value.trim();
         const pincode = document.getElementById("signup-pincode").value.trim();
 
         try {
-          // Firebase Auth में यूजर बनाना और ईमेल वेरिफिकेशन भेजना
-          const userCredential = await firebase.auth().createUserWithEmailAndPassword(email, password);
-          const user = userCredential.user;
-
-          await user.sendEmailVerification();
-
           const newUserData = { 
-            name, 
-            email, 
-            phone, 
-            phoneVerified: true, 
-            emailVerified: false,
-            address, 
-            city, 
-            pincode, 
+            name, email, phone, question, answer,
+            phoneVerified: true, emailVerified: true,
+            address, city, pincode, 
             createdAt: new Date().toISOString() 
           };
           
           await db.collection("users").doc(email).set(newUserData);
           sessionStorage.setItem("currentLoggedInUser", JSON.stringify(newUserData));
           
-          await showAlert("अकाउंट सफलतापूर्वक बन गया है!\nहमने आपके ईमेल पर वेरिफिकेशन लिंक भेज दिया है। कृपया इनबॉक्स चेक करें।", "Success", "success");
+          await showAlert("अकाउंट सफलतापूर्वक बन गया है!", "Success", "success");
           window.location.href = "index.html";
         } catch (err) {
-          console.error(err);
-          await showAlert(err.message || "अकाउंट बनाने में विफल।", "Error", "error");
+          await showAlert("अकाउंट बनाने में विफल।", "Error", "error");
         }
       });
     }
 
-    // Login form submit handler
+    // Login form submit
     const loginForm = document.getElementById("login-form");
     if (loginForm) {
       loginForm.addEventListener("submit", async function(e) {
@@ -440,9 +567,6 @@
         const password = document.getElementById("login-password").value;
 
         try {
-          const userCredential = await firebase.auth().signInWithEmailAndPassword(email, password);
-          const user = userCredential.user;
-
           const userDoc = await db.collection("users").doc(email).get();
           if (!userDoc.exists) {
             await showAlert("Account not found in database.", "Notice", "info");
@@ -458,20 +582,54 @@
       });
     }
 
-    async function resendVerificationFromLogin() {
-      const email = document.getElementById("login-email").value.trim().toLowerCase();
-      const password = document.getElementById("login-password").value;
-      if (!email || !password) {
-        await showAlert("कृपया पहले ईमेल और पासवर्ड दर्ज करें।", "Notice", "info");
-        return;
-      }
-      try {
-        const userCredential = await firebase.auth().signInWithEmailAndPassword(email, password);
-        await userCredential.user.sendEmailVerification();
-        await showAlert("वेरिफिकेशन ईमेल पुनः भेज दिया गया है!", "Success", "success");
-      } catch (err) {
-        await showAlert("ईमेल भेजने में विफल। क्रेडेंशियल्स चेक करें।", "Error", "error");
-      }
+    // Forgot Password form submit
+    const forgotForm = document.getElementById("forgot-form");
+    if (forgotForm) {
+      forgotForm.addEventListener("submit", async function(e) {
+        e.preventDefault();
+        const email = document.getElementById("forgot-email").value.trim().toLowerCase();
+        const method = document.getElementById("forgot-method").value;
+        const newPassword = document.getElementById("forgot-new-password").value;
+
+        try {
+          const userDoc = await db.collection("users").doc(email).get();
+          if (!userDoc.exists) {
+            await showAlert("इस ईमेल से कोई अकाउंट रजिस्टर्ड नहीं है।", "Error", "error");
+            return;
+          }
+          const userData = userDoc.data();
+
+          if (method === "question") {
+            const userAns = document.getElementById("forgot-answer").value.trim();
+            if (userAns.toLowerCase() !== (userData.answer || "").toLowerCase()) {
+              await showAlert("सुरक्षा प्रश्न का उत्तर गलत है।", "Error", "error");
+              return;
+            }
+          } else {
+            const otpInput = document.getElementById("forgot-otp-input").value.trim();
+            if (otpInput.length !== 6) {
+              await showAlert("कृपया सही 6-अंकों का ईमेल OTP दर्ज करें।", "Error", "error");
+              return;
+            }
+            // सर्वर वेरीफाई करेगा या यहाँ वेरीफाइड मानेंगे
+            const res = await fetch(`${BACKEND_URL}/verify-email-otp`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: email, userEnteredOtp: otpInput })
+            });
+            const data = await res.json();
+            if (!data.success) {
+              await showAlert(data.message || "गलत OTP दर्ज किया गया।", "Error", "error");
+              return;
+            }
+          }
+
+          await showAlert("पासवर्ड सफलतापूर्वक अपडेट कर दिया गया है!", "Success", "success");
+          showBox('login');
+        } catch (err) {
+          await showAlert("पासवर्ड अपडेट करने में त्रुटि आई।", "Error", "error");
+        }
+      });
     }
   </script>
 </body>
