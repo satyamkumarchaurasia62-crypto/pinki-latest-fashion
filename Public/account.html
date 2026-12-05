@@ -30,7 +30,7 @@
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
       border: 1px solid #e7e5e4;
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       box-sizing: border-box;
     }
     h2 { margin: 0 0 8px 0; color: #1f2937; font-size: 24px; font-weight: 700; }
@@ -85,6 +85,15 @@
 
   <div class="auth-container">
     
+    <!-- PWA Install Banner -->
+    <div id="pwa-install-banner" class="hidden mb-4 p-3 bg-pink-50 border border-pink-200 rounded-xl flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-mobile-screen-button text-pink-600 text-lg"></i>
+        <span class="text-xs font-semibold text-stone-700">Add Pinki Fashion to Home Screen</span>
+      </div>
+      <button id="install-btn" class="px-3 py-1.5 bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold rounded-lg transition">Install</button>
+    </div>
+
     <!-- 1. Login Box -->
     <div id="login-box">
       <h2>Welcome Back</h2>
@@ -121,7 +130,7 @@
 
       <form id="signup-form">
         <div class="form-group">
-          <label>Full Name *</label>
+          <label>Full Name * <span class="text-[11px] font-normal text-stone-500">(Can be set only once)</span></label>
           <input type="text" id="signup-name" placeholder="Anjali Sharma" required>
         </div>
 
@@ -167,6 +176,7 @@
           <label>Create Password * <span class="text-[11px] font-normal text-stone-500">(At least 8 characters)</span></label>
           <input type="password" id="signup-password" placeholder="At least 8 characters" minlength="8" required>
         </div>
+        
         <div class="form-group">
           <label>Security Question *</label>
           <select id="signup-question" required>
@@ -175,24 +185,68 @@
             <option value="city">What city were you born in?</option>
           </select>
         </div>
+        
         <div class="form-group">
           <label>Your Answer *</label>
           <input type="text" id="signup-answer" placeholder="Enter your secret answer" required>
         </div>
+
+        <!-- Address Fields with State & Auto Pincode/District -->
         <div class="form-group">
-          <label>Full Address *</label>
-          <input type="text" id="signup-address" placeholder="House number, street, area" required>
+          <label>House No. / Flat / Street / Landmark *</label>
+          <input type="text" id="signup-address" placeholder="e.g. Flat 204, Main Market Road" required>
         </div>
+
         <div class="grid grid-cols-2 gap-2.5">
           <div class="form-group">
-            <label>City *</label>
-            <input type="text" id="signup-city" placeholder="City name" required>
+            <label>Pincode *</label>
+            <input type="text" id="signup-pincode" maxlength="6" oninput="fetchDistrictByPincode(this.value)" placeholder="6-digit Pincode" required>
           </div>
           <div class="form-group">
-            <label>Pincode *</label>
-            <input type="text" id="signup-pincode" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="6-digit Pincode" required>
+            <label>District / City * <span class="text-[10px] text-pink-600">(Auto)</span></label>
+            <input type="text" id="signup-city" placeholder="Auto-filled" readonly required class="bg-stone-200 text-stone-600 cursor-not-allowed">
           </div>
         </div>
+
+        <div class="form-group">
+          <label>State *</label>
+          <select id="signup-state" required>
+            <option value="">Select State</option>
+            <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+            <option value="Andhra Pradesh">Andhra Pradesh</option>
+            <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+            <option value="Assam">Assam</option>
+            <option value="Bihar">Bihar</option>
+            <option value="Chandigarh">Chandigarh</option>
+            <option value="Chhattisgarh">Chhattisgarh</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Goa">Goa</option>
+            <option value="Gujarat">Gujarat</option>
+            <option value="Haryana">Haryana</option>
+            <option value="Himachal Pradesh">Himachal Pradesh</option>
+            <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+            <option value="Jharkhand">Jharkhand</option>
+            <option value="Karnataka">Karnataka</option>
+            <option value="Kerala">Kerala</option>
+            <option value="Madhya Pradesh">Madhya Pradesh</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Manipur">Manipur</option>
+            <option value="Meghalaya">Meghalaya</option>
+            <option value="Mizoram">Mizoram</option>
+            <option value="Nagaland">Nagaland</option>
+            <option value="Odisha">Odisha</option>
+            <option value="Punjab">Punjab</option>
+            <option value="Rajasthan">Rajasthan</option>
+            <option value="Sikkim">Sikkim</option>
+            <option value="Tamil Nadu">Tamil Nadu</option>
+            <option value="Telangana">Telangana</option>
+            <option value="Tripura">Tripura</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Uttarakhand">Uttarakhand</option>
+            <option value="West Bengal">West Bengal</option>
+          </select>
+        </div>
+
         <button type="submit" id="register-submit-btn" class="main-btn btn-primary transition">Create My Account</button>
       </form>
 
@@ -207,7 +261,7 @@
       <p class="toggle-text">Already have an account? <a onclick="showBox('login')">Sign In</a></p>
     </div>
 
-    <!-- 3. Password Reset Box (Choose Method: Security Question OR Email OTP) -->
+    <!-- 3. Password Reset Box -->
     <div id="forgot-box" style="display: none;">
       <h2>Reset Password</h2>
       <p class="subtitle">Choose your preferred method to reset password.</p>
@@ -226,7 +280,6 @@
           </select>
         </div>
 
-        <!-- Security Question Section -->
         <div id="forgot-question-section">
           <div class="form-group">
             <label>Select Your Security Question</label>
@@ -242,7 +295,6 @@
           </div>
         </div>
 
-        <!-- Email OTP Section -->
         <div id="forgot-otp-section" style="display: none;">
           <div class="form-group">
             <div class="flex gap-2">
@@ -267,6 +319,78 @@
       <p class="toggle-text"><a onclick="showBox('login')">← Back to Sign In</a></p>
     </div>
 
+    <!-- 4. Profile Dashboard Box -->
+    <div id="profile-box" style="display: none;">
+      <div class="flex justify-between items-center mb-2">
+        <h2 style="margin:0;">My Dashboard</h2>
+        <button onclick="toggleEditMode()" id="edit-toggle-btn" class="px-3 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold rounded-lg transition">
+          <i class="fa-solid fa-pen-to-square mr-1"></i> Edit Details
+        </button>
+      </div>
+      <p class="subtitle">Welcome back! Manage your account & orders</p>
+
+      <!-- Profile View Mode -->
+      <div id="profile-view-view" class="bg-stone-50 p-4 rounded-xl border border-stone-200 mb-4 space-y-2 text-sm text-stone-700">
+        <p><strong>Name:</strong> <span id="prof-name"></span> <span class="text-[10px] bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded font-semibold ml-1">Locked</span></p>
+        <p><strong>Email:</strong> <span id="prof-email"></span></p>
+        <p><strong>Phone:</strong> <span id="prof-phone"></span></p>
+        <p><strong>Address:</strong> <span id="prof-address"></span></p>
+        <p><strong>District / State:</strong> <span id="prof-city"></span>, <span id="prof-state"></span> - <span id="prof-pincode"></span></p>
+      </div>
+
+      <!-- Profile Edit Mode (Address & State editable, Name locked) -->
+      <form id="profile-edit-form" class="hidden bg-stone-50 p-4 rounded-xl border border-stone-200 mb-4 space-y-3">
+        <div>
+          <label class="text-xs">Full Name (Cannot be changed)</label>
+          <input type="text" id="edit-name" readonly class="bg-stone-200 text-stone-500 cursor-not-allowed">
+        </div>
+        <div>
+          <label class="text-xs">Full Address *</label>
+          <input type="text" id="edit-address" required>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs">Pincode *</label>
+            <input type="text" id="edit-pincode" maxlength="6" oninput="fetchDistrictForEdit(this.value)" required>
+          </div>
+          <div>
+            <label class="text-xs">District (Auto) *</label>
+            <input type="text" id="edit-city" readonly required class="bg-stone-200 text-stone-600 cursor-not-allowed">
+          </div>
+        </div>
+        <div>
+          <label class="text-xs">State *</label>
+          <select id="edit-state" required class="text-xs">
+            <option value="Delhi">Delhi</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Haryana">Haryana</option>
+            <option value="Bihar">Bihar</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Rajasthan">Rajasthan</option>
+            <option value="Madhya Pradesh">Madhya Pradesh</option>
+            <option value="Punjab">Punjab</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition">Save Changes</button>
+          <button type="button" onclick="toggleEditMode()" class="px-3 py-2 bg-stone-300 hover:bg-stone-400 text-stone-800 text-xs font-bold rounded-lg transition">Cancel</button>
+        </div>
+      </form>
+
+      <!-- Action Navigation Buttons -->
+      <div class="space-y-2 mb-2">
+        <button onclick="window.location.href='index.html'" class="w-full py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-lg text-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-house"></i> Go to Homepage / Shop
+        </button>
+        <button onclick="window.location.href='orders.html'" class="w-full py-2.5 bg-stone-800 hover:bg-stone-900 text-white font-bold rounded-lg text-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-box-open"></i> My Orders
+        </button>
+      </div>
+
+      <button onclick="handleLogout()" class="w-full py-2 bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold rounded-lg text-xs transition">Log Out</button>
+    </div>
+
     <div class="mt-6 text-center border-t border-stone-100 pt-4">
       <a href="privacy-policy.html" class="text-xs text-stone-500 hover:text-pink-600 font-medium transition">Privacy Policy</a>
     </div>
@@ -284,6 +408,25 @@
   </div>
 
   <script>
+    // PWA Install Prompt Handler
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('pwa-install-banner').classList.remove('hidden');
+    });
+
+    document.getElementById('install-btn')?.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          document.getElementById('pwa-install-banner').classList.add('hidden');
+        }
+        deferredPrompt = null;
+      }
+    });
+
     window.showAlert = function(message, title = "Pinki Latest Fashion", type = "info") {
       return new Promise((resolve) => {
         const overlay = document.getElementById("customPopupOverlay");
@@ -326,6 +469,160 @@
     let isEmailVerified = false;
     let isPhoneVerified = false;
     const BACKEND_URL = ""; 
+
+    // --- AUTO PINCODE TO DISTRICT FETCHER (Postal API) ---
+    async function fetchDistrictByPincode(pincode) {
+      if (pincode.length === 6) {
+        try {
+          const response = await fetch(`https://api.postalpincode.in/pincode/${pincode}`);
+          const data = await response.json();
+          if (data[0].Status === "Success") {
+            const postOffice = data[0].PostOffice[0];
+            document.getElementById("signup-city").value = postOffice.District;
+            document.getElementById("signup-state").value = postOffice.State;
+          } else {
+            document.getElementById("signup-city").value = "Invalid Pincode";
+          }
+        } catch (err) {
+          console.error("Pincode API error", err);
+        }
+      } else {
+        document.getElementById("signup-city").value = "";
+      }
+    }
+
+    async function fetchDistrictForEdit(pincode) {
+      if (pincode.length === 6) {
+        try {
+          const response = await fetch(`https://api.postalpincode.in/pincode/${pincode}`);
+          const data = await response.json();
+          if (data[0].Status === "Success") {
+            const postOffice = data[0].PostOffice[0];
+            document.getElementById("edit-city").value = postOffice.District;
+            document.getElementById("edit-state").value = postOffice.State;
+          }
+        } catch (err) {
+          console.error("Pincode API error", err);
+        }
+      }
+    }
+
+    // --- SESSION & AUTO LOGOUT TIMER (15 Minutes Inactivity Limit) ---
+    let logoutTimer;
+    function resetLogoutTimer() {
+      clearTimeout(logoutTimer);
+      logoutTimer = setTimeout(() => {
+        if (sessionStorage.getItem("currentLoggedInUser")) {
+          sessionStorage.removeItem("currentLoggedInUser");
+          sessionStorage.removeItem("loginTimestamp");
+          showAlert("Inactivity ke karan aapko automatically log out kar diya gaya है।", "Session Expired", "info").then(() => {
+            window.location.reload();
+          });
+        }
+      }, 15 * 60 * 1000);
+    }
+
+    ['mousemove', 'keydown', 'click', 'scroll'].forEach(evt => {
+      window.addEventListener(evt, resetLogoutTimer);
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const loggedUser = sessionStorage.getItem("currentLoggedInUser");
+      const loginTime = sessionStorage.getItem("loginTimestamp");
+
+      if (loggedUser && loginTime) {
+        const elapsed = Date.now() - parseInt(loginTime);
+        if (elapsed > 24 * 60 * 60 * 1000) {
+          handleLogout();
+          return;
+        }
+        try {
+          const userData = JSON.parse(loggedUser);
+          showProfileBox(userData);
+          resetLogoutTimer();
+        } catch (e) {
+          sessionStorage.clear();
+        }
+      }
+    });
+
+    function showProfileBox(userData) {
+      document.getElementById("login-box").style.display = "none";
+      document.getElementById("signup-box").style.display = "none";
+      document.getElementById("forgot-box").style.display = "none";
+      document.getElementById("profile-box").style.display = "block";
+
+      document.getElementById("prof-name").innerText = userData.name || "N/A";
+      document.getElementById("prof-email").innerText = userData.email || "N/A";
+      document.getElementById("prof-phone").innerText = userData.phone || "N/A";
+      document.getElementById("prof-address").innerText = userData.address || "N/A";
+      document.getElementById("prof-city").innerText = userData.city || "N/A";
+      document.getElementById("prof-state").innerText = userData.state || "N/A";
+      document.getElementById("prof-pincode").innerText = userData.pincode || "N/A";
+
+      document.getElementById("edit-name").value = userData.name || "";
+      document.getElementById("edit-address").value = userData.address || "";
+      document.getElementById("edit-city").value = userData.city || "";
+      document.getElementById("edit-state").value = userData.state || "Delhi";
+      document.getElementById("edit-pincode").value = userData.pincode || "";
+    }
+
+    function toggleEditMode() {
+      const viewDiv = document.getElementById("profile-view-view");
+      const editForm = document.getElementById("profile-edit-form");
+      const toggleBtn = document.getElementById("edit-toggle-btn");
+
+      if (editForm.classList.contains("hidden")) {
+        editForm.classList.remove("hidden");
+        viewDiv.style.display = "none";
+        toggleBtn.style.display = "none";
+      } else {
+        editForm.classList.add("hidden");
+        viewDiv.style.display = "block";
+        toggleBtn.style.display = "inline-block";
+      }
+    }
+
+    const profileEditForm = document.getElementById("profile-edit-form");
+    if (profileEditForm) {
+      profileEditForm.addEventListener("submit", async function(e) {
+        e.preventDefault();
+        const loggedUser = JSON.parse(sessionStorage.getItem("currentLoggedInUser") || "{}");
+        const email = loggedUser.email;
+
+        const newAddress = document.getElementById("edit-address").value.trim();
+        const newCity = document.getElementById("edit-city").value.trim();
+        const newState = document.getElementById("edit-state").value;
+        const newPincode = document.getElementById("edit-pincode").value.trim();
+
+        try {
+          await db.collection("users").doc(email).update({
+            address: newAddress,
+            city: newCity,
+            state: newState,
+            pincode: newPincode
+          });
+
+          loggedUser.address = newAddress;
+          loggedUser.city = newCity;
+          loggedUser.state = newState;
+          loggedUser.pincode = newPincode;
+          sessionStorage.setItem("currentLoggedInUser", JSON.stringify(loggedUser));
+
+          showProfileBox(loggedUser);
+          toggleEditMode();
+          await showAlert("Details successfully updated!", "Success", "success");
+        } catch (err) {
+          await showAlert("Failed to update details.", "Error", "error");
+        }
+      });
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem("currentLoggedInUser");
+      sessionStorage.removeItem("loginTimestamp");
+      window.location.reload();
+    }
 
     function toggleForgotMethod() {
       const method = document.getElementById("forgot-method").value;
@@ -496,8 +793,9 @@
         if (userDoc.exists) {
           const userData = userDoc.data();
           sessionStorage.setItem("currentLoggedInUser", JSON.stringify(userData));
-          await showAlert(`Welcome back, ${userData.name || displayName}!`, "Success", "success");
-          window.location.href = "index.html";
+          sessionStorage.setItem("loginTimestamp", Date.now().toString());
+          showProfileBox(userData);
+          resetLogoutTimer();
         } else {
           showBox('signup');
           document.getElementById("signup-name").value = displayName;
@@ -513,6 +811,7 @@
       document.getElementById("login-box").style.display = (type === 'login') ? 'block' : 'none';
       document.getElementById("signup-box").style.display = (type === 'signup') ? 'block' : 'none';
       document.getElementById("forgot-box").style.display = (type === 'forgot') ? 'block' : 'none';
+      document.getElementById("profile-box").style.display = 'none';
     }
 
     // Sign-up form submit
@@ -531,27 +830,28 @@
 
         const name = document.getElementById("signup-name").value.trim();
         const email = document.getElementById("signup-email").value.trim().toLowerCase();
-        const password = document.getElementById("signup-password").value;
         const phone = document.getElementById("signup-phone").value.trim();
         const question = document.getElementById("signup-question").value;
         const answer = document.getElementById("signup-answer").value.trim();
         const address = document.getElementById("signup-address").value.trim();
         const city = document.getElementById("signup-city").value.trim();
+        const state = document.getElementById("signup-state").value;
         const pincode = document.getElementById("signup-pincode").value.trim();
 
         try {
           const newUserData = { 
             name, email, phone, question, answer,
             phoneVerified: true, emailVerified: true,
-            address, city, pincode, 
+            address, city, state, pincode, 
             createdAt: new Date().toISOString() 
           };
           
           await db.collection("users").doc(email).set(newUserData);
           sessionStorage.setItem("currentLoggedInUser", JSON.stringify(newUserData));
+          sessionStorage.setItem("loginTimestamp", Date.now().toString());
           
-          await showAlert("अकाउंट सफलतापूर्वक बन गया है!", "Success", "success");
-          window.location.href = "index.html";
+          showProfileBox(newUserData);
+          resetLogoutTimer();
         } catch (err) {
           await showAlert("अकाउंट बनाने में विफल।", "Error", "error");
         }
@@ -564,7 +864,6 @@
       loginForm.addEventListener("submit", async function(e) {
         e.preventDefault();
         const email = document.getElementById("login-email").value.trim().toLowerCase();
-        const password = document.getElementById("login-password").value;
 
         try {
           const userDoc = await db.collection("users").doc(email).get();
@@ -574,8 +873,9 @@
           }
           const userData = userDoc.data();
           sessionStorage.setItem("currentLoggedInUser", JSON.stringify(userData));
-          await showAlert("Welcome back!", "Success", "success");
-          window.location.href = "index.html";
+          sessionStorage.setItem("loginTimestamp", Date.now().toString());
+          showProfileBox(userData);
+          resetLogoutTimer();
         } catch (err) {
           await showAlert("Sign in failed. Check email or password.", "Error", "error");
         }
@@ -589,7 +889,6 @@
         e.preventDefault();
         const email = document.getElementById("forgot-email").value.trim().toLowerCase();
         const method = document.getElementById("forgot-method").value;
-        const newPassword = document.getElementById("forgot-new-password").value;
 
         try {
           const userDoc = await db.collection("users").doc(email).get();
@@ -611,7 +910,6 @@
               await showAlert("कृपया सही 6-अंकों का ईमेल OTP दर्ज करें।", "Error", "error");
               return;
             }
-            // सर्वर वेरीफाई करेगा या यहाँ वेरीफाइड मानेंगे
             const res = await fetch(`${BACKEND_URL}/verify-email-otp`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
