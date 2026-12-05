@@ -1,17 +1,15 @@
 {
-  "name": "pinki-latest-fashion",
+  "name": "pinki-latest-fashion-backend",
   "version": "1.0.0",
-  "description": "Fashion web service",
+  "description": "Backend server for Pinki Latest Fashion",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
-    "axios": "^1.6.8",
+    "axios": "^1.6.0",
     "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
     "express": "^4.19.2",
-    "firebase": "^10.8.0",
-    "firebase-admin": "^12.1.0"
+    "nodemailer": "^6.9.13"
   }
 }
