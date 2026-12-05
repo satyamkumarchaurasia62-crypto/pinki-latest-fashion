@@ -8,7 +8,7 @@ app.use(express.json());
 app.use(cors());
 
 // --- पब्लिक रूट फोल्डर सेट करना ताकि वेबसाइट की फाइल्स दिख सकें ---
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'Public')));
 
 // इन-मेमोरी ओटीपी स्टोरेज (अस्थायी स्टोरेज)
 const otpStorage = {};
