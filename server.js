@@ -9,7 +9,7 @@ app.use(express.json());
 app.use(cors());
 
 // 1. Sirf 'public' folder ko public/static access dena
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'Public')));
 
 // Nodemailer Transporter Setup
 const transporter = nodemailer.createTransport({
