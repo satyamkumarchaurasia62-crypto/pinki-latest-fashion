@@ -1,21 +1,15 @@
 const express = require('express');
 const axios = require('axios');
-const admin = require('firebase-admin');
 const cors = require('cors');
-
-// Firebase Admin SDK को Project ID के साथ इनिशियलाइज करें ताकि Render पर कोई एरर न आए
-if (!admin.apps.length) {
-  admin.initializeApp({
-    projectId: "pinki-latest-fashions"
-  });
-}
-const db = admin.firestore();
 
 const app = express();
 app.use(express.json());
 app.use(cors());
 
-const FAST2SMS_API_KEY = 'VJ57jGle46OmkLfuTu0dSi4s9gApIKK2qmr8iK7qBL29fVyOuS0r8MwDLN2dDmlsEQXL4MkReaySfkC3'; // तेरी Fast2SMS API Key
+const FAST2SMS_API_KEY = 'VJ57jGle46OmkLfuTu0dSi4s9gApIKK2qmr8iK7qBL29fVyOuS0r8MwDLN2dDmlsEQXL4MkReaySfkC3';
+
+// अस्थायी रूप से OTP स्टोर करने के लिए मेमोरी ऑब्जेक्ट (या आप इसे अपने तरीके से रख सकते हैं)
+const otpStore = {};
 
 // 1. OTP भेजने का एंडपॉइंट
 app.post('/send-otp', async (req, res) => {
@@ -29,11 +23,11 @@ app.post('/send-otp', async (req, res) => {
     // 6-अंकों का रैंडम OTP जनरेट करें
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     
-    // OTP को Firestore में 5 मिनट की एक्सपायरी के साथ सेव करें
-    await db.collection('otp_verifications').doc(phoneNumber).set({
+    // OTP को सर्वर मेमोरी में 5 मिनट की एक्सपायरी के साथ सेव करें
+    otpStore[phoneNumber] = {
       otp: otp,
       expiresAt: Date.now() + 5 * 60 * 1000
-    });
+    };
 
     // Fast2SMS API को कॉल करें
     const fast2smsUrl = 'https://www.fast2sms.com/dev/bulkV2';
@@ -62,31 +56,28 @@ app.post('/send-otp', async (req, res) => {
   }
 });
 
-// 2. OTP वेरीफाई करके डेटाबेस में स्टेटस अपडेट करने का एंडपॉइंट
+// 2. OTP वेरीफाई करने का एंडपॉइंट
 app.post('/verify-otp', async (req, res) => {
   try {
     const { phoneNumber, userEnteredOtp } = req.body;
 
-    const docRef = db.collection('otp_verifications').doc(phoneNumber);
-    const doc = await docRef.get();
+    const record = otpStore[phoneNumber];
 
-    if (!doc.exists) {
+    if (!record) {
       return res.status(400).json({ success: false, message: 'OTP नहीं मिला। कृपया पुनः प्रयास करें।' });
     }
 
-    const data = doc.data();
-
-    if (Date.now() > data.expiresAt) {
-      await docRef.delete();
+    if (Date.now() > record.expiresAt) {
+      delete otpStore[phoneNumber];
       return res.status(400).json({ success: false, message: 'OTP का समय समाप्त हो गया है।' });
     }
 
-    if (data.otp !== userEnteredOtp) {
+    if (record.otp !== userEnteredOtp) {
       return res.status(400).json({ success: false, message: 'गलत OTP दर्ज किया गया है।' });
     }
 
-    // OTP सही है, डेटाबेस से अस्थायी OTP हटा दें
-    await docRef.delete();
+    // OTP सही है, मेमोरी से हटा दें
+    delete otpStore[phoneNumber];
 
     return res.status(200).json({ 
       success: true, 
@@ -98,6 +89,10 @@ app.post('/verify-otp', async (req, res) => {
     return res.status(500).json({ success: false, message: 'सर्वर में कोई त्रुटि आई है।' });
   }
 });
+
+// पब्लिक फोल्डर को सर्व करें
+const path = require('path');
+app.use(express.static(path.join(__dirname, 'Public')));
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
