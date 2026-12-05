@@ -1,12 +1,16 @@
 const express = require('express');
 const cors = require('cors');
 const axios = require('axios');
+const path = require('path');
 
 const app = express();
 app.use(express.json());
 app.use(cors());
 
-// इन-मेमोरी ओटीपी स्टोरेज (डेटाबेस की जगह अस्थायी स्टोरेज)
+// --- पब्लिक रूट फोल्डर सेट करना ताकि वेबसाइट की फाइल्स दिख सकें ---
+app.use(express.static(path.join(__dirname, 'public')));
+
+// इन-मेमोरी ओटीपी स्टोरेज (अस्थायी स्टोरेज)
 const otpStorage = {};
 
 // 1. OTP भेजने का रूट (ईमेल और एसएमएस दोनों के लिए)
@@ -16,7 +20,7 @@ app.post('/api/send-otp', async (req, res) => {
     // 6 अंकों का रैंडम ओटीपी जनरेट करना
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     
-    // ओटीपी को सेव करना (5 मिनट की वैलिडिटी के लिए समय के साथ)
+    // ओटीपी को सेव करना (5 मिनट की वैलिडिटी के साथ)
     if (email) {
         otpStorage[email] = { otp, expiresAt: Date.now() + 300000 };
     }
@@ -68,7 +72,6 @@ app.post('/api/send-otp', async (req, res) => {
     // --- (B) Fast2SMS के जरिए प्रोफेशनल टेक्स्ट एसएमएस भेजना ---
     if (phone) {
         try {
-            // यहाँ प्रोफेशनली कस्टमाइज्ड SMS टेक्स्ट सेट किया गया है
             const smsMessage = `Dear Customer, your verification OTP for Pinki Latest Fashion is ${otp}. Valid for 5 mins. Do not share with anyone.`;
             
             const fast2smsUrl = `https://www.fast2sms.com/dev/bulkV2?authorization=${process.env.FAST2SMS_API_KEY}&route=q&message=${encodeURIComponent(smsMessage)}&language=english&flash=0&numbers=${phone}`;
