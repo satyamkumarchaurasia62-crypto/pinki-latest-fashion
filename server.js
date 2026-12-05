@@ -18,7 +18,8 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'account.html'));
 });
 
-// 3. Send Email OTP Route (Fully in Professional English)
+
+// 3. Send Email OTP Route
 app.post('/send-email-otp', async (req, res) => {
   const { email } = req.body;
   if (!email || !email.includes('@')) {
@@ -33,6 +34,11 @@ app.post('/send-email-otp', async (req, res) => {
     console.error('BREVO_API_KEY is missing in environment variables!');
     return res.status(500).json({ success: false, message: 'Server configuration error (API Key missing).' });
   }
+
+  const domainUrl = "https://pinkilatestfashions.in"; 
+  
+  // 👉 यहाँ सिर्फ अपनी इमेज फाइल का नाम बदल सकता है (जैसे 'logo.jpg', 'pinki-logo.png', आदि)
+  const logoFileName = "logo.jpg"; 
 
   try {
     await axios.post(
