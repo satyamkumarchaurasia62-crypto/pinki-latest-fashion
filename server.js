@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const nodemailer = require('nodemailer');
 const cors = require('cors');
 const axios = require('axios');
@@ -7,8 +8,8 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-// Public static files serve karne ke liye
-app.use(express.static(__dirname));
+// 1. Sirf 'public' folder ko public/static access dena
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Nodemailer Transporter Setup
 const transporter = nodemailer.createTransport({
@@ -27,12 +28,12 @@ const transporter = nodemailer.createTransport({
 const emailOtpStore = {};
 const phoneOtpStore = {};
 
-// Root Route - Jab koi website khole
+// 2. Root Route - Jab koi domain khole to public folder se account.html dikhe
 app.get('/', (req, res) => {
-  res.sendFile(__dirname + '/account.html');
+  res.sendFile(path.join(__dirname, 'public', 'account.html'));
 });
 
-// 1. Send Email OTP Route
+// 3. Send Email OTP Route
 app.post('/send-email-otp', async (req, res) => {
   const { email } = req.body;
   if (!email || !email.includes('@')) {
@@ -67,7 +68,7 @@ app.post('/send-email-otp', async (req, res) => {
   }
 });
 
-// 2. Verify Email OTP Route
+// 4. Verify Email OTP Route
 app.post('/verify-email-otp', (req, res) => {
   const { email, userEnteredOtp } = req.body;
   const record = emailOtpStore[email];
@@ -89,7 +90,7 @@ app.post('/verify-email-otp', (req, res) => {
   }
 });
 
-// 3. Send Mobile OTP Route
+// 5. Send Mobile OTP Route
 app.post('/send-otp', async (req, res) => {
   const { phoneNumber } = req.body;
   if (!phoneNumber || phoneNumber.length !== 10) {
@@ -121,7 +122,7 @@ app.post('/send-otp', async (req, res) => {
   }
 });
 
-// 4. Verify Mobile OTP Route
+// 6. Verify Mobile OTP Route
 app.post('/verify-otp', (req, res) => {
   const { phoneNumber, userEnteredOtp } = req.body;
   const record = phoneOtpStore[phoneNumber];
