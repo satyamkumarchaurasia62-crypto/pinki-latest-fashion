@@ -122,7 +122,7 @@ app.post('/verify-otp', (req, res) => {
   const record = phoneOtpStore[phoneNumber];
 
   if (!record) {
-    return.status(400).json({ success: false, message: 'कृपया पहले SMS OTP भेजें।' });
+    return res.status(400).json({ success: false, message: 'कृपया पहले SMS OTP भेजें।' });
   }
 
   if (Date.now() > record.expiresAt) {
