@@ -8,10 +8,10 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-// 1. Sirf 'public' folder ko public/static access dena
+// 1. Sirf 'Public' (Capital P) folder ko public/static access dena
 app.use(express.static(path.join(__dirname, 'Public')));
 
-// Nodemailer Transporter Setup
+// Nodemailer Transporter Setup (Port 587 with Extended Timeout)
 const transporter = nodemailer.createTransport({
   host: 'smtp.gmail.com',
   port: 587,
@@ -22,15 +22,18 @@ const transporter = nodemailer.createTransport({
   },
   tls: {
     rejectUnauthorized: false
-  }
+  },
+  connectionTimeout: 20000, // 20 seconds timeout to prevent ETIMEDOUT on Render
+  greetingTimeout: 20000,
+  socketTimeout: 20000
 });
 
 const emailOtpStore = {};
 const phoneOtpStore = {};
 
-// 2. Root Route - Jab koi domain khole to public folder se account.html dikhe
+// 2. Root Route - Jab koi domain khole to Public folder se account.html dikhe
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'account.html'));
+  res.sendFile(path.join(__dirname, 'Public', 'account.html'));
 });
 
 // 3. Send Email OTP Route
