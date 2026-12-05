@@ -38,7 +38,7 @@ app.post('/send-email-otp', async (req, res) => {
   const domainUrl = "https://pinkilatestfashions.in"; 
   
   // 👉 यहाँ सिर्फ अपनी इमेज फाइल का नाम बदल सकता है (जैसे 'logo.jpg', 'pinki-logo.png', आदि)
-  const logoFileName = "logo.jpg"; 
+  const logoFileName = "logo.png"; 
 
   try {
     await axios.post(
