@@ -44,8 +44,8 @@ app.post('/send-email-otp', async (req, res) => {
         htmlContent: `
           <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;">
             <div style="max-width: 500px; margin: 0 auto; background: #ffffff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-              <h2 style="color: #db2777; text-align: center; margin-bottom: 5px;">Pinki Latest Fashion</h2>
-              <p style="text-align: center; color: #666; font-size: 14px; margin-top: 0;">Your Style, Your Statement</p>
+              <h2 style="color: #db2777; text-align: center; margin-bottom: 5px;">Pinki Latest Fashions</h2>
+              <p style="text-align: center; color: #666; font-size: 14px; margin-top: 0;">pinkilatestfashions.in</p>
               <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
               <p style="font-size: 16px; color: #333;">Hello,</p>
               <p style="font-size: 16px; color: #333;">Thank you for registering with Pinki Latest Fashions. Please use the One-Time Password (OTP) below to verify your account:</p>
