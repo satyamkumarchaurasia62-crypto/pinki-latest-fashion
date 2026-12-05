@@ -8,7 +8,7 @@ app.use(express.json());
 app.use(cors());
 
 // 1. सही फोल्डर पाथ सेट करना (लोवरकेस 'public')
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'Public')));
 
 const emailOtpStore = {};
 const phoneOtpStore = {};
