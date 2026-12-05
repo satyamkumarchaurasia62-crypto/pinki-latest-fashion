@@ -1,6 +1,5 @@
 const express = require('express');
 const path = require('path');
-const nodemailer = require('nodemailer');
 const cors = require('cors');
 const axios = require('axios');
 
@@ -8,25 +7,8 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-// 1. Sirf 'Public' (Capital P) folder ko public/static access dena
+// 1. 'Public' folder ko static access dena (Capital P)
 app.use(express.static(path.join(__dirname, 'Public')));
-
-// Nodemailer Transporter Setup (Port 587 with Extended Timeout)
-const transporter = nodemailer.createTransport({
-  host: 'smtp.gmail.com',
-  port: 587,
-  secure: false,
-  auth: {
-    user: process.env.EMAIL_USER, 
-    pass: process.env.EMAIL_PASS  
-  },
-  tls: {
-    rejectUnauthorized: false
-  },
-  connectionTimeout: 20000, // 20 seconds timeout to prevent ETIMEDOUT on Render
-  greetingTimeout: 20000,
-  socketTimeout: 20000
-});
 
 const emailOtpStore = {};
 const phoneOtpStore = {};
@@ -36,7 +18,7 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'Public', 'account.html'));
 });
 
-// 3. Send Email OTP Route
+// 3. Send Email OTP Route (Using Brevo API)
 app.post('/send-email-otp', async (req, res) => {
   const { email } = req.body;
   if (!email || !email.includes('@')) {
@@ -46,27 +28,43 @@ app.post('/send-email-otp', async (req, res) => {
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
   emailOtpStore[email] = { otp, expiresAt: Date.now() + 5 * 60 * 1000 };
 
-  const mailOptions = {
-    from: '"Pinki Latest Fashion" <support@pinkilatestfashions.in>',
-    to: email,
-    subject: 'Verification OTP - Pinki Latest Fashion',
-    html: `
-      <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #fcfaf9; border-radius: 10px;">
-        <h2 style="color: #db2777;">Pinki Latest Fashion</h2>
-        <p>नमस्ते,</p>
-        <p>आपके अकाउंट वेरिफिकेशन के लिए 6-अंकों का वन-टाइम पासवर्ड (OTP) नीचे दिया गया है:</p>
-        <h1 style="background: #fce7f3; color: #db2777; padding: 10px 20px; display: inline-block; border-radius: 8px; letter-spacing: 4px;">${otp}</h1>
-        <p>यह OTP केवल 5 मिनट के लिए वैध है। किसी के साथ शेयर न करें।</p>
-      </div>
-    `
-  };
+  const brevoApiKey = process.env.BREVO_API_KEY;
+  if (!brevoApiKey) {
+    console.error('BREVO_API_KEY is missing in environment variables!');
+    return res.status(500).json({ success: false, message: 'सर्वर कॉन्फ़िगरेशन त्रुटि (API Key missing)।' });
+  }
 
   try {
-    await transporter.sendMail(mailOptions);
-    console.log(`Email OTP sent successfully to ${email}`);
+    // Brevo API Request
+    await axios.post(
+      'https://api.brevo.com/v3/smtp/email',
+      {
+        sender: { name: "Pinki Latest Fashion", email: "support@pinkilatestfashions.in" },
+        to: [{ email: email }],
+        subject: "Verification OTP - Pinki Latest Fashion",
+        htmlContent: `
+          <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #fcfaf9; border-radius: 10px;">
+            <h2 style="color: #db2777;">Pinki Latest Fashion</h2>
+            <p>नमस्ते,</p>
+            <p>आपके अकाउंट वेरिफिकेशन के लिए 6-अंकों का वन-टाइम पासवर्ड (OTP) नीचे दिया गया है:</p>
+            <h1 style="background: #fce7f3; color: #db2777; padding: 10px 20px; display: inline-block; border-radius: 8px; letter-spacing: 4px;">${otp}</h1>
+            <p>यह OTP केवल 5 मिनट के लिए वैध है। किसी के साथ शेयर न करें।</p>
+          </div>
+        `
+      },
+      {
+        headers: {
+          'api-key': brevoApiKey,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        }
+      }
+    );
+
+    console.log(`Email OTP sent successfully via Brevo to ${email}`);
     res.json({ success: true, message: 'ईमेल पर OTP सफलतापूर्वक भेज दिया गया है।' });
   } catch (error) {
-    console.error('Error sending Email OTP:', error);
+    console.error('Brevo API Error:', error.response?.data || error.message);
     res.status(500).json({ success: false, message: 'ईमेल भेजने में विफल। कृपया पुनः प्रयास करें।' });
   }
 });
@@ -93,7 +91,7 @@ app.post('/verify-email-otp', (req, res) => {
   }
 });
 
-// 5. Send Mobile OTP Route
+// 5. Send Mobile OTP Route (Fast2SMS)
 app.post('/send-otp', async (req, res) => {
   const { phoneNumber } = req.body;
   if (!phoneNumber || phoneNumber.length !== 10) {
