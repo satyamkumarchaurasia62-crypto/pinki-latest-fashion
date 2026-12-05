@@ -1,175 +1,144 @@
 const express = require('express');
-const axios = require('axios');
-const cors = require('cors');
-const path = require('path');
 const nodemailer = require('nodemailer');
+const cors = require('cors');
+const axios = require('axios');
+const admin = require('firebase-admin');
 
 const app = express();
 app.use(express.json());
 app.use(cors());
 
-const FAST2SMS_API_KEY = 'VJ57jGle46OmkLfuTu0dSi4s9gApIKK2qmr8iK7qBL29fVyOuS0r8MwDLN2dDmlsEQXL4MkReaySfkC3';
-
-// अस्थायी रूप से Mobile और Email OTP स्टोर करने के लिए मेमोरी ऑब्जेक्ट
-const otpStore = {};
-const emailOtpStore = {};
-
-// ईमेल भेजने के लिए Nodemailer सेटअप (अपना Gmail या Custom Domain SMTP यहाँ डालें)
+// Nodemailer Transporter Setup (Using Google Workspace / Gmail with Port 587)
 const transporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: 'smtp.gmail.com',
+  port: 587,
+  secure: false, // port 587 requires secure: false
   auth: {
-    user: process.env.EMAIL_USER || 'pinki085280@gmail.com', // अपना ईमेल डालें
-    pass: process.env.EMAIL_PASS || 'YOUR_GMAIL_APP_PASSWORD' // अपना 16-अंकों का App Password डालें
+    user: process.env.EMAIL_USER, // support@pinkilatestfashions.in
+    pass: process.env.EMAIL_PASS  // Google App Password
+  },
+  tls: {
+    rejectUnauthorized: false
   }
 });
 
-// ==========================================
-// 1. MOBILE OTP ENDPOINTS (Fast2SMS)
-// ==========================================
-app.post('/send-otp', async (req, res) => {
-  try {
-    const { phoneNumber } = req.body;
-    
-    if (!phoneNumber || phoneNumber.length !== 10) {
-      return res.status(400).json({ success: false, message: 'कृपया वैध 10-अंकों का मोबाइल नंबर दर्ज करें।' });
-    }
+// Temporary in-memory OTP storage for Email & Mobile
+const emailOtpStore = {};
+const phoneOtpStore = {};
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    
-    otpStore[phoneNumber] = {
-      otp: otp,
-      expiresAt: Date.now() + 5 * 60 * 1000
-    };
-
-    const fast2smsUrl = 'https://www.fast2sms.com/dev/bulkV2';
-    const response = await axios.post(fast2smsUrl, {
-      route: 'q',
-      message: `Pinki Latest Fashions: Aapka OTP ${otp} hai. Kripya ise kisi ke sath share na karein.`,
-      language: 'english',
-      flash: 0,
-      numbers: phoneNumber
-    }, {
-      headers: {
-        'authorization': FAST2SMS_API_KEY,
-        'Content-Type': 'application/json'
-      }
-    });
-
-    if (response.data.return) {
-      return res.status(200).json({ success: true, message: 'OTP सफलतापूर्वक भेज दिया गया है।' });
-    } else {
-      return res.status(500).json({ success: false, message: 'SMS भेजने में विफल।' });
-    }
-
-  } catch (error) {
-    console.error('Error sending OTP:', error);
-    return res.status(500).json({ success: false, message: 'सर्वर में कोई त्रुटि आई है।' });
-  }
-});
-
-app.post('/verify-otp', async (req, res) => {
-  try {
-    const { phoneNumber, userEnteredOtp } = req.body;
-    const record = otpStore[phoneNumber];
-
-    if (!record) {
-      return res.status(400).json({ success: false, message: 'OTP नहीं मिला। कृपया पुनः प्रयास करें।' });
-    }
-
-    if (Date.now() > record.expiresAt) {
-      delete otpStore[phoneNumber];
-      return res.status(400).json({ success: false, message: 'OTP का समय समाप्त हो गया है।' });
-    }
-
-    if (record.otp !== userEnteredOtp) {
-      return res.status(400).json({ success: false, message: 'गलत OTP दर्ज किया गया है।' });
-    }
-
-    delete otpStore[phoneNumber];
-    return res.status(200).json({ success: true, message: 'मोबाइल नंबर सफलतापूर्वक वेरीफाई हो गया!' });
-
-  } catch (error) {
-    console.error('Error verifying OTP:', error);
-    return res.status(500).json({ success: false, message: 'सर्वर में कोई त्रुटि आई है।' });
-  }
-});
-
-// ==========================================
-// 2. EMAIL OTP ENDPOINTS (No Expiry Link Issue!)
-// ==========================================
+// 1. Send Email OTP Route
 app.post('/send-email-otp', async (req, res) => {
+  const { email } = req.body;
+  if (!email || !email.includes('@')) {
+    return res.status(400).json({ success: false, message: 'अवैध ईमेल पता।' });
+  }
+
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  emailOtpStore[email] = { otp, expiresAt: Date.now() + 5 * 60 * 1000 }; // 5 minutes expiry
+
+  const mailOptions = {
+    from: '"Pinki Latest Fashion" <support@pinkilatestfashions.in>',
+    to: email,
+    subject: 'Verification OTP - Pinki Latest Fashion',
+    html: `
+      <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #fcfaf9; border-radius: 10px;">
+        <h2 style="color: #db2777;">Pinki Latest Fashion</h2>
+        <p>नमस्ते,</p>
+        <p>आपके अकाउंट वेरिफिकेशन के लिए 6-अंकों का वन-टाइम पासवर्ड (OTP) नीचे दिया गया है:</p>
+        <h1 style="background: #fce7f3; color: #db2777; padding: 10px 20px; display: inline-block; border-radius: 8px; letter-spacing: 4px;">${otp}</h1>
+        <p>यह OTP केवल 5 मिनट के लिए वैध है। किसी के साथ शेयर न करें।</p>
+      </div>
+    `
+  };
+
   try {
-    const { email } = req.body;
-    if (!email || !email.includes('@')) {
-      return res.status(400).json({ success: false, message: 'कृपया वैध ईमेल पता दर्ज करें।' });
-    }
-
-    const cleanEmail = email.trim().toLowerCase();
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-
-    emailOtpStore[cleanEmail] = {
-      otp: otp,
-      expiresAt: Date.now() + 10 * 60 * 1000 // 10 मिनट की वैधता
-    };
-
-    const mailOptions = {
-      from: '"Pinki Latest Fashion" <noreply@pinkilatestfashions.in>',
-      to: cleanEmail,
-      subject: 'Verify your Email - Pinki Latest Fashion',
-      html: `
-        <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 10px; max-width: 450px;">
-          <h2 style="color: #db2777;">Pinki Latest Fashion</h2>
-          <p>Namaste,</p>
-          <p>Aapke account ka email verification OTP niche diya gaya hai:</p>
-          <div style="background: #fdf2f8; padding: 12px; text-align: center; font-size: 24px; font-weight: bold; letter-spacing: 4px; color: #be185d; border-radius: 8px; margin: 16px 0;">
-            ${otp}
-          </div>
-          <p style="font-size: 12px; color: #666;">Yeh OTP 10 minute ke liye valid hai. Kripya ise kisi ke sath share na karein.</p>
-        </div>
-      `
-    };
-
     await transporter.sendMail(mailOptions);
-    return res.status(200).json({ success: true, message: 'ईमेल पर OTP भेज दिया गया है!' });
-
+    console.log(`Email OTP sent successfully to ${email}`);
+    res.json({ success: true, message: 'ईमेल पर OTP सफलतापूर्वक भेज दिया गया है।' });
   } catch (error) {
     console.error('Error sending Email OTP:', error);
-    return res.status(500).json({ success: false, message: 'ईमेल भेजने में त्रुटि आई।' });
+    res.status(500).json({ success: false, message: 'ईमेल भेजने में विफल। कृपया पुनः प्रयास करें।' });
   }
 });
 
-app.post('/verify-email-otp', async (req, res) => {
+// 2. Verify Email OTP Route
+app.post('/verify-email-otp', (req, res) => {
+  const { email, userEnteredOtp } = req.body;
+  const record = emailOtpStore[email];
+
+  if (!record) {
+    return.status(400).json({ success: false, message: 'कृपया पहले OTP अनुरोध करें।' });
+  }
+
+  if (Date.now() > record.expiresAt) {
+    delete emailOtpStore[email];
+    return.status(400).json({ success: false, message: 'OTP समाप्त (Expired) हो गया है।' });
+  }
+
+  if (record.otp === userEnteredOtp) {
+    delete emailOtpStore[email];
+    return.json({ success: true, message: 'ईमेल सफलतापूर्वक वेरीफाई हो गया!' });
+  } else {
+    return.status(400).json({ success: false, message: 'गलत OTP दर्ज किया गया है।' });
+  }
+});
+
+// 3. Send Mobile OTP (Fast2SMS) Route
+app.post('/send-otp', async (req, res) => {
+  const { phoneNumber } = req.body;
+  if (!phoneNumber || phoneNumber.length !== 10) {
+    return res.status(400).json({ success: false, message: 'अमान्य मोबाइल नंबर।' });
+  }
+
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  phoneOtpStore[phoneNumber] = { otp, expiresAt: Date.now() + 5 * 60 * 1000 };
+
+  const fast2smsApiKey = process.env.FAST2SMS_API_KEY; 
+  if (!fast2smsApiKey) {
+    // अगर API Key सेट नहीं है तो टेस्टिंग के लिए कंसोल में दिखा देगा या डायरेक्ट सक्सेस मान लेगा
+    console.log(`[TEST MODE] Mobile OTP for ${phoneNumber}: ${otp}`);
+    return.json({ success: true, message: 'OTP भेज दिया गया है (Test Mode)।' });
+  }
+
   try {
-    const { email, userEnteredOtp } = req.body;
-    const cleanEmail = (email || '').trim().toLowerCase();
-    const record = emailOtpStore[cleanEmail];
-
-    if (!record) {
-      return res.status(400).json({ success: false, message: 'ईमेल OTP नहीं मिला। कृपया पुनः भेजें।' });
-    }
-
-    if (Date.now() > record.expiresAt) {
-      delete emailOtpStore[cleanEmail];
-      return res.status(400).json({ success: false, message: 'OTP का समय समाप्त हो गया है।' });
-    }
-
-    if (record.otp !== userEnteredOtp) {
-      return res.status(400).json({ success: false, message: 'गलत ईमेल OTP दर्ज किया गया है।' });
-    }
-
-    delete emailOtpStore[cleanEmail];
-    return res.status(200).json({ success: true, message: 'ईमेल सफलतापूर्वक वेरीफाई हो गया!' });
-
+    await axios.get('https://www.fast2sms.com/dev/bulkV2', {
+      params: {
+        authorization: fast2smsApiKey,
+        variables_values: otp,
+        route: 'otp',
+        numbers: phoneNumber
+      }
+    });
+    res.json({ success: true, message: 'मोबाइल पर SMS OTP भेज दिया गया है।' });
   } catch (error) {
-    console.error('Error verifying Email OTP:', error);
-    return res.status(500).json({ success: false, message: 'सर्वर में कोई त्रुटि आई है।' });
+    console.error('Fast2SMS Error:', error);
+    res.status(500).json({ success: false, message: 'SMS भेजने में त्रुटि।' });
   }
 });
 
-// पब्लिक फोल्डर को सर्व करें
-app.use(express.static(path.join(__dirname, 'Public')));
+// 4. Verify Mobile OTP Route
+app.post('/verify-otp', (req, res) => {
+  const { phoneNumber, userEnteredOtp } = req.body;
+  const record = phoneOtpStore[phoneNumber];
+
+  if (!record) {
+    return.status(400).json({ success: false, message: 'कृपया पहले SMS OTP भेजें।' });
+  }
+
+  if (Date.now() > record.expiresAt) {
+    delete phoneOtpStore[phoneNumber];
+    return.status(400).json({ success: false, message: 'SMS OTP समाप्त हो गया है।' });
+  }
+
+  if (record.otp === userEnteredOtp) {
+    delete phoneOtpStore[phoneNumber];
+    return.json({ success: true, message: 'मोबाइल नंबर वेरीफाई हो गया!' });
+  } else {
+    return.status(400).json({ success: false, message: 'गलत SMS OTP दर्ज किया गया।' });
+  }
+});
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });
