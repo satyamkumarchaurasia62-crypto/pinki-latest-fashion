@@ -7,7 +7,10 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-// Nodemailer Transporter Setup (Using Google Workspace / Gmail with Port 587)
+// Public static files serve karne ke liye
+app.use(express.static(__dirname));
+
+// Nodemailer Transporter Setup
 const transporter = nodemailer.createTransport({
   host: 'smtp.gmail.com',
   port: 587,
@@ -23,6 +26,11 @@ const transporter = nodemailer.createTransport({
 
 const emailOtpStore = {};
 const phoneOtpStore = {};
+
+// Root Route - Jab koi website khole
+app.get('/', (req, res) => {
+  res.sendFile(__dirname + '/account.html');
+});
 
 // 1. Send Email OTP Route
 app.post('/send-email-otp', async (req, res) => {
@@ -75,9 +83,9 @@ app.post('/verify-email-otp', (req, res) => {
 
   if (record.otp === userEnteredOtp) {
     delete emailOtpStore[email];
-    return res.json({ success: true, message: 'ईमेल सफलतापूर्वक वेरीफाई हो गया!' });
+    res.json({ success: true, message: 'ईमेल सफलतापूर्वक वेरीफाई हो गया!' });
   } else {
-    return res.status(400).json({ success: false, message: 'गलत OTP दर्ज किया गया है।' });
+    res.status(400).json({ success: false, message: 'गलत OTP दर्ज किया गया है।' });
   }
 });
 
@@ -129,9 +137,9 @@ app.post('/verify-otp', (req, res) => {
 
   if (record.otp === userEnteredOtp) {
     delete phoneOtpStore[phoneNumber];
-    return res.json({ success: true, message: 'मोबाइल नंबर वेरीफाई हो गया!' });
+    res.json({ success: true, message: 'मोबाइल नंबर वेरीफाई हो गया!' });
   } else {
-    return res.status(400).json({ success: false, message: 'गलत SMS OTP दर्ज किया गया।' });
+    res.status(400).json({ success: false, message: 'गलत SMS OTP दर्ज किया गया।' });
   }
 });
 
