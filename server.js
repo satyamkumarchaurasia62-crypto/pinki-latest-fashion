@@ -92,7 +92,7 @@ app.post('/api/send-otp', async (req, res) => {
 
 // 2. OTP वेरिफाई करने का रूट
 app.post('/api/verify-otp', (req, res) => {
-    const { identifier, otp } = req.body; // identifier में email या phone आ सकता है
+    const { identifier, otp } = req.body;
     
     const record = otpStorage[identifier];
 
@@ -106,7 +106,7 @@ app.post('/api/verify-otp', (req, res) => {
     }
 
     if (record.otp === otp) {
-        delete otpStorage[identifier]; // इस्तेमाल होने के बाद डिलीट करें
+        delete otpStorage[identifier];
         return res.json({ success: true, message: "OTP verified successfully!" });
     } else {
         return res.status(400).json({ success: false, message: "Invalid OTP." });
