@@ -81,10 +81,6 @@
     .profile-view { background: #f9fafb; padding: 18px; border-radius: 12px; border: 1px solid #e5e7eb; margin-bottom: 16px; word-break: break-word; }
     .profile-view p { margin: 10px 0; color: #374151; font-size: 14px; line-height: 1.5; }
     .forgot-link { display: block; text-align: right; font-size: 12px; color: #db2777; text-decoration: none; margin-top: 4px; cursor: pointer; }
-    @keyframes popScale {
-      from { transform: scale(0.92); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
   </style>
 </head>
 <body>
@@ -126,14 +122,6 @@
     <div id="signup-box" style="display: none;">
       <h2>Create Account</h2>
       <p class="subtitle">Join Pinki Latest Fashion today!</p>
-
-      <div id="google-connected-banner" class="hidden mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-4 h-4">
-          <span class="text-xs font-bold text-emerald-800">Google Email Verified! Complete details below.</span>
-        </div>
-        <button type="button" onclick="resetGoogleSignup()" class="text-[11px] text-rose-600 font-bold underline">Reset</button>
-      </div>
 
       <form id="signup-form">
         <div class="form-group">
@@ -240,30 +228,6 @@
       <p class="toggle-text"><a onclick="showBox('login')">← Back to Sign In</a></p>
     </div>
 
-    <!-- 4. Profile & Edit Box -->    
-    <div id="profile-box" style="display: none;">  
-      <div class="mb-4">
-        <h2 style="margin-bottom:2px;">My Account</h2>
-        <p class="text-xs text-stone-500">Manage your profile & delivery details</p>
-      </div>
-
-      <div id="profile-view-card" class="profile-view">
-        <p><strong>Name:</strong> <span id="user-display-name"></span></p>
-        <p><strong>Email:</strong> <span id="user-display-email"></span></p>
-        <p><strong>Mobile:</strong> <span id="user-display-phone"></span> <span class="text-xs text-emerald-600 font-bold">✓ Verified</span></p>
-        <p><strong>Address:</strong> <span id="user-display-address"></span></p>
-      </div>
-
-      <div class="mt-4 flex flex-col gap-3">
-        <a href="index.html" class="w-full text-center py-3 bg-pink-600 text-white font-semibold rounded-xl hover:bg-pink-700 transition flex items-center justify-center shadow-sm">
-          <i class="fa-solid fa-house mr-2"></i>Home
-        </a>
-        <button onclick="logout()" class="w-full py-3 bg-stone-900 text-white font-semibold rounded-xl hover:bg-stone-800 transition flex items-center justify-center shadow-sm">
-          <i class="fa-solid fa-right-from-bracket mr-2"></i>Logout
-        </button>
-      </div>
-    </div>
-
     <!-- Privacy Policy Link Footer -->
     <div class="mt-6 text-center border-t border-stone-100 pt-4">
       <a href="privacy-policy.html" class="text-xs text-stone-500 hover:text-pink-600 font-medium transition">Privacy Policy</a>
@@ -306,7 +270,6 @@
       });
     };
 
-    // असली Firebase Config जो फ्रंटएंड पर काम करेगा
     const firebaseConfig = {
       apiKey: "AIzaSyCZusA-DD8Tgz1Ak3GYT7zxFcqIvomDgj0",
       authDomain: "auth.pinkilatestfashions.in",
@@ -323,10 +286,8 @@
     const db = firebase.firestore();
 
     let isPhoneVerified = false;
-    let isGoogleAuthFlow = false;
-    const BACKEND_URL = ""; // अगर फ्रंटएंड और बैकएंड एक ही Render डोमेन पर हैं तो इसे खाली छोड़ सकते हैं, या पूरा URL डालें
+    const BACKEND_URL = ""; 
 
-    // Fast2SMS OTP भेजने के लिए बैकएंड को कॉल करना
     async function requestFast2SmsOtp() {
       const phone = document.getElementById("signup-phone").value.trim();
       if (phone.length !== 10) {
@@ -359,7 +320,6 @@
       }
     }
 
-    // Fast2SMS OTP वेरीफाई करना
     async function verifyFast2SmsOtp() {
       const phone = document.getElementById("signup-phone").value.trim();
       const otp = document.getElementById("mobile-otp-input").value.trim();
@@ -406,7 +366,6 @@
           await showAlert(`Welcome back, ${userData.name || displayName}!`, "Success", "success");
           window.location.href = "index.html";
         } else {
-          isGoogleAuthFlow = true;
           showBox('signup');
           document.getElementById("signup-name").value = displayName;
           document.getElementById("signup-email").value = email;
@@ -420,6 +379,7 @@
     function showBox(type) {
       document.getElementById("login-box").style.display = (type === 'login') ? 'block' : 'none';
       document.getElementById("signup-box").style.display = (type === 'signup') ? 'block' : 'none';
+      document.getElementById("forgot-box").style.display = (type === 'forgot') ? 'block' : 'none';
     }
 
     // Sign-up form submit handler
@@ -441,13 +401,32 @@
         const pincode = document.getElementById("signup-pincode").value.trim();
 
         try {
-          const newUserData = { name, email, password, phone, phoneVerified: true, address, city, pincode, createdAt: new Date().toISOString() };
+          // Firebase Auth में यूजर बनाना और ईमेल वेरिफिकेशन भेजना
+          const userCredential = await firebase.auth().createUserWithEmailAndPassword(email, password);
+          const user = userCredential.user;
+
+          await user.sendEmailVerification();
+
+          const newUserData = { 
+            name, 
+            email, 
+            phone, 
+            phoneVerified: true, 
+            emailVerified: false,
+            address, 
+            city, 
+            pincode, 
+            createdAt: new Date().toISOString() 
+          };
+          
           await db.collection("users").doc(email).set(newUserData);
           sessionStorage.setItem("currentLoggedInUser", JSON.stringify(newUserData));
-          await showAlert("Account created successfully!", "Welcome", "success");
+          
+          await showAlert("अकाउंट सफलतापूर्वक बन गया है!\nहमने आपके ईमेल पर वेरिफिकेशन लिंक भेज दिया है। कृपया इनबॉक्स चेक करें।", "Success", "success");
           window.location.href = "index.html";
         } catch (err) {
-          await showAlert("Could not create account.", "Error", "error");
+          console.error(err);
+          await showAlert(err.message || "अकाउंट बनाने में विफल।", "Error", "error");
         }
       });
     }
@@ -461,24 +440,38 @@
         const password = document.getElementById("login-password").value;
 
         try {
+          const userCredential = await firebase.auth().signInWithEmailAndPassword(email, password);
+          const user = userCredential.user;
+
           const userDoc = await db.collection("users").doc(email).get();
           if (!userDoc.exists) {
-            await showAlert("Account not found. Please sign up.", "Notice", "info");
-            showBox('signup');
+            await showAlert("Account not found in database.", "Notice", "info");
             return;
           }
           const userData = userDoc.data();
-          if (userData.password !== password) {
-            await showAlert("Incorrect password.", "Error", "error");
-            return;
-          }
           sessionStorage.setItem("currentLoggedInUser", JSON.stringify(userData));
           await showAlert("Welcome back!", "Success", "success");
           window.location.href = "index.html";
         } catch (err) {
-          await showAlert("Sign in failed.", "Error", "error");
+          await showAlert("Sign in failed. Check email or password.", "Error", "error");
         }
       });
+    }
+
+    async function resendVerificationFromLogin() {
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value;
+      if (!email || !password) {
+        await showAlert("कृपया पहले ईमेल और पासवर्ड दर्ज करें।", "Notice", "info");
+        return;
+      }
+      try {
+        const userCredential = await firebase.auth().signInWithEmailAndPassword(email, password);
+        await userCredential.user.sendEmailVerification();
+        await showAlert("वेरिफिकेशन ईमेल पुनः भेज दिया गया है!", "Success", "success");
+      } catch (err) {
+        await showAlert("ईमेल भेजने में विफल। क्रेडेंशियल्स चेक करें।", "Error", "error");
+      }
     }
   </script>
 </body>
