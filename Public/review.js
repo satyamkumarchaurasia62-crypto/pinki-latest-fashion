@@ -15,7 +15,7 @@ if (!firebase.apps.length) {
 }
 window.db = firebase.firestore();
 
-// review.js - Public Ratings & Multi-Angle Camera Photos System
+// review.js - Public Ratings, Multi-Angle Camera Photos & Image Zoom System
 
 let selectedRating = 5;
 let currentReviewOrderId = "";
@@ -27,7 +27,8 @@ function openRatingModal(orderId, productId) {
   currentReviewProductId = productId;
   selectedRating = 5;
   updateStarsUI(5);
-  document.getElementById("reviewComment").value = "";
+  const commentBox = document.getElementById("reviewComment");
+  if (commentBox) commentBox.value = "";
 
   // Sabhi 4 angle photo slots reset karein
   window.reviewAnglePhotos = { front: "", back: "", right: "", left: "" };
@@ -42,11 +43,13 @@ function openRatingModal(orderId, productId) {
     updateAnglePhotoCount("review", 2);
   }
 
-  document.getElementById("ratingModal").style.display = "flex";
+  const ratingModal = document.getElementById("ratingModal");
+  if (ratingModal) ratingModal.style.display = "flex";
 }
 
 function closeRatingModal() {
-  document.getElementById("ratingModal").style.display = "none";
+  const ratingModal = document.getElementById("ratingModal");
+  if (ratingModal) ratingModal.style.display = "none";
 }
 
 // 2. Stars select karne ka UI
@@ -64,7 +67,8 @@ function updateStarsUI(star) {
 
 // 3. Review ko Firebase mein save karna (Minimum 2 Photos Compulsory)
 async function submitReview() {
-  const comment = document.getElementById("reviewComment").value.trim();
+  const commentEl = document.getElementById("reviewComment");
+  const comment = commentEl ? commentEl.value.trim() : "";
   const submitBtn = document.getElementById("submitReviewBtn");
 
   // Front, Back, Right, Left se upload ki gayi photos nikaalein
@@ -85,8 +89,10 @@ async function submitReview() {
     return;
   }
 
-  submitBtn.disabled = true;
-  submitBtn.innerText = "Submitting...";
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.innerText = "Submitting...";
+  }
 
   try {
     let firstName = "Verified Buyer";
@@ -127,8 +133,10 @@ async function submitReview() {
       await showAlert("Error submitting review: " + err.message, "Error", "error");
     }
   } finally {
-    submitBtn.disabled = false;
-    submitBtn.innerText = "Submit Review";
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerText = "Submit Review";
+    }
   }
 }
 
@@ -177,7 +185,7 @@ async function loadPublicReviews() {
   }
 }
 
-// 5. Product par click karne par sabhi customer reviews & photos ka pop-up kholna (Meta जैसी ग्रीन गोल टिक के साथ)
+// 5. Product par click karne par sabhi customer reviews & photos ka pop-up kholna
 function openPublicReviewsModal(productId) {
   const modal = document.getElementById("viewReviewsModal");
   const listDiv = document.getElementById("publicReviewsList");
@@ -195,8 +203,9 @@ function openPublicReviewsModal(productId) {
       const starsStr = "★".repeat(rev.rating || 5) + "☆".repeat(5 - (rev.rating || 5));
       let photosHTML = "";
       if (rev.photos && rev.photos.length > 0) {
+        // ✨ यहाँ हर फोटो पर onclick लगाकर Zoom function जोड़ दिया गया है
         photosHTML = `<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">` +
-          rev.photos.map(src => `<img src="${src}" style="width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid #e7e5e4;">`).join("") +
+          rev.photos.map(src => `<img src="${src}" onclick="openReviewPhotoZoom('${src}')" style="width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid #e7e5e4; cursor:zoom-in;" title="Click to zoom">`).join("") +
           `</div>`;
       }
 
@@ -221,6 +230,33 @@ function openPublicReviewsModal(productId) {
   }
 
   modal.style.display = "flex";
+}
+
+// 6. ✨ Review Photo Zoom / Fullscreen Modal Handler (Dynamic Creation)
+function openReviewPhotoZoom(imgSrc) {
+  let zoomModal = document.getElementById("reviewPhotoZoomModal");
+  if (!zoomModal) {
+    zoomModal = document.createElement("div");
+    zoomModal.id = "reviewPhotoZoomModal";
+    zoomModal.style.cssText = "display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:999999; justify-content:center; align-items:center; padding:16px; cursor:zoom-out;";
+    zoomModal.onclick = closeReviewPhotoZoom;
+    zoomModal.innerHTML = `
+      <div style="position:relative; max-width:90%; max-height:90%; display:flex; flex-direction:column; align-items:center;" onclick="event.stopPropagation()">
+        <button onclick="closeReviewPhotoZoom()" style="position:absolute; top:-40px; right:0; background:#fff; color:#000; border:none; border-radius:50%; width:32px; height:32px; font-weight:bold; cursor:pointer; font-size:16px; box-shadow:0 2px 6px rgba(0,0,0,0.3);">✕</button>
+        <img id="reviewZoomedImg" src="" style="max-width:100%; max-height:85vh; object-fit:contain; border-radius:12px; background:#fff; box-shadow:0 20px 25px -5px rgba(0,0,0,0.5);">
+      </div>
+    `;
+    document.body.appendChild(zoomModal);
+  }
+  document.getElementById("reviewZoomedImg").src = imgSrc;
+  zoomModal.style.display = "flex";
+}
+
+function closeReviewPhotoZoom() {
+  const zoomModal = document.getElementById("reviewPhotoZoomModal");
+  if (zoomModal) {
+    zoomModal.style.display = "none";
+  }
 }
 
 window.addEventListener("DOMContentLoaded", loadPublicReviews);
