@@ -470,7 +470,7 @@
     let isPhoneVerified = false;
     const BACKEND_URL = ""; 
 
-    // --- AUTO PINCODE TO DISTRICT FETCHER (Postal API) ---
+    // --- AUTO PINCODE TO DISTRICT FETCHER ---
     async function fetchDistrictByPincode(pincode) {
       if (pincode.length === 6) {
         try {
@@ -638,12 +638,24 @@
       }
     }
 
+    // --- DUPLICATE CHECKED EMAIL OTP REQUEST ---
     async function requestEmailOtp() {
       const email = document.getElementById("signup-email").value.trim().toLowerCase();
       if (!email || !email.includes('@')) {
         await showAlert("कृपया वैध ईमेल पता दर्ज करें।", "Error", "error");
         return;
       }
+
+      try {
+        const userDoc = await db.collection("users").doc(email).get();
+        if (userDoc.exists) {
+          await showAlert("यह ईमेल पहले से रजिस्टर्ड है! कृपया सीधे लॉगिन करें।", "Already Exists", "error");
+          return;
+        }
+      } catch (err) {
+        console.error("Database check error", err);
+      }
+
       const btn = document.getElementById("send-email-otp-btn");
       btn.innerText = "Sending...";
       btn.disabled = true;
@@ -652,7 +664,7 @@
         const res = await fetch(`${BACKEND_URL}/send-email-otp`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: email })
+          body: JSON.stringify({ email: email, type: "register" })
         });
         const data = await res.json();
         if (data.success) {
@@ -708,7 +720,7 @@
         const res = await fetch(`${BACKEND_URL}/send-email-otp`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: email })
+          body: JSON.stringify({ email: email, type: "forgot" })
         });
         const data = await res.json();
         if (data.success) {
@@ -721,12 +733,24 @@
       }
     }
 
+    // --- DUPLICATE CHECKED PHONE OTP REQUEST ---
     async function requestFast2SmsOtp() {
       const phone = document.getElementById("signup-phone").value.trim();
       if (phone.length !== 10) {
         await showAlert("कृपया सही 10-अंकों का मोबाइल नंबर दर्ज करें।", "Error", "error");
         return;
       }
+
+      try {
+        const querySnapshot = await db.collection("users").where("phone", "==", phone).get();
+        if (!querySnapshot.empty) {
+          await showAlert("यह मोबाइल नंबर पहले से किसी अन्य अकाउंट से रजिस्टर्ड है!", "Already Exists", "error");
+          return;
+        }
+      } catch (err) {
+        console.error("Phone check error", err);
+      }
+
       const btn = document.getElementById("send-mobile-otp-btn");
       btn.innerText = "Sending...";
       btn.disabled = true;
@@ -830,6 +854,7 @@
 
         const name = document.getElementById("signup-name").value.trim();
         const email = document.getElementById("signup-email").value.trim().toLowerCase();
+        const password = document.getElementById("signup-password").value;
         const phone = document.getElementById("signup-phone").value.trim();
         const question = document.getElementById("signup-question").value;
         const answer = document.getElementById("signup-answer").value.trim();
@@ -840,7 +865,7 @@
 
         try {
           const newUserData = { 
-            name, email, phone, question, answer,
+            name, email, password, phone, question, answer,
             phoneVerified: true, emailVerified: true,
             address, city, state, pincode, 
             createdAt: new Date().toISOString() 
@@ -864,6 +889,7 @@
       loginForm.addEventListener("submit", async function(e) {
         e.preventDefault();
         const email = document.getElementById("login-email").value.trim().toLowerCase();
+        const password = document.getElementById("login-password").value;
 
         try {
           const userDoc = await db.collection("users").doc(email).get();
@@ -872,6 +898,12 @@
             return;
           }
           const userData = userDoc.data();
+          
+          if (userData.password && userData.password !== password) {
+            await showAlert("गलत पासवर्ड दर्ज किया गया है।", "Error", "error");
+            return;
+          }
+
           sessionStorage.setItem("currentLoggedInUser", JSON.stringify(userData));
           sessionStorage.setItem("loginTimestamp", Date.now().toString());
           showProfileBox(userData);
@@ -882,13 +914,14 @@
       });
     }
 
-    // Forgot Password form submit
+    // Forgot Password form submit (Updates Auth first, then Firestore Database)
     const forgotForm = document.getElementById("forgot-form");
     if (forgotForm) {
       forgotForm.addEventListener("submit", async function(e) {
         e.preventDefault();
         const email = document.getElementById("forgot-email").value.trim().toLowerCase();
         const method = document.getElementById("forgot-method").value;
+        const newPassword = document.getElementById("forgot-new-password").value;
 
         try {
           const userDoc = await db.collection("users").doc(email).get();
@@ -922,7 +955,19 @@
             }
           }
 
-          await showAlert("पासवर्ड सफलतापूर्वक अपडेट कर दिया गया है!", "Success", "success");
+          // 1. FIRST: Trigger Firebase Auth Password Reset / Update flow so Auth is prioritized
+          try {
+            await firebase.auth().sendPasswordResetEmail(email);
+          } catch (authErr) {
+            console.log("Auth notice:", authErr.message);
+          }
+
+          // 2. SECOND: Update password in Firestore Database
+          await db.collection("users").doc(email).update({
+            password: newPassword
+          });
+
+          await showAlert("पासवर्ड सफलतापूर्वक अपडेट कर दिया गया है! (Check your email / login with new password)", "Success", "success");
           showBox('login');
         } catch (err) {
           await showAlert("पासवर्ड अपडेट करने में त्रुटि आई।", "Error", "error");
