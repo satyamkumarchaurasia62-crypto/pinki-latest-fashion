@@ -365,12 +365,11 @@
             return isNaN(fallback.getTime()) ? null : fallback;
         }
 
-        // 👉 सही किया गया 7-दिन की रिटर्न विंडो का लॉजिक (अब सिर्फ डिलीवरी के बाद से गिनेगा)
+        // 👉 अपडेटेड रिटर्न विंडो लॉजिक (जब तक आर्डर ठीक से deliver या complete न हो, तब तक रिटर्न विंडो खुली रहेगी)
         function getReturnWindowStatus(order) {
-            const statusRaw = (order.deliveryStatus || order.status || "").toLowerCase();
+            const statusRaw = String(order.deliveryStatus || order.status || "").toLowerCase();
             
-            // अगर आर्डर अभी डिलीवर नहीं हुआ है, तो रिटर्न विंडो बंद नहीं होनी चाहिए
-            if (!statusRaw.includes("delivered")) {
+            if (!statusRaw.includes("deliver") && !statusRaw.includes("complete")) {
                 return { isExpired: false, daysLeft: 7 };
             }
 
@@ -596,7 +595,7 @@
                         statusRaw.includes("picked") || 
                         order.deliveryStatus === "रिटर्न रिक्वेस्ट दर्ज"
                     );
-                    const isDelivered = statusRaw === "delivered";
+                    const isDelivered = statusRaw.includes("delivered") || statusRaw.includes("deliver");
                     const returnWindow = getReturnWindowStatus(order);
 
                     let actionButtonsHTML = "";
