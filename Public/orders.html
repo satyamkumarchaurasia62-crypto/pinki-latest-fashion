@@ -78,8 +78,9 @@
 
                 <div class="bg-pink-50 border border-pink-200 rounded-xl p-3.5 space-y-2">
                     <div class="text-xs font-bold text-pink-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-video"></i> 2. Upload Unboxing / Damage Video (Required for Claims) *
+                        <i class="fa-solid fa-video"></i> 2. Upload Unboxing / Damage Video (Max 700 KB) *
                     </div>
+                    <p class="text-[11px] text-pink-700">Tip: Record a clear 10–15 sec clip in standard quality so it uploads fast without failing.</p>
                     <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
                         <i class="fa-solid fa-cloud-arrow-up"></i> Select Video File (.mp4, .mov, .webm)
                         <input type="file" accept="video/*" onchange="handleUnboxingVideoUpload(event)" class="hidden">
@@ -365,11 +366,25 @@
             return isNaN(fallback.getTime()) ? null : fallback;
         }
 
-        // 👉 फिक्स किया गया रिटर्न विंडो लॉजिक (डिलीवर होने पर हमेशा 7 दिन के लिए रिटर्न खुला रखेगा)
+        // 👉 फिक्स किया गया रिटर्न विंडो लॉजिक (डिलीवर होने पर 7 दिन के लिए रिटर्न खुला रखेगा)
         function getReturnWindowStatus(order) {
             const statusRaw = String(order.deliveryStatus || order.status || "").toLowerCase();
             
             if (statusRaw.includes("deliver") || statusRaw.includes("complete")) {
+                const refDateStr = order.deliveredAt || order.updatedAt || order.orderDate;
+                const refDate = parseFlexibleDate(refDateStr);
+                if (refDate) {
+                    const now = new Date();
+                    const msInDay = 24 * 60 * 60 * 1000;
+                    const diffTime = now.getTime() - refDate.getTime();
+                    const daysPassed = Math.floor(diffTime / msInDay);
+                    const safeDaysPassed = daysPassed < 0 ? 0 : daysPassed;
+                    const daysLeft = 7 - safeDaysPassed;
+                    return {
+                        isExpired: safeDaysPassed >= 7,
+                        daysLeft: Math.max(0, daysLeft)
+                    };
+                }
                 return { isExpired: false, daysLeft: 7 };
             }
 
@@ -415,15 +430,23 @@
             return pm.includes("ONLINE") || pm.includes("UPI") || pm.includes("PAID") || ps.includes("PAID");
         }
 
+        // 👉 Firestore 1MB लिमिट से बचाने के लिए 700 KB का वीडियो चेक ताकि फॉर्म न अटके
         function handleUnboxingVideoUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
+
+            const maxSizeBytes = 700 * 1024; // 700 KB
+            if (file.size > maxSizeBytes) {
+                showAlert("Video file is too large! Without Firebase Storage (Blaze plan), database allows max 700 KB video. Please select a shorter 10–15 second clip.", "Video Too Large", "error");
+                event.target.value = "";
+                return;
+            }
 
             const reader = new FileReader();
             reader.onload = function(e) {
                 window.unboxingVideoBase64 = e.target.result;
                 const nameDiv = document.getElementById("return-video-file-name");
-                nameDiv.innerText = `✓ Video Selected (${file.name})`;
+                nameDiv.innerText = `✓ Video Selected (${(file.size / 1024).toFixed(0)} KB)`;
                 nameDiv.classList.remove("hidden");
             };
             reader.readAsDataURL(file);
@@ -438,14 +461,14 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement("canvas");
-                    const MAX_WIDTH = 600;
+                    const MAX_WIDTH = 1000;
                     const scaleSize = img.width > MAX_WIDTH ? (MAX_WIDTH / img.width) : 1;
                     canvas.width = img.width * scaleSize;
                     canvas.height = img.height * scaleSize;
 
                     const ctx = canvas.getContext("2d");
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const compressedData = canvas.toDataURL("image/jpeg", 0.7);
+                    const compressedData = canvas.toDataURL("image/jpeg", 0.95); // HD क्वालिटी
 
                     if (mode === "return") {
                         window.returnPaymentProofImage = compressedData;
@@ -478,6 +501,7 @@
             }
         }
 
+        // 👉 क्रिस्टल-क्लियर HD फोटो क्वालिटी (0.95)
         function handleAnglePhoto(event, angle, mode) {
             const file = event.target.files[0];
             if (!file) return;
@@ -487,7 +511,7 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement("canvas");
-                    const MAX_WIDTH = 500;
+                    const MAX_WIDTH = 1000; // फुल क्लैरिटी के लिए चौड़ाई बढ़ाई गई
                     const scaleSize = img.width > MAX_WIDTH ? (MAX_WIDTH / img.width) : 1;
                     canvas.width = img.width * scaleSize;
                     canvas.height = img.height * scaleSize;
@@ -495,7 +519,7 @@
                     const ctx = canvas.getContext("2d");
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-                    const compressedData = canvas.toDataURL("image/jpeg", 0.65);
+                    const compressedData = canvas.toDataURL("image/jpeg", 0.95); // 95% HD क्वालिटी
 
                     if (mode === "return") {
                         window.returnPhotos[angle] = compressedData;
