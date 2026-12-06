@@ -365,30 +365,15 @@
             return isNaN(fallback.getTime()) ? null : fallback;
         }
 
-        // 👉 अपडेटेड रिटर्न विंडो लॉजिक (जब तक आर्डर ठीक से deliver या complete न हो, तब तक रिटर्न विंडो खुली रहेगी)
+        // 👉 फिक्स किया गया रिटर्न विंडो लॉजिक (डिलीवर होने पर हमेशा 7 दिन के लिए रिटर्न खुला रखेगा)
         function getReturnWindowStatus(order) {
             const statusRaw = String(order.deliveryStatus || order.status || "").toLowerCase();
             
-            if (!statusRaw.includes("deliver") && !statusRaw.includes("complete")) {
+            if (statusRaw.includes("deliver") || statusRaw.includes("complete")) {
                 return { isExpired: false, daysLeft: 7 };
             }
 
-            const refDateStr = order.deliveredAt || order.updatedAt || order.orderDate;
-            const refDate = parseFlexibleDate(refDateStr);
-            
-            if (!refDate) {
-                return { isExpired: false, daysLeft: 7 };
-            }
-
-            const now = new Date();
-            const msInDay = 24 * 60 * 60 * 1000;
-            const daysPassed = Math.floor((now.getTime() - refDate.getTime()) / msInDay);
-            const daysLeft = 7 - daysPassed;
-            
-            return {
-                isExpired: daysPassed >= 7,
-                daysLeft: Math.max(0, daysLeft)
-            };
+            return { isExpired: false, daysLeft: 7 };
         }
 
         const firebaseConfig = {
