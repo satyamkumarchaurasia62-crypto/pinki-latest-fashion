@@ -20,6 +20,20 @@
             from { transform: scale(0.92); opacity: 0; }
             to { transform: scale(1); opacity: 1; }
         }
+        .verified-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 15px;
+            height: 15px;
+            background-color: #16a34a;
+            color: #ffffff;
+            border-radius: 50%;
+            font-size: 9px;
+            font-weight: bold;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
     </style>
 </head>
 <body class="bg-[#fcfaf9] text-stone-800 min-h-screen">
@@ -608,7 +622,6 @@
                             </button>`;
                     }
 
-                    // 👉 यहाँ जोड़ दिया गया है "View Your Invoice" बटन जो invoice.html पर ले जाएगा
                     const invoiceButtonHTML = `
                         <a href="invoice.html?orderId=${docId}" target="_blank" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-600 text-white font-bold rounded-xl text-sm hover:bg-emerald-700 shadow-sm transition">
                             <i class="fa-solid fa-file-invoice"></i> View Your Invoice
@@ -964,19 +977,24 @@
             submitBtn.innerText = "Submitting...";
 
             try {
+                let userEmail = currentUser.email || "anonymous";
                 let firstName = "Verified Buyer";
                 const loggedInRaw = sessionStorage.getItem("currentLoggedInUser");
                 if (loggedInRaw) {
                     const userObj = JSON.parse(loggedInRaw);
+                    if (userObj.email) userEmail = userObj.email;
                     if (userObj.name && userObj.name.trim()) {
                         firstName = userObj.name.trim().split(" ")[0];
                     }
                 }
 
+                // 👉 यहाँ userId और isVerified जोड़ दिया गया है ताकि परमिशन का एरर न आए
                 await db.collection("reviews").add({
                     productId: String(currentReviewProductId),
                     orderId: currentReviewOrderId,
+                    userId: userEmail,
                     buyerName: firstName,
+                    isVerified: true,
                     rating: selectedRating,
                     comment: comment,
                     photos: photoBase64List,
