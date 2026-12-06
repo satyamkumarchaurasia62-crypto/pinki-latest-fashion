@@ -365,16 +365,27 @@
             return isNaN(fallback.getTime()) ? null : fallback;
         }
 
+        // 👉 सही किया गया 7-दिन की रिटर्न विंडो का लॉजिक (अब सिर्फ डिलीवरी के बाद से गिनेगा)
         function getReturnWindowStatus(order) {
+            const statusRaw = (order.deliveryStatus || order.status || "").toLowerCase();
+            
+            // अगर आर्डर अभी डिलीवर नहीं हुआ है, तो रिटर्न विंडो बंद नहीं होनी चाहिए
+            if (!statusRaw.includes("delivered")) {
+                return { isExpired: false, daysLeft: 7 };
+            }
+
             const refDateStr = order.deliveredAt || order.updatedAt || order.orderDate;
             const refDate = parseFlexibleDate(refDateStr);
+            
             if (!refDate) {
                 return { isExpired: false, daysLeft: 7 };
             }
+
             const now = new Date();
             const msInDay = 24 * 60 * 60 * 1000;
             const daysPassed = Math.floor((now.getTime() - refDate.getTime()) / msInDay);
             const daysLeft = 7 - daysPassed;
+            
             return {
                 isExpired: daysPassed >= 7,
                 daysLeft: Math.max(0, daysLeft)
@@ -988,7 +999,6 @@
                     }
                 }
 
-                // 👉 यहाँ userId और isVerified जोड़ दिया गया है ताकि परमिशन का एरर न आए
                 await db.collection("reviews").add({
                     productId: String(currentReviewProductId),
                     orderId: currentReviewOrderId,
