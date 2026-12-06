@@ -104,6 +104,7 @@ async function submitReview() {
       productId: String(currentReviewProductId),
       orderId: currentReviewOrderId,
       buyerName: firstName,
+      isVerified: true, // 👈 Verified Buyer Status पक्का
       rating: selectedRating,
       comment: comment,
       photos: photoBase64List,
@@ -176,7 +177,7 @@ async function loadPublicReviews() {
   }
 }
 
-// 5. Product par click karne par sabhi customer reviews & photos ka pop-up kholna
+// 5. Product par click karne par sabhi customer reviews & photos ka pop-up kholna (Meta जैसी ग्रीन गोल टिक के साथ)
 function openPublicReviewsModal(productId) {
   const modal = document.getElementById("viewReviewsModal");
   const listDiv = document.getElementById("publicReviewsList");
@@ -199,10 +200,17 @@ function openPublicReviewsModal(productId) {
           `</div>`;
       }
 
+      // Meta / Instagram जैसा गोल हरे रंग का टिक (Green Circle Verified Badge)
+      const verifiedBadgeHTML = `
+        <span style="display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; background-color:#16a34a; color:#ffffff; border-radius:50%; font-size:9px; font-weight:bold; margin-left:4px; vertical-align:middle;" title="Verified Buyer">✓</span>
+      `;
+
       listDiv.innerHTML += `
         <div style="padding:12px 0; border-bottom:1px solid #f5f5f4;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-weight:700; font-size:13px; color:#1c1917;">${rev.buyerName || "Verified Buyer"} <span style="font-size:10px; color:#16a34a; font-weight:600;">✓ Verified</span></span>
+            <span style="font-weight:700; font-size:13px; color:#1c1917;">
+              ${rev.buyerName || "Verified Buyer"} ${verifiedBadgeHTML}
+            </span>
             <span style="color:#f59e0b; font-size:13px;">${starsStr}</span>
           </div>
           <p style="margin:6px 0 0; font-size:13px; color:#44403c; line-height:1.4;">${rev.comment || ""}</p>
