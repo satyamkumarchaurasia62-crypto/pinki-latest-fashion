@@ -203,9 +203,9 @@ function openPublicReviewsModal(productId) {
       const starsStr = "★".repeat(rev.rating || 5) + "☆".repeat(5 - (rev.rating || 5));
       let photosHTML = "";
       if (rev.photos && rev.photos.length > 0) {
-        // ✨ यहाँ हर फोटो पर onclick लगाकर Zoom function जोड़ दिया गया है
+        // ✨ यहाँ onclick में window.openReviewPhotoZoom जोड़ दिया गया है ताकि ग्लोबल बाइंडिंग बनी रहे
         photosHTML = `<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">` +
-          rev.photos.map(src => `<img src="${src}" onclick="openReviewPhotoZoom('${src}')" style="width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid #e7e5e4; cursor:zoom-in;" title="Click to zoom">`).join("") +
+          rev.photos.map(src => `<img src="${src}" onclick="window.openReviewPhotoZoom('${src}')" style="width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid #e7e5e4; cursor:zoom-in;" title="Click to zoom">`).join("") +
           `</div>`;
       }
 
@@ -232,17 +232,17 @@ function openPublicReviewsModal(productId) {
   modal.style.display = "flex";
 }
 
-// 6. ✨ Review Photo Zoom / Fullscreen Modal Handler (Dynamic Creation)
-function openReviewPhotoZoom(imgSrc) {
+// 6. ✨ Review Photo Zoom / Fullscreen Modal Handler (Global Window Scope)
+window.openReviewPhotoZoom = function(imgSrc) {
   let zoomModal = document.getElementById("reviewPhotoZoomModal");
   if (!zoomModal) {
     zoomModal = document.createElement("div");
     zoomModal.id = "reviewPhotoZoomModal";
     zoomModal.style.cssText = "display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:999999; justify-content:center; align-items:center; padding:16px; cursor:zoom-out;";
-    zoomModal.onclick = closeReviewPhotoZoom;
+    zoomModal.onclick = window.closeReviewPhotoZoom;
     zoomModal.innerHTML = `
       <div style="position:relative; max-width:90%; max-height:90%; display:flex; flex-direction:column; align-items:center;" onclick="event.stopPropagation()">
-        <button onclick="closeReviewPhotoZoom()" style="position:absolute; top:-40px; right:0; background:#fff; color:#000; border:none; border-radius:50%; width:32px; height:32px; font-weight:bold; cursor:pointer; font-size:16px; box-shadow:0 2px 6px rgba(0,0,0,0.3);">✕</button>
+        <button onclick="window.closeReviewPhotoZoom()" style="position:absolute; top:-40px; right:0; background:#fff; color:#000; border:none; border-radius:50%; width:32px; height:32px; font-weight:bold; cursor:pointer; font-size:16px; box-shadow:0 2px 6px rgba(0,0,0,0.3);">✕</button>
         <img id="reviewZoomedImg" src="" style="max-width:100%; max-height:85vh; object-fit:contain; border-radius:12px; background:#fff; box-shadow:0 20px 25px -5px rgba(0,0,0,0.5);">
       </div>
     `;
@@ -250,13 +250,13 @@ function openReviewPhotoZoom(imgSrc) {
   }
   document.getElementById("reviewZoomedImg").src = imgSrc;
   zoomModal.style.display = "flex";
-}
+};
 
-function closeReviewPhotoZoom() {
+window.closeReviewPhotoZoom = function() {
   const zoomModal = document.getElementById("reviewPhotoZoomModal");
   if (zoomModal) {
     zoomModal.style.display = "none";
   }
-}
+};
 
 window.addEventListener("DOMContentLoaded", loadPublicReviews);
