@@ -170,7 +170,6 @@
     let allOrders = [];
     let currentFilter = 'new';
 
-    // डिफ़ॉल्ट रूप से चालू महीने की 1 तारीख से आज की तारीख तक डेट सेट करें
     window.addEventListener('DOMContentLoaded', () => {
       const today = new Date();
       const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -278,6 +277,9 @@
               paymentStatus: o.paymentStatus,
               utrNumber: o.utrNumber,
               paymentScreenshot: o.paymentScreenshot,
+              invoiceImage: o.invoiceImage || "", // 👉 इनवॉइस लिंक
+              unboxingVideo: o.unboxingVideo || "", // 👉 अनबॉक्सिंग वीडियो लिंक
+              returnImages: o.returnImages || [], // 👉 4 एंगल फोटो लिंक्स
               couponCode: o.couponCode || o.coupon || 'None',
               couponDiscount: Number(o.couponDiscount || o.discountAmount || 0),
               deliveryCharge: Number(o.deliveryCharge || 0),
@@ -293,6 +295,13 @@
               totalGroupAmount: 0
             };
           }
+          // अगर किसी आइटम में अलग से भी इनवॉइस या वीडियो सेव हो, तो उसे ग्रुप में ले लें
+          if (o.invoiceImage && !groupedMap[gId].invoiceImage) groupedMap[gId].invoiceImage = o.invoiceImage;
+          if (o.unboxingVideo && !groupedMap[gId].unboxingVideo) groupedMap[gId].unboxingVideo = o.unboxingVideo;
+          if (o.returnImages && o.returnImages.length > 0 && groupedMap[gId].returnImages.length === 0) {
+            groupedMap[gId].returnImages = o.returnImages;
+          }
+
           groupedMap[gId].items.push({
             docId: o.docId,
             orderId: o.orderId || o.docId,
@@ -346,7 +355,6 @@
       }
     }
 
-    // कस्टमाइज डेट रेंज के अनुसार GST CSV/Excel फाइल डाउनलोड करने का फंक्शन
     function downloadGSTReport() {
       const fromVal = document.getElementById('gst-from-date').value;
       const toVal = document.getElementById('gst-to-date').value;
@@ -364,7 +372,6 @@
       const orders = window.cachedGroupedOrders || [];
       const validOrders = orders.filter(group => {
         const st = (group.deliveryStatus || '').toLowerCase();
-        // Cancelled और Returned ऑर्डर्स को जीएसटी सेल में नहीं जोड़ते
         if (st.includes('cancel') || st.includes('returned')) return false;
 
         let oDate = null;
@@ -383,7 +390,6 @@
         return;
       }
 
-      // CSV हेडर (GSTR-1 के हिसाब से)
       let csvRows = [
         [
           "Invoice / Order No",
@@ -412,7 +418,6 @@
         const custName = `"${(group.userName || 'Customer').replace(/"/g, '""')}"`;
         const addr = (group.shippingAddress || "").toLowerCase();
         
-        // चेक करें कि ऑर्डर उत्तर प्रदेश (09) का है या किसी दूसरे राज्य का
         const isUP = addr.includes('uttar pradesh') || addr.includes('noida') || addr.includes('ghaziabad') || addr.includes('lucknow') || addr.includes('kanpur') || addr.includes('varanasi') || addr.includes('agra') || addr.includes('meerut') || addr.includes('up') || addr === "";
         
         const placeOfSupply = isUP ? `"09-Uttar Pradesh"` : `"Inter-State (Other)"`;
@@ -451,7 +456,6 @@
         ].join(","));
       });
 
-      // सबसे नीचे कुल योग (Summary Total Row)
       csvRows.push([
         `"TOTAL (${validOrders.length} Invoices)"`,
         `""`,
@@ -467,7 +471,7 @@
         `""`
       ].join(","));
 
-      const csvString = "\uFEFF" + csvRows.join("\n"); // \uFEFF ताकि हिंदी/रुपये के चिह्न Excel में सही दिखें
+      const csvString = "\uFEFF" + csvRows.join("\n");
       const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -576,6 +580,42 @@
 
       const firstOrderId = group.items[0]?.orderId || group.groupOrderId;
 
+      // 👉 रिटर्न या कैंसिलेशन के सबूतों (वीडियो, इनवॉइस, फोटो) के लिए लिंक्स बॉक्स जनरेट करना
+      let evidenceBoxHTML = '';
+      const hasReturnOrCancelData = group.unboxingVideo || group.invoiceImage || (group.returnImages && group.returnImages.length > 0) || group.paymentScreenshot;
+      
+      if (hasReturnOrCancelData) {
+        let linksList = [];
+        if (group.invoiceImage) {
+          linksList.idName = 'Invoice';
+          linksList.push(`<a href="${group.invoiceImage}" target="_blank" class="text-blue-600 font-bold hover:underline inline-flex items-center gap-1 bg-white px-2 py-1 rounded border"><i class="fa-solid fa-file-invoice"></i> View GST Invoice PDF/Image</a>`);
+        }
+        if (group.unboxingVideo) {
+          linksList.push(`<a href="${group.unboxingVideo}" target="_blank" class="text-pink-600 font-bold hover:underline inline-flex items-center gap-1 bg-white px-2 py-1 rounded border"><i class="fa-solid fa-video"></i> Watch Unboxing Video</a>`);
+        }
+        if (group.returnImages && group.returnImages.length > 0) {
+          group.returnImages.forEach((imgUrl, index) => {
+            const angleNames = ['Front', 'Back', 'Right', 'Left'];
+            const name = angleNames[index] || `Photo ${index+1}`;
+            linksList.push(`<a href="${imgUrl}" target="_blank" class="text-emerald-700 font-bold hover:underline inline-flex items-center gap-1 bg-white px-2 py-1 rounded border"><i class="fa-solid fa-camera"></i> ${name} Angle Photo</a>`);
+          });
+        }
+        if (group.paymentScreenshot) {
+          linksList.push(`<a href="${group.paymentScreenshot}" target="_blank" class="text-purple-600 font-bold hover:underline inline-flex items-center gap-1 bg-white px-2 py-1 rounded border"><i class="fa-solid fa-receipt"></i> Payment Screenshot / UTR Proof</a>`);
+        }
+
+        evidenceBoxHTML = `
+          <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-xl text-xs space-y-2">
+            <div class="font-bold text-amber-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-folder-open text-amber-600"></i> Attached Return / Verification Evidence Links:
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${linksList.join('')}
+            </div>
+          </div>
+        `;
+      }
+
       return `
         <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-pink-200 shadow-sm space-y-4">
           <!-- Card Header -->
@@ -633,6 +673,9 @@
               </div>
             `}
           </div>
+
+          <!-- 👉 यहाँ रिटर्न/कैंसिलेशन एविडेंस (वीडियो, इनवॉइस, फोटो) के लिंक्स बॉक्स दिखाई देंगे -->
+          ${evidenceBoxHTML}
 
           ${(customerReason || group.rejectionReason) ? `
             <div class="bg-rose-50 border border-rose-200 p-3.5 rounded-xl text-xs space-y-1 text-rose-950">
