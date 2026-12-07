@@ -78,9 +78,9 @@
 
                 <div class="bg-pink-50 border border-pink-200 rounded-xl p-3.5 space-y-2">
                     <div class="text-xs font-bold text-pink-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-video"></i> 2. Upload Unboxing / Damage Video (Max 700 KB) *
+                        <i class="fa-solid fa-video"></i> 2. Upload Unboxing / Damage Video (Full HD Allowed) *
                     </div>
-                    <p class="text-[11px] text-pink-700">Tip: Record a clear 10–15 sec clip in standard quality so it uploads fast without failing.</p>
+                    <p class="text-[11px] text-pink-700">Record full unboxing video clearly showing the parcel label and defect.</p>
                     <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
                         <i class="fa-solid fa-cloud-arrow-up"></i> Select Video File (.mp4, .mov, .webm)
                         <input type="file" accept="video/*" onchange="handleUnboxingVideoUpload(event)" class="hidden">
@@ -331,7 +331,13 @@
     </div>
 
     <script>
-        window.showAlert = function(message, title = "Pinki Latest Fashion", type = "info") {
+        // ==========================================
+        // 👉 CLOUDINARY SETUP (यहाँ अपनी डिटेल डालें)
+        // ==========================================
+        const CLOUDINARY_CLOUD_NAME = "rzkmuma9";      // अपना Cloud Name यहाँ लिखें
+        const CLOUDINARY_UPLOAD_PRESET = "pinki latest fashions"; // अपना Unsigned Upload Preset यहाँ लिखें
+
+        window.showAlert = function(message, title = "Pinki Latest Fashions", type = "info") {
             return new Promise((resolve) => {
                 const overlay = document.getElementById("customPopupOverlay");
                 const icon = document.getElementById("customPopupIcon");
@@ -366,7 +372,6 @@
             return isNaN(fallback.getTime()) ? null : fallback;
         }
 
-        // 👉 फिक्स किया गया रिटर्न विंडो लॉजिक (डिलीवर होने पर 7 दिन के लिए रिटर्न खुला रखेगा)
         function getReturnWindowStatus(order) {
             const statusRaw = String(order.deliveryStatus || order.status || "").toLowerCase();
             
@@ -393,7 +398,7 @@
 
         const firebaseConfig = {
             apiKey: "AIzaSyCZusA-DD8Tgz1Ak3GYT7zxFcqIvomDgj0",
-            authDomain: "pinki-latest-fashions.firebaseapp.com",
+            authDomain: "auth.pinkilatestfashions.in",
             projectId: "pinki-latest-fashions",
             storageBucket: "pinki-latest-fashions.firebasestorage.app",
             messagingSenderId: "668264461811",
@@ -422,7 +427,7 @@
         window.reviewAnglePhotos = { front: "", back: "", right: "", left: "" };
         window.returnPaymentProofImage = "";
         window.cancelPaymentProofImage = "";
-        window.unboxingVideoBase64 = "";
+        window.selectedUnboxingVideoFile = null; // अब पूरी वीडियो फ़ाइल स्टोर होगी
 
         function isOnlineOrder(order) {
             const pm = (order.paymentMethod || "").toUpperCase();
@@ -430,26 +435,44 @@
             return pm.includes("ONLINE") || pm.includes("UPI") || pm.includes("PAID") || ps.includes("PAID");
         }
 
-        // 👉 Firestore 1MB लिमिट से बचाने के लिए 700 KB का वीडियो चेक ताकि फॉर्म न अटके
+        // 👉 अब किसी भी साइज़ (5-7 मिनट) की वीडियो सेलेक्ट होगी
         function handleUnboxingVideoUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
 
-            const maxSizeBytes = 700 * 1024; // 700 KB
-            if (file.size > maxSizeBytes) {
-                showAlert("Video file is too large! Without Firebase Storage (Blaze plan), database allows max 700 KB video. Please select a shorter 10–15 second clip.", "Video Too Large", "error");
-                event.target.value = "";
-                return;
+            window.selectedUnboxingVideoFile = file;
+            const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+            const nameDiv = document.getElementById("return-video-file-name");
+            nameDiv.innerText = `✓ Video Selected: ${file.name} (${sizeInMB} MB)`;
+            nameDiv.classList.remove("hidden");
+        }
+
+        // 👉 Cloudinary पर वीडियो अपलोड करने का फंक्शन (Order ID के साथ ताकि पहचान आसान रहे)
+        async function uploadVideoToCloudinary(videoFile, orderIdentifier) {
+            if (CLOUDINARY_CLOUD_NAME === "YOUR_CLOUD_NAME" || CLOUDINARY_UPLOAD_PRESET === "YOUR_PRESET_NAME") {
+                throw new Error("Cloudinary Cloud Name या Upload Preset कोड में सेट नहीं किया गया है!");
             }
 
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                window.unboxingVideoBase64 = e.target.result;
-                const nameDiv = document.getElementById("return-video-file-name");
-                nameDiv.innerText = `✓ Video Selected (${(file.size / 1024).toFixed(0)} KB)`;
-                nameDiv.classList.remove("hidden");
-            };
-            reader.readAsDataURL(file);
+            const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`;
+            const formData = new FormData();
+            formData.append("file", videoFile);
+            formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+            formData.append("folder", "pinki_return_videos");
+            // वीडियो का नाम सीधे Order ID के साथ सेव होगा ताकि Cloudinary में देखते ही पहचान जाओ
+            formData.append("public_id", `order_${orderIdentifier}_${Date.now()}`);
+
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error?.message || "Cloudinary video upload failed");
+            }
+
+            const data = await response.json();
+            return data.secure_url; // यह सीधा वीडियो का लिंक देगा
         }
 
         function handlePaymentProofUpload(event, mode) {
@@ -468,7 +491,7 @@
 
                     const ctx = canvas.getContext("2d");
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const compressedData = canvas.toDataURL("image/jpeg", 0.95); // HD क्वालिटी
+                    const compressedData = canvas.toDataURL("image/jpeg", 0.95);
 
                     if (mode === "return") {
                         window.returnPaymentProofImage = compressedData;
@@ -501,7 +524,7 @@
             }
         }
 
-        // 👉 क्रिस्टल-क्लियर HD फोटो क्वालिटी (0.95)
+        // 👉 HD फोटो (Firebase में सेव होने के लिए ताकि एडमिन पैनल में ज़ूम करके दिखे)
         function handleAnglePhoto(event, angle, mode) {
             const file = event.target.files[0];
             if (!file) return;
@@ -511,7 +534,7 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement("canvas");
-                    const MAX_WIDTH = 1000; // फुल क्लैरिटी के लिए चौड़ाई बढ़ाई गई
+                    const MAX_WIDTH = 1000;
                     const scaleSize = img.width > MAX_WIDTH ? (MAX_WIDTH / img.width) : 1;
                     canvas.width = img.width * scaleSize;
                     canvas.height = img.height * scaleSize;
@@ -519,7 +542,7 @@
                     const ctx = canvas.getContext("2d");
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-                    const compressedData = canvas.toDataURL("image/jpeg", 0.95); // 95% HD क्वालिटी
+                    const compressedData = canvas.toDataURL("image/jpeg", 0.95);
 
                     if (mode === "return") {
                         window.returnPhotos[angle] = compressedData;
@@ -791,7 +814,7 @@
 
             window.returnPhotos = { front: "", back: "", right: "", left: "" };
             window.returnPaymentProofImage = "";
-            window.unboxingVideoBase64 = "";
+            window.selectedUnboxingVideoFile = null;
             document.getElementById("return-reason").value = "";
             document.getElementById("return-video-file-name").classList.add("hidden");
             document.getElementById("return-utr-input").value = "";
@@ -857,8 +880,8 @@
                 return;
             }
 
-            if (!window.unboxingVideoBase64) {
-                await showAlert("Please upload the unboxing / damage video file.", "Video Required", "error");
+            if (!window.selectedUnboxingVideoFile) {
+                await showAlert("Please select the unboxing / damage video file.", "Video Required", "error");
                 return;
             }
 
@@ -891,7 +914,6 @@
                 refundDetailsObj.upiId = upiId;
                 refundSummaryText = `UPI: ${upiId} (Holder: ${expectedName})`;
             } else {
-                const accName = document.getElementById("refund-acc-name").value.trim();
                 const bankName = document.getElementById("refund-bank-name").value.trim();
                 const accNum = document.getElementById("refund-acc-number").value.trim();
                 const ifsc = document.getElementById("refund-ifsc").value.trim().toUpperCase();
@@ -918,18 +940,25 @@
             }
 
             submitBtn.disabled = true;
-            submitBtn.innerText = "Submitting...";
+            submitBtn.innerText = "Uploading Video...";
 
             try {
+                // 1. पहले वीडियो Cloudinary पर अपलोड होगी (Order ID के साथ)
+                const orderIdentifier = orderObj.orderId || selectedReturnDocId;
+                const cloudinaryVideoUrl = await uploadVideoToCloudinary(window.selectedUnboxingVideoFile, orderIdentifier);
+
+                submitBtn.innerText = "Saving Details...";
+
+                // 2. अब वीडियो का सीधा लिंक + फोटो Firebase में सेव होंगी
                 await db.collection("orders").doc(selectedReturnDocId).update({
                     deliveryStatus: "return_requested",
                     returnReason: `${reason} (${refundSummaryText})`,
                     refundDetails: refundDetailsObj,
                     refundAccountSummary: refundSummaryText,
                     paymentUTR: utrNumber || "",
-                    unboxingVideo: window.unboxingVideoBase64,
+                    unboxingVideo: cloudinaryVideoUrl, // 👈 यहाँ Cloudinary का वीडियो लिंक सेव होगा
                     proofImage: window.returnPaymentProofImage || "",
-                    returnImages: uploadedPhotosUrls,
+                    returnImages: uploadedPhotosUrls, // 👈 फोटो पहले की तरह Firebase में सेव होंगी
                     returnedAt: new Date().toLocaleString()
                 });
                 
