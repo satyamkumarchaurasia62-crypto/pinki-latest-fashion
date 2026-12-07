@@ -368,11 +368,23 @@
                 return dateStr.toDate();
             }
             const cleanStr = String(dateStr).trim();
+            if (cleanStr.includes('/')) {
+                const parts = cleanStr.split(/[\/\s,]+/);
+                if (parts.length >= 3) {
+                    const day = parseInt(parts[0], 10);
+                    const month = parseInt(parts[1], 10) - 1;
+                    const year = parseInt(parts[2], 10);
+                    const hour = parts[3] ? parseInt(parts[3].split(':')[0], 10) : 0;
+                    const minute = parts[4] ? parseInt(parts[4], 10) : 0;
+                    const second = parts[5] ? parseInt(parts[5], 10) : 0;
+                    const customDate = new Date(year, month, day, hour, minute, second);
+                    if (!isNaN(customDate.getTime())) return customDate;
+                }
+            }
             const fallback = new Date(cleanStr);
             return isNaN(fallback.getTime()) ? null : fallback;
         }
 
-        // 👉 असली और सटीक 7-दिन का रिटर्न विंडो लॉजिक (डिलीवरी की तारीख से 7 दिन काउंट करेगा)
         function getReturnWindowStatus(order) {
             const statusRaw = String(order.deliveryStatus || order.status || "").toLowerCase();
             
@@ -627,6 +639,19 @@
                     const isDelivered = statusRaw.includes("delivered") || statusRaw.includes("deliver");
                     const returnWindow = getReturnWindowStatus(order);
 
+                    // 👉 COD ऑर्डर डिलीवर होने पर पेमेंट स्टेटस ऑटोमैटिक "Paid" दिखाने का लॉजिक
+                    let paymentMethodText = order.paymentMethod || "COD";
+                    let paymentStatusText = order.paymentStatus || "Pending";
+                    let paymentStatusClass = "text-stone-600";
+
+                    if (isDelivered && !isOnlineOrder(order)) {
+                        paymentStatusText = "Paid (COD Delivered)";
+                        paymentStatusClass = "text-emerald-600 font-bold";
+                    } else if (isOnlineOrder(order)) {
+                        paymentStatusText = "Paid";
+                        paymentStatusClass = "text-emerald-600 font-bold";
+                    }
+
                     let actionButtonsHTML = "";
                     if (isCancelled) {
                         actionButtonsHTML = `<span class="text-sm font-bold px-3 py-1.5 rounded-xl bg-red-100 text-red-700 self-center">Order Cancelled</span>`;
@@ -677,7 +702,7 @@
                                 <span class="text-xs text-stone-500">${order.orderDate || ""}</span>
                             </div>
                             <h2 class="text-lg font-bold text-stone-800">${order.productName || "Product"}</h2>
-                            <p class="text-sm text-stone-600">Total Amount: <span class="font-bold text-pink-600">₹${order.totalAmount}</span> (${order.paymentMethod || "COD"} - <span class="text-xs font-semibold">${order.paymentStatus || "Pending"}</span>)</p>
+                            <p class="text-sm text-stone-600">Total Amount: <span class="font-bold text-pink-600">₹${order.totalAmount}</span> (${paymentMethodText} - <span class="text-xs font-semibold ${paymentStatusClass}">${paymentStatusText}</span>)</p>
                             <p class="text-sm">Order Status: <span class="font-bold capitalize text-blue-600">${order.deliveryStatus || "Processing"}</span></p>
                         </div>
                         <div class="flex md:flex-col justify-end gap-2 shrink-0">
@@ -1048,7 +1073,7 @@
                 });
 
                 closeRatingModal();
-                await showAlert("Thank you! Your review has been published.", "Review Submitted", "success");
+                await showAlert("Thank you! Your review has been published.", "Review Received", "success");
                 loadUserOrders();
             } catch (err) {
                 await showAlert("Error submitting review: " + err.message, "Error", "error");
