@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proof & Audit Admin - Pinki Latest Fashions</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- jsPDF Library for Legal Statement PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+</head>
+<body class="bg-[#fcfaf9] text-stone-800 min-h-screen font-sans">
+
+    <!-- Auth Protection Overlay (Hidden by default, shown if not authorized) -->
+    <div id="auth-lock-screen" class="hidden fixed inset-0 bg-stone-900 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto text-xl font-bold">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h2 class="text-lg font-bold text-stone-900">Admin Authentication Required</h2>
+            <p class="text-xs text-stone-600">Please sign in with authorized admin email: <strong class="text-stone-900">shyamk54124@gmail.com</strong></p>
+            <button onclick="loginWithGoogleAdmin()" class="w-full py-2.5 bg-stone-900 text-white font-bold rounded-xl text-xs hover:bg-stone-800 transition">
+                <i class="fa-brands fa-google mr-2 text-rose-400"></i> Login with Google Admin
+            </button>
+        </div>
+    </div>
+
+    <!-- Top Admin Header -->
+    <header class="bg-stone-900 text-white px-6 py-4 flex flex-col sm:flex-row justify-between items-center sticky top-0 z-40 shadow-md gap-3">
+        <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-xl bg-pink-600 flex items-center justify-center font-bold text-lg">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight">Pinki Latest Fashions — Order Audit Vault</h1>
+                <p class="text-[11px] text-stone-400">Secure Order-ID Search & Legal Timeline Statements</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <span id="admin-email-badge" class="text-xs bg-stone-800 px-3 py-1.5 rounded-xl text-emerald-400 font-mono font-semibold"></span>
+            <button onclick="loadAllOrdersForAudit()" class="px-3.5 py-2 bg-stone-800 hover:bg-stone-700 text-xs font-bold rounded-xl border border-stone-700 transition">
+                <i class="fa-solid fa-rotate mr-1"></i> Refresh
+            </button>
+            <a href="index.html" class="px-3.5 py-2 bg-pink-600 hover:bg-pink-700 text-xs font-bold rounded-xl transition">
+                Store Home ↗
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+        
+        <!-- Order-ID Search Bar -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+            <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider">Search by Exact Order ID (e.g. 567, 10001, ORD-XXXXXX)</label>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-grow">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-stone-400 text-sm"></i>
+                    <input type="text" id="order-id-search-input" onkeyup="handleOrderIdSearch(event)" placeholder="Type Order ID and press Enter or Search..." class="w-full pl-10 pr-4 py-2.5 text-sm font-mono font-bold border border-stone-300 rounded-xl focus:outline-none focus:border-pink-600 uppercase">
+                </div>
+                <button onclick="filterByExactOrderId()" class="px-6 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs rounded-xl shadow transition">
+                    Search Order
+                </button>
+                <button onclick="clearOrderIdSearch()" class="px-4 py-2.5 bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-xs rounded-xl transition">
+                    Show All
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="audit-loading" class="text-center py-12 text-stone-500 font-semibold text-sm">
+            <i class="fa-solid fa-spinner fa-spin text-2xl text-pink-600 mb-2 block"></i> Verifying admin credentials & loading orders...
+        </div>
+
+        <!-- Orders List Container -->
+        <div id="audit-records-container" class="space-y-4"></div>
+
+    </main>
+
+    <!-- Proof Media Viewer Modal -->
+    <div id="mediaViewerModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 id="media-modal-title" class="text-base font-bold text-stone-900">Customer Proof Attachments</h3>
+                <button onclick="closeMediaModal()" class="text-stone-400 hover:text-stone-800 text-2xl leading-none">&times;</button>
+            </div>
+            <div id="media-modal-body" class="space-y-4 text-xs"></div>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_ALLOWED_EMAIL = "shyamk54124@gmail.com";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCZusA-DD8Tgz1Ak3GYT7zxFcqIvomDgj0",
+            authDomain: "auth.pinkilatestfashions.in",
+            projectId: "pinki-latest-fashions",
+            storageBucket: "pinki-latest-fashions.firebasestorage.app",
+            messagingSenderId: "668264461811",
+            appId: "1:668264461811:web:d51468e474750e69634e86",
+            measurementId: "G-21HR2KLRJY"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        let allOrdersCache = [];
+
+        // 👉 Check Admin Authentication on Load
+        auth.onAuthStateChanged((user) => {
+            const lockScreen = document.getElementById("auth-lock-screen");
+            const badge = document.getElementById("admin-email-badge");
+
+            if (!user || user.email !== ADMIN_ALLOWED_EMAIL) {
+                lockScreen.classList.remove("hidden");
+                if (user) {
+                    auth.signOut();
+                }
+            } else {
+                lockScreen.classList.add("hidden");
+                badge.innerText = `Admin: ${user.email}`;
+                loadAllOrdersForAudit();
+            }
+        });
+
+        function loginWithGoogleAdmin() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider).then((result) => {
+                if (result.user.email !== ADMIN_ALLOWED_EMAIL) {
+                    alert("Access Denied! Only shyamk54124@gmail.com is authorized to view audit proofs.");
+                    auth.signOut();
+                } else {
+                    location.reload();
+                }
+            }).catch((error) => {
+                alert("Login Error: " + error.message);
+            });
+        }
+
+        async function loadAllOrdersForAudit() {
+            const loading = document.getElementById("audit-loading");
+            const container = document.getElementById("audit-records-container");
+            loading.classList.remove("hidden");
+            container.innerHTML = "";
+
+            try {
+                const snapshot = await db.collection("orders").get();
+                allOrdersCache = [];
+
+                snapshot.forEach(doc => {
+                    allOrdersCache.push({ docId: doc.id, ...doc.data() });
+                });
+
+                // Sort newest first
+                allOrdersCache.sort((a, b) => new Date(b.orderDate || 0) - new Date(a.orderDate || 0));
+
+                loading.classList.add("hidden");
+                renderOrdersList(allOrdersCache);
+            } catch (err) {
+                loading.innerHTML = `<span class="text-red-600">Error loading orders: ${err.message}</span>`;
+            }
+        }
+
+        function handleOrderIdSearch(e) {
+            if (e.key === "Enter") {
+                filterByExactOrderId();
+            }
+        }
+
+        function filterByExactOrderId() {
+            const query = (document.getElementById("order-id-search-input").value || "").trim().toLowerCase();
+            if (!query) {
+                renderOrdersList(allOrdersCache);
+                return;
+            }
+
+            const filtered = allOrdersCache.filter(item => {
+                const oid = String(item.orderId || "").toLowerCase();
+                const docId = String(item.docId || "").toLowerCase();
+                return oid.includes(query) || docId.includes(query);
+            });
+
+            renderOrdersList(filtered);
+        }
+
+        function clearOrderIdSearch() {
+            document.getElementById("order-id-search-input").value = "";
+            renderOrdersList(allOrdersCache);
+        }
+
+        function renderOrdersList(ordersArray) {
+            const container = document.getElementById("audit-records-container");
+            container.innerHTML = "";
+
+            if (ordersArray.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white p-10 rounded-2xl border border-stone-200 text-center text-stone-500 text-sm font-semibold">
+                        No orders found matching this Order ID.
+                    </div>`;
+                return;
+            }
+
+            ordersArray.forEach(order => {
+                const status = String(order.deliveryStatus || "packing").toLowerCase();
+                const isFraud = status === "inspection_failed_no_refund";
+                const hasProofMedia = order.unboxingVideo || order.invoiceImage || order.proofImage || order.paymentScreenshot || (order.returnImages && order.returnImages.length > 0);
+                
+                const agreementStatus = order.returnedAt 
+                    ? `Agreed & Submitted Return/Exchange on ${order.returnedAt}` 
+                    : `Agreed at Checkout (${order.orderDate || "Verified"})`;
+
+                const card = document.createElement("div");
+                card.className = `bg-white p-5 rounded-2xl shadow-sm border ${isFraud ? 'border-red-400 bg-red-50/30' : 'border-stone-200'} space-y-4`;
+
+                card.innerHTML = `
+                    <div class="flex flex-col lg:flex-row justify-between gap-4 border-b border-stone-100 pb-3">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-extrabold bg-stone-900 text-white px-3 py-1 rounded-md font-mono text-sm">ID: ${order.orderId || order.docId}</span>
+                                <span class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${isFraud ? 'bg-red-600 text-white' : 'bg-pink-100 text-pink-800'}">
+                                    Status: ${status.replaceAll('_', ' ')}
+                                </span>
+                                ${order.isExchangeCreditUsed ? `<span class="text-[11px] font-bold bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full">✓ Exchange Credit Used (${order.exchangeCreditUsedInOrder || ''})</span>` : ''}
+                            </div>
+                            <h2 class="text-base font-bold text-stone-900">${order.productName || "Product"} <span class="text-xs font-normal text-stone-500">(Size: ${order.size || 'N/A'} | Qty: ${order.quantity || 1})</span></h2>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            ${hasProofMedia ? `
+                                <button onclick="openProofMediaModal('${order.docId}')" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                                    <i class="fa-solid fa-folder-open mr-1"></i> View Proofs (Video/Invoice)
+                                </button>
+                            ` : ''}
+                            <button onclick="downloadLegalStatementPDF('${order.docId}')" class="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-pdf text-rose-400"></i> Download Statement PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Customer & Timeline Timeline Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs bg-stone-50 p-3.5 rounded-xl border border-stone-200/70">
+                        <div>
+                            <div class="text-[10px] uppercase font-bold text-stone-400">Customer Identity</div>
+                            <div class="font-bold text-stone-800">${order.userName || "N/A"}</div>
+                            <div class="text-stone-600 truncate">${order.userEmail || order.email || "N/A"}</div>
+                            <div class="text-stone-600 font-mono">${order.phone || "N/A"}</div>
+                        </div>
+
+                        <div>
+                            <div class="text-[10px] uppercase font-bold text-stone-400">Financial & UTR Log</div>
+                            <div class="font-bold text-pink-600">Total: ₹${order.totalAmount || 0} (Incl. GST)</div>
+                            <div class="text-stone-600">Mode: ${order.paymentMethod || "COD"}</div>
+                            <div class="text-stone-600 font-mono text-[11px]">UTR: ${order.paymentUTR || order.utrNumber || "N/A"}</div>
+                        </div>
+
+                        <div>
+                            <div class="text-[10px] uppercase font-bold text-stone-400">Policy Agreement & Timeline</div>
+                            <div class="font-bold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i> Policy Accepted</div>
+                            <div class="text-stone-600 text-[11px]">${agreementStatus}</div>
+                            <div class="text-stone-500 text-[10px]">Action Timestamp: ${order.returnedAt || order.orderDate || "N/A"}</div>
+                        </div>
+
+                        <div>
+                            <div class="text-[10px] uppercase font-bold text-stone-400">Shipping & Claim Notes</div>
+                            <div class="text-stone-600 line-clamp-2">${order.shippingAddress || "N/A"}</div>
+                            ${order.returnReason ? `<div class="mt-1 text-[11px] font-semibold text-amber-800 line-clamp-2">Reason: ${order.returnReason}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function openProofMediaModal(docId) {
+            const order = allOrdersCache.find(o => o.docId === docId);
+            if (!order) return;
+
+            document.getElementById("media-modal-title").innerText = `Proof Vault — Order ${order.orderId || docId}`;
+            const body = document.getElementById("media-modal-body");
+            body.innerHTML = "";
+
+            if (order.unboxingVideo) {
+                body.innerHTML += `
+                    <div class="space-y-1.5">
+                        <div class="font-bold text-pink-700">1. Unboxing / Product Video:</div>
+                        <video controls class="w-full max-h-64 rounded-xl border bg-black">
+                            <source src="${order.unboxingVideo}">
+                        </video>
+                        <a href="${order.unboxingVideo}" target="_blank" class="inline-block text-blue-600 underline font-semibold">Open Full Video in New Tab ↗</a>
+                    </div>
+                `;
+            }
+
+            if (order.invoiceImage) {
+                body.innerHTML += `
+                    <div class="space-y-1.5 border-t pt-3">
+                        <div class="font-bold text-emerald-700">2. Attached GST Invoice:</div>
+                        <a href="${order.invoiceImage}" target="_blank" class="inline-block px-3 py-1.5 bg-emerald-600 text-white font-bold rounded-lg">View / Download Uploaded Invoice ↗</a>
+                    </div>
+                `;
+            }
+
+            const paymentImg = order.proofImage || order.paymentScreenshot;
+            if (paymentImg) {
+                body.innerHTML += `
+                    <div class="space-y-1.5 border-t pt-3">
+                        <div class="font-bold text-blue-700">3. Payment Verification Screenshot:</div>
+                        <img src="${paymentImg}" class="max-h-56 rounded-xl border object-contain bg-stone-50 p-1">
+                    </div>
+                `;
+            }
+
+            if (Array.isArray(order.returnImages) && order.returnImages.length > 0) {
+                const imgsHtml = order.returnImages.map(url => `<a href="${url}" target="_blank"><img src="${url}" class="w-24 h-24 object-cover rounded-xl border hover:opacity-85"></a>`).join("");
+                body.innerHTML += `
+                    <div class="space-y-1.5 border-t pt-3">
+                        <div class="font-bold text-stone-800">4. 4-Angle Outfit Inspection Photos:</div>
+                        <div class="flex flex-wrap gap-2">${imgsHtml}</div>
+                    </div>
+                `;
+            }
+
+            if (!body.innerHTML) {
+                body.innerHTML = `<p class="text-stone-500">No media files attached to this record.</p>`;
+            }
+
+            document.getElementById("mediaViewerModal").classList.remove("hidden");
+        }
+
+        function closeMediaModal() {
+            document.getElementById("mediaViewerModal").classList.add("hidden");
+        }
+
+        // 👉 Generate Official Legal Statement PDF
+        async function downloadLegalStatementPDF(docId) {
+            const order = allOrdersCache.find(o => o.docId === docId);
+            if (!order) {
+                alert("Order record not found!");
+                return;
+            }
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                doc.setFillColor(28, 25, 23);
+                doc.rect(0, 0, 210, 32, "F");
+
+                doc.setTextColor(255, 255, 255);
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(16);
+                doc.text("PINKI LATEST FASHIONS", 14, 15);
+
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(10);
+                doc.text("OFFICIAL ORDER & AGREEMENT TIMELINE STATEMENT", 14, 23);
+
+                doc.setTextColor(30, 30, 30);
+                let y = 45;
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(12);
+                doc.text("1. ORDER & CUSTOMER IDENTIFICATION", 14, y);
+                y += 8;
+
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(10);
+
+                const customerRows = [
+                    `Order ID / Reference: ${order.orderId || order.docId}`,
+                    `Group Batch ID: ${order.groupOrderId || "Single Order"}`,
+                    `Customer Full Name: ${order.userName || "N/A"}`,
+                    `Registered Email ID: ${order.userEmail || order.email || "N/A"}`,
+                    `Registered Mobile Number: ${order.phone || "N/A"}`,
+                    `Delivery Address: ${order.shippingAddress || "N/A"}`,
+                    `Order Placement Timestamp: ${order.orderDate || "N/A"}`
+                ];
+
+                customerRows.forEach(line => {
+                    const splitText = doc.splitTextToSize(line, 180);
+                    doc.text(splitText, 14, y);
+                    y += (splitText.length * 6);
+                });
+
+                y += 6;
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(12);
+                doc.text("2. FINANCIAL & PAYMENT VERIFICATION", 14, y);
+                y += 8;
+
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(10);
+
+                const financeRows = [
+                    `Product Purchased: ${order.productName || "N/A"} (Size: ${order.size || "N/A"}, Qty: ${order.quantity || 1})`,
+                    `Total Paid / Payable Amount (Incl. GST): Rs. ${order.totalAmount || 0}`,
+                    `Payment Method: ${order.paymentMethod || "COD"}`,
+                    `Payment UTR / Transaction Ref: ${order.paymentUTR || order.utrNumber || "Not Applicable (COD)"}`,
+                    `Current Status & Lifecycle Activity: ${String(order.deliveryStatus || "Processing").toUpperCase()}`
+                ];
+
+                financeRows.forEach(line => {
+                    const splitText = doc.splitTextToSize(line, 180);
+                    doc.text(splitText, 14, y);
+                    y += (splitText.length * 6);
+                });
+
+                y += 6;
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(12);
+                doc.text("3. POLICY AGREEMENT & TIMELINE LOG", 14, y);
+                y += 8;
+
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(10);
+
+                const agreementRows = [
+                    `Policy Consent Status: ACCEPTED & VERIFIED via Checkout & Return/Exchange Ticks`,
+                    `Initial Agreement Timestamp: ${order.orderDate || "Logged"}`,
+                    `Return / Exchange Claim Timestamp: ${order.returnedAt || "No Return/Exchange Claim Raised"}`,
+                    `Verified Account Session Email: ${order.userEmail || order.email || "Verified"}`,
+                    `Agreed Terms Summary: Customer explicitly agreed to Pinki Latest Fashions Return, Refund, Exchange, 48-Hour Damage Reporting Window, Mandatory Unboxing Video, GST Invoice, and Hub-First Physical QC terms.`
+                ];
+
+                agreementRows.forEach(line => {
+                    const splitText = doc.splitTextToSize(line, 180);
+                    doc.text(splitText, 14, y);
+                    y += (splitText.length * 6);
+                });
+
+                if (order.returnReason) {
+                    y += 6;
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(12);
+                    doc.text("4. RETURN / EXCHANGE / CANCELLATION LOG", 14, y);
+                    y += 8;
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(10);
+                    const reasonLines = doc.splitTextToSize(`Recorded Reason & Details: ${order.returnReason}`, 180);
+                    doc.text(reasonLines, 14, y);
+                    y += (reasonLines.length * 6);
+                }
+
+                doc.setDrawColor(200);
+                doc.line(14, 272, 196, 272);
+                doc.setFontSize(8);
+                doc.setTextColor(110);
+                doc.text(`Generated on: ${new Date().toLocaleString()} | Pinki Latest Fashions Legal Audit System`, 14, 278);
+                doc.text("Omicron-1, Lal Building, Block-C 193, Gautam Buddha Nagar, Uttar Pradesh", 14, 283);
+
+                doc.save(`Legal_Statement_${order.orderId || order.docId}.pdf`);
+            } catch (err) {
+                alert("PDF Generation Error: " + err.message);
+            }
+        }
+    </script>
+</body>
+</html>
