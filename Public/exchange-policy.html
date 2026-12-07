@@ -7,109 +7,100 @@
     <title>Exchange Policy - Pinki Latest Fashions</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+    </style>
 </head>
-<body class="bg-[#fcfaf9] text-stone-800 min-h-screen py-8 px-4">
-    <main class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-stone-200 p-6 sm:p-8 space-y-6">
+<body class="bg-[#fcfaf9] text-stone-800 min-h-screen py-6 px-4">
+
+    <main class="max-w-3xl mx-auto bg-white rounded-3xl shadow-sm border border-stone-200 p-5 sm:p-10 space-y-8">
         
-        <!-- Header & Language Toggle Button -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 gap-3">
+        <!-- Header & Matching Language Toggle -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-stone-200 pb-5 gap-4">
             <div class="flex items-center space-x-3">
-                <a href="orders.html" class="text-pink-600 hover:text-pink-700 font-bold text-sm">
-                    <i class="fa-solid fa-arrow-left mr-1"></i> Back to Orders
+                <a href="orders.html" class="w-10 h-10 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-700 transition">
+                    <i class="fa-solid fa-arrow-left"></i>
                 </a>
-                <h1 class="text-lg font-bold text-stone-900 border-l-2 border-stone-200 pl-3">Exchange Policy & Guide</h1>
+                <div>
+                    <h1 class="font-serif text-xl sm:text-2xl font-bold text-stone-900">Pinki <span class="text-rose-800 italic font-medium">Latest Fashions</span></h1>
+                    <p class="text-[10px] uppercase tracking-wider text-stone-500 font-semibold">Exchange & Amount Adjustment Guide</p>
+                </div>
             </div>
             
-            <button onclick="toggleLanguage()" id="lang-btn" class="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs rounded-lg border border-stone-300 transition flex items-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-globe text-purple-600"></i> <span id="lang-btn-text">हिंदी में पढ़ें (Switch to Hindi)</span>
-            </button>
+            <!-- Matching Pill Language Switcher -->
+            <div class="inline-flex bg-stone-100 p-1 rounded-full border border-stone-200 text-xs font-bold">
+                <button onclick="setLanguage('hi')" id="btn-hi" class="px-4 py-1.5 rounded-full transition bg-purple-700 text-white shadow-sm">हिंदी</button>
+                <button onclick="setLanguage('en')" id="btn-en" class="px-4 py-1.5 rounded-full transition text-stone-600 hover:text-stone-900">English</button>
+            </div>
         </div>
 
-        <!-- ENGLISH VERSION -->
-        <div id="content-en" class="space-y-4 text-xs sm:text-sm text-stone-700 leading-relaxed">
-            <div class="bg-purple-50 border border-purple-200 p-4 rounded-xl space-y-2">
-                <h2 class="font-bold text-purple-900 text-base"><i class="fa-solid fa-arrows-rotate mr-1"></i> Exchange & Amount Adjustment Process</h2>
-                <p>Exchanges are available within <strong>7 days</strong> for size issues or variant changes. <strong>No cash refund is provided for exchanges</strong>. Instead, once physical QC passes at our hub, your original Order ID amount is automatically adjusted/deducted towards your new size or item order. No separate coupon codes are issued.</p>
+        <!-- ENGLISH CONTENT -->
+        <div id="content-en" class="space-y-6 text-stone-700 text-sm leading-relaxed">
+            <div class="bg-purple-50/80 border border-purple-200 p-5 rounded-2xl space-y-2">
+                <h2 class="font-serif font-bold text-purple-900 text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-arrows-rotate text-purple-600"></i> Exchange & Amount Adjustment Process
+                </h2>
+                <p>Exchanges are available within <strong>7 days</strong> for size issues or variant changes. <strong>No cash refund is provided for exchanges</strong>. Instead, once physical QC passes at our hub, your original Order ID amount is automatically adjusted towards your new size or item order.</p>
             </div>
-            <div class="space-y-2">
-                <h3 class="font-bold text-stone-900">Mandatory Rules & Conditions:</h3>
-                <ul class="list-disc pl-5 space-y-1.5 text-stone-600">
-                    <li><strong>Goal:</strong> Product replacement through Order ID balance adjustment without cash refunds.</li>
-                    <li><strong>Mandatory Proofs:</strong> Original Order ID, new required size (S, M, L, XL, XXL), GST Invoice, and product photos/video.</li>
-                    <li><strong>Inspection Condition:</strong> New exchange orders are processed only after successful Hub QC inspection to prevent fraud.</li>
+
+            <div class="space-y-3">
+                <h3 class="font-bold text-stone-900 text-base">Key Rules & Order ID Adjustment:</h3>
+                <ul class="space-y-2.5 text-xs sm:text-sm text-stone-600">
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-purple-600 mt-1"></i><span><strong>No Separate Coupons:</strong> Your previous order amount (incl. GST) acts as direct credit against your new order ID.</span></li>
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-purple-600 mt-1"></i><span><strong>Hub QC Verification:</strong> Replacement orders are shipped only after successful physical inspection at our hub.</span></li>
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-purple-600 mt-1"></i><span><strong>One-Time Use:</strong> Each approved Exchange Order ID credit can be used strictly once to prevent misuse.</span></li>
                 </ul>
             </div>
         </div>
 
-        <!-- HINDI VERSION -->
-        <div id="content-hi" class="hidden space-y-4 text-xs sm:text-sm text-stone-700 leading-relaxed">
-            <div class="bg-purple-50 border border-purple-200 p-4 rounded-xl space-y-2">
-                <h2 class="font-bold text-purple-900 text-base"><i class="fa-solid fa-arrows-rotate mr-1"></i> एक्सचेंज और अमाउंट एडजस्टमेंट का प्रोसेस</h2>
-                <p>साइज या वैराइटी बदलने के लिए 7 दिनों के भीतर एक्सचेंज उपलब्ध है। एक्सचेंज में <strong>कैश रिफंड नहीं मिलता</strong>। इसके बजाय, हब पर फिजिकल QC पास होने के बाद, आपकी पुरानी ऑर्डर आईडी का पैसा नए आर्डर के बिल में से सीधे माइनस (एडजस्ट) कर दिया जाता है। इसके लिए कोई कूपन कोड नहीं दिया जाता।</p>
+        <!-- HINDI CONTENT -->
+        <div id="content-hi" class="hidden space-y-6 text-stone-700 text-sm leading-relaxed">
+            <div class="bg-purple-50/80 border border-purple-200 p-5 rounded-2xl space-y-2">
+                <h2 class="font-serif font-bold text-purple-900 text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-arrows-rotate text-purple-600"></i> एक्सचेंज और अमाउंट एडजस्टमेंट गाइड
+                </h2>
+                <p>साइज या वैराइटी बदलने के लिए 7 दिनों के भीतर एक्सचेंज उपलब्ध है। एक्सचेंज में <strong>कैश रिफंड नहीं मिलता</strong>। इसके बजाय, हब पर फिजिकल QC पास होने के बाद, आपकी पुरानी ऑर्डर आईडी का पैसा सीधे आपके नए आर्डर के बिल में एडजस्ट कर दिया जाता है।</p>
             </div>
-            <div class="space-y-2">
-                <h3 class="font-bold text-stone-900">नियम और शर्तें:</h3>
-                <ul class="list-disc pl-5 space-y-1.5 text-stone-600">
-                    <li><strong>उद्देश्य:</strong> बिना कैश रिफंड के, आर्डर आईडी बैलेंस एडजस्टमेंट के जरिए नया प्रोडक्ट प्राप्त करना।</li>
-                    <li><strong>जरूरी सबूत:</strong> पुरानी आर्डर आईडी, नया साइज (S, M, L, XL, XXL), जीएसटी इनवॉइस और प्रोडक्ट की फोटो/वीडियो।</li>
-                    <li><strong>जांच की शर्त:</strong> फर्जीवाड़े से बचने के लिए नया एक्सचेंज आर्डर केवल हब चेकिंग पास होने के बाद ही आगे प्रोसेस किया जाता है।</li>
+
+            <div class="space-y-3">
+                <h3 class="font-bold text-stone-900 text-base">मुख्य नियम और आर्डर आईडी एडजस्टमेंट:</h3>
+                <ul class="space-y-2.5 text-xs sm:text-sm text-stone-600">
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-purple-600 mt-1"></i><span><strong>कोई कूपन नहीं:</strong> आपकी पुरानी आर्डर राशि (जीएसटी सहित) नए आर्डर में सीधे क्रेडिट के रूप में काम करती है।</span></li>
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-purple-600 mt-1"></i><span><strong>हब QC सत्यापन:</strong> हमारे हब पर सफलतापूर्वक फिजिकल जांच होने के बाद ही नया एक्सचेंज प्रोडक्ट भेजा जाता है।</span></li>
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-purple-600 mt-1"></i><span><strong>एक बार उपयोग:</strong> किसी भी दुरुपयोग को रोकने के लिए प्रत्येक स्वीकृत एक्सचेंज आर्डर आईडी का क्रेडिट केवल एक बार ही मान्य है।</span></li>
                 </ul>
             </div>
         </div>
 
-        <!-- Agreement Checkbox -->
-        <div class="bg-stone-50 border border-stone-300 rounded-xl p-4 space-y-3">
-            <label class="flex items-start gap-3 cursor-pointer select-none">
-                <input type="checkbox" id="agree-checkbox" onchange="toggleAgreeBtn()" class="mt-1 w-4 h-4 rounded border-stone-400 text-purple-600">
-                <span class="text-xs font-semibold text-stone-800">
-                    I understand and agree to all Exchange rules, Hub QC inspection terms, and Order ID amount adjustment conditions.
-                    <br><span class="text-[11px] text-stone-500 font-normal">मैं सभी एक्सचेंज नियमों, हब चेकिंग और आर्डर आईडी अमाउंट एडजस्टमेंट की शर्तों से सहमत हूँ।</span>
-                </span>
-            </label>
-        </div>
-
-        <div class="flex justify-end pt-2">
-            <button id="proceed-btn" disabled onclick="proceedForm()" class="px-6 py-2.5 bg-stone-300 text-stone-500 rounded-xl font-bold text-xs sm:text-sm cursor-not-allowed transition">
-                Proceed to Exchange Form →
-            </button>
+        <!-- Back to Orders Button -->
+        <div class="border-t border-stone-200 pt-6 flex justify-between items-center">
+            <span class="text-xs text-stone-500 font-medium">Pinki Latest Fashions Secure System</span>
+            <a href="orders.html" class="px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold rounded-xl text-xs sm:text-sm shadow transition">
+                ← Back to My Orders
+            </a>
         </div>
     </main>
 
     <script>
-        let currentLang = 'en';
-
-        function toggleLanguage() {
+        function setLanguage(lang) {
             const enDiv = document.getElementById('content-en');
             const hiDiv = document.getElementById('content-hi');
-            const btnText = document.getElementById('lang-btn-text');
+            const btnHi = document.getElementById('btn-hi');
+            const btnEn = document.getElementById('btn-en');
 
-            if (currentLang === 'en') {
-                enDiv.classList.add('hidden');
+            if (lang === 'hi') {
                 hiDiv.classList.remove('hidden');
-                btnText.innerText = "Read in English (इंग्लिश में पढ़ें)";
-                currentLang = 'hi';
+                enDiv.classList.add('hidden');
+                btnHi.className = "px-4 py-1.5 rounded-full transition bg-purple-700 text-white shadow-sm";
+                btnEn.className = "px-4 py-1.5 rounded-full transition text-stone-600 hover:text-stone-900";
             } else {
-                hiDiv.classList.add('hidden');
                 enDiv.classList.remove('hidden');
-                btnText.innerText = "हिंदी में पढ़ें (Switch to Hindi)";
-                currentLang = 'en';
+                hiDiv.classList.add('hidden');
+                btnEn.className = "px-4 py-1.5 rounded-full transition bg-purple-700 text-white shadow-sm";
+                btnHi.className = "px-4 py-1.5 rounded-full transition text-stone-600 hover:text-stone-900";
             }
-        }
-
-        function toggleAgreeBtn() {
-            const isChecked = document.getElementById("agree-checkbox").checked;
-            const btn = document.getElementById("proceed-btn");
-            if (isChecked) {
-                btn.disabled = false;
-                btn.className = "px-6 py-2.5 bg-purple-600 text-white rounded-xl font-bold text-xs sm:text-sm hover:bg-purple-700 shadow transition cursor-pointer";
-            } else {
-                btn.disabled = true;
-                btn.className = "px-6 py-2.5 bg-stone-300 text-stone-500 rounded-xl font-bold text-xs sm:text-sm cursor-not-allowed transition";
-            }
-        }
-
-        function proceedForm() {
-            window.location.href = "orders.html?action=exchange";
         }
     </script>
 </body>
