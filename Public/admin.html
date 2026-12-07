@@ -1,789 +1,1250 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Private Control Panel | Pinki Latest Fashion</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-</head>
-<body class="bg-stone-100 text-stone-800 font-sans min-h-screen">
-
-  <!-- DEVICE LOCK SCREEN (Google Auth) -->
-  <div id="admin-login-box" class="fixed inset-0 bg-stone-900/95 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
-      <div class="w-12 h-12 bg-pink-100 text-pink-600 rounded-full flex items-center justify-center mx-auto text-xl">
-        <i class="fa-solid fa-shield-halved"></i>
-      </div>
-      <h2 class="text-xl font-bold text-stone-900">Private Admin Control</h2>
-      <p class="text-xs text-stone-500">इस पैनल को खोलने के लिए अपनी अधिकृत (Authorized) गूगल आईडी से लॉगिन करें</p>
-      
-      <button onclick="loginWithGoogle()" class="w-full bg-white border border-stone-300 hover:bg-stone-50 text-stone-700 font-bold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-sm">
-        <i class="fa-brands fa-google text-red-500"></i> Google से लॉगिन करें
-      </button>
-      
-      <p id="login-error" class="text-xs text-red-600 hidden font-semibold"></p>
-    </div>
-  </div>
-
-  <!-- FULLSCREEN IMAGE ZOOM MODAL -->
-  <div id="image-zoom-modal" onclick="closeImageZoom()" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 cursor-zoom-out">
-    <div class="relative max-w-2xl w-full flex flex-col items-center">
-      <button onclick="closeImageZoom()" class="self-end mb-2 bg-white text-stone-900 px-3 py-1 rounded-full text-xs font-bold shadow">✕ Close</button>
-      <img id="zoomed-img-tag" src="" alt="Proof" class="max-h-[82vh] w-auto rounded-xl border-2 border-white shadow-2xl object-contain bg-white">
-    </div>
-  </div>
-
-  <!-- MAIN PRIVATE DASHBOARD -->
-  <div id="admin-dashboard" class="hidden max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - Pinki Latest Fashions</title>
     
-    <!-- Header -->
-    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-stone-200 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full mb-1">
-          <i class="fa-solid fa-mobile-screen"></i> Local Private Device Mode
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <style>
+        @keyframes popScale {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-[#fcfaf9] text-stone-800 min-h-screen">
+
+    <header class="bg-white shadow-sm border-b border-stone-200 px-6 py-4 flex justify-between items-center sticky top-0 z-40">
+        <div class="flex items-center space-x-3">
+            <a href="index.html" class="text-pink-600 hover:text-pink-700 font-bold text-lg">
+                <i class="fa-solid fa-arrow-left mr-2"></i>Home
+            </a>
+            <h1 class="text-lg font-bold text-stone-800 border-l-2 border-stone-200 pl-3">My Orders</h1>
         </div>
-        <h1 class="text-xl sm:text-2xl font-bold text-stone-900">Pinki Latest Fashion — Control Panel</h1>
-      </div>
-      <div class="flex gap-2">
-        <button onclick="loadDashboardData()" class="px-3.5 py-2 bg-stone-800 text-white text-xs font-bold rounded-xl hover:bg-stone-900">
-          <i class="fa-solid fa-rotate mr-1"></i> Refresh
-        </button>
-        <button onclick="logoutAdmin()" class="px-3.5 py-2 bg-red-100 text-red-700 text-xs font-bold rounded-xl hover:bg-red-200">
-          Lock Device
-        </button>
-      </div>
+        <div id="user-info" class="text-sm font-semibold text-stone-600"></div>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-4 md:p-6">
+        <div id="loading" class="text-center py-10 font-medium text-stone-500">
+            <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 text-pink-600 block"></i> Loading orders...
+        </div>
+
+        <div id="no-orders" class="hidden text-center py-16 bg-white rounded-2xl shadow-sm border border-stone-200">
+            <i class="fa-solid fa-box-open text-5xl text-stone-300 mb-3"></i>
+            <p class="text-lg font-semibold text-stone-600">No past orders found.</p>
+            <a href="index.html" class="inline-block mt-4 px-6 py-2.5 bg-pink-600 text-white font-semibold rounded-xl hover:bg-pink-700 transition">Start Shopping</a>
+        </div>
+
+        <div id="orders-list" class="space-y-4"></div>
+    </main>
+
+    <!-- 1. Return Modal -->
+    <div id="return-modal" class="hidden fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-lg font-bold text-stone-800"><i class="fa-solid fa-rotate-left text-amber-500 mr-2"></i>Return Product & Refund Details</h3>
+                <button onclick="closeReturnModal()" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Return Category Selection -->
+                <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 space-y-2">
+                    <label class="block text-xs font-bold text-amber-900">1. Select Return Type (कैटेगरी चुनें) *</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <label class="flex items-start gap-2 bg-white border border-amber-300 rounded-lg p-2.5 cursor-pointer font-semibold">
+                            <input type="radio" name="return-category" value="damage" checked class="mt-0.5">
+                            <div>
+                                <div class="text-stone-900">Damaged / Defective Item</div>
+                                <div class="text-[10px] text-emerald-700 font-normal">No return fee (100% Free)</div>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-2 bg-white border border-amber-300 rounded-lg p-2.5 cursor-pointer font-semibold">
+                            <input type="radio" name="return-category" value="size_other" class="mt-0.5">
+                            <div>
+                                <div class="text-stone-900">Size Issue / Change of Mind</div>
+                                <div class="text-[10px] text-amber-700 font-normal">Hub inspection & return fee applies</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-stone-700 mb-1">2. Reason Details *</label>
+                    <textarea id="return-reason" rows="2" placeholder="Describe the issue clearly..." class="w-full border border-stone-300 rounded-xl p-2.5 text-sm focus:outline-none focus:border-pink-500"></textarea>
+                </div>
+
+                <!-- Invoice Attachment for Return (Mandatory) -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-2">
+                    <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-invoice"></i> 3. Upload GST Invoice (Mandatory) *
+                    </div>
+                    <p class="text-[11px] text-emerald-700">Attach the order invoice photo or PDF to verify price, coupons, and GST.</p>
+                    <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition">
+                        <i class="fa-solid fa-upload"></i> Select Invoice File / Photo
+                        <input type="file" accept="image/*,application/pdf" onchange="handleInvoiceUpload(event, 'return')" class="hidden">
+                    </label>
+                    <div id="return-invoice-file-name" class="text-xs font-bold text-emerald-700 hidden text-center">✓ Invoice Attached</div>
+                </div>
+
+                <div class="bg-pink-50 border border-pink-200 rounded-xl p-3.5 space-y-2">
+                    <div class="text-xs font-bold text-pink-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-video"></i> 4. Upload Unboxing / Product Video *
+                    </div>
+                    <p class="text-[11px] text-pink-700">Record clear video showing parcel label and product condition.</p>
+                    <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Select Video File (.mp4, .mov, .webm)
+                        <input type="file" accept="video/*" onchange="handleUnboxingVideoUpload(event)" class="hidden">
+                    </label>
+                    <div id="return-video-file-name" class="text-xs font-bold text-emerald-700 hidden text-center">✓ Video Selected</div>
+                </div>
+
+                <div id="return-online-proof-box" class="hidden bg-blue-50/80 border border-blue-200 rounded-xl p-3.5 space-y-3">
+                    <div class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-receipt"></i> Online Payment Verification (UTR & Screenshot) *
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">12-Digit UTR / UPI Transaction ID *</label>
+                        <input type="text" id="return-utr-input" placeholder="Enter 12-digit UTR / Ref No." class="w-full border border-blue-300 rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-blue-600 font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Upload Payment Screenshot *</label>
+                        <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition">
+                            <i class="fa-solid fa-upload"></i> Select Payment Screenshot
+                            <input type="file" accept="image/*" onchange="handlePaymentProofUpload(event, 'return')" class="hidden">
+                        </label>
+                        <img id="return-payment-proof-preview" src="" class="hidden mt-2 w-full max-h-36 object-contain rounded-lg border bg-white p-1">
+                    </div>
+                </div>
+
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-3">
+                    <div class="space-y-1">
+                        <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-halved"></i> 5. Refund Account Details (Same Name Policy) *
+                        </div>
+                        <p class="text-[11px] text-emerald-800 bg-emerald-100/80 px-2.5 py-1.5 rounded-lg border border-emerald-300/70">
+                            <i class="fa-solid fa-circle-info mr-1"></i> Refund will ONLY be transferred to an account/UPI registered under <strong id="required-holder-name-badge" class="underline">your order name</strong>.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <label class="flex items-center gap-2 bg-white border border-emerald-300 rounded-lg p-2 cursor-pointer font-semibold">
+                            <input type="radio" name="refund-method" value="UPI" checked onchange="toggleRefundFields()">
+                            <span>UPI ID (Fastest)</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-white border border-emerald-300 rounded-lg p-2 cursor-pointer font-semibold">
+                            <input type="radio" name="refund-method" value="Bank Account" onchange="toggleRefundFields()">
+                            <span>Bank Account</span>
+                        </label>
+                    </div>
+
+                    <div id="refund-upi-box" class="space-y-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-700 mb-0.5">Registered Account Holder Name (Locked)</label>
+                            <input type="text" id="refund-upi-holder" readonly class="w-full border border-stone-200 rounded-lg px-3 py-1.5 text-xs bg-stone-100 text-stone-700 font-bold cursor-not-allowed">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-700 mb-0.5">Enter Your UPI ID *</label>
+                            <input type="text" id="refund-upi-id" placeholder="e.g., 9876543210@ybl" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-emerald-600">
+                        </div>
+                    </div>
+
+                    <div id="refund-bank-box" class="hidden space-y-2 text-xs">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-semibold text-stone-700 mb-0.5">Account Holder Name (Locked) *</label>
+                                <input type="text" id="refund-acc-name" readonly class="w-full border border-stone-200 rounded-lg px-3 py-2 bg-stone-100 text-stone-800 font-bold cursor-not-allowed">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-stone-700 mb-0.5">Bank Name *</label>
+                                <input type="text" id="refund-bank-name" placeholder="e.g., State Bank of India" class="w-full border border-stone-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-emerald-600">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-semibold text-stone-700 mb-0.5">Bank Account Number *</label>
+                                <input type="text" id="refund-acc-number" placeholder="Enter Account Number" class="w-full border border-stone-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-stone-700 mb-0.5">IFSC Code *</label>
+                                <input type="text" id="refund-ifsc" placeholder="e.g., SBIN0001234" class="w-full uppercase border border-stone-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-emerald-600">
+                            </div>
+                        </div>
+                    </div>
+
+                    <label class="flex items-start gap-2 text-[11px] text-stone-700 pt-1 cursor-pointer select-none">
+                        <input type="checkbox" id="refund-name-confirm" class="mt-0.5 rounded border-stone-400 text-emerald-600">
+                        <span>I confirm this UPI / Bank Account belongs to <strong id="confirm-holder-text">me</strong>.</span>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50 text-center space-y-2">
+                        <div class="text-xs font-bold text-stone-700">1. Front Side (आगे)</div>
+                        <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
+                            <i class="fa-solid fa-camera"></i> Camera / Upload
+                            <input type="file" accept="image/*" capture="environment" onchange="handleAnglePhoto(event, 'front', 'return')" class="hidden">
+                        </label>
+                        <img id="return-preview-front" src="" class="hidden w-full h-24 object-cover rounded-lg border bg-white">
+                    </div>
+
+                    <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50 text-center space-y-2">
+                        <div class="text-xs font-bold text-stone-700">2. Back Side (पीछे)</div>
+                        <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
+                            <i class="fa-solid fa-camera"></i> Camera / Upload
+                            <input type="file" accept="image/*" capture="environment" onchange="handleAnglePhoto(event, 'back', 'return')" class="hidden">
+                        </label>
+                        <img id="return-preview-back" src="" class="hidden w-full h-24 object-cover rounded-lg border bg-white">
+                    </div>
+
+                    <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50 text-center space-y-2">
+                        <div class="text-xs font-bold text-stone-700">3. Right Side (दाएं)</div>
+                        <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
+                            <i class="fa-solid fa-camera"></i> Camera / Upload
+                            <input type="file" accept="image/*" capture="environment" onchange="handleAnglePhoto(event, 'right', 'return')" class="hidden">
+                        </label>
+                        <img id="return-preview-right" src="" class="hidden w-full h-24 object-cover rounded-lg border bg-white">
+                    </div>
+
+                    <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50 text-center space-y-2">
+                        <div class="text-xs font-bold text-stone-700">4. Left Side (बाएं)</div>
+                        <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
+                            <i class="fa-solid fa-camera"></i> Camera / Upload
+                            <input type="file" accept="image/*" capture="environment" onchange="handleAnglePhoto(event, 'left', 'return')" class="hidden">
+                        </label>
+                        <img id="return-preview-left" src="" class="hidden w-full h-24 object-cover rounded-lg border bg-white">
+                    </div>
+                </div>
+                
+                <div id="return-photo-count" class="text-xs font-semibold text-stone-500 text-right">
+                    Uploaded: 0 / 3 minimum required
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-3 border-t">
+                <button onclick="closeReturnModal()" class="px-4 py-2 bg-stone-200 text-stone-800 rounded-xl text-sm font-semibold hover:bg-stone-300 transition">Cancel</button>
+                <button id="submit-return-btn" onclick="submitReturnRequest()" class="px-5 py-2 bg-amber-500 text-white rounded-xl text-sm font-bold hover:bg-amber-600 shadow transition">
+                    Submit Return
+                </button>
+            </div>
+        </div>
     </div>
 
-    <!-- CUSTOM DATE RANGE GST EXPORT PANEL -->
-    <div class="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl p-4 sm:p-5 border border-emerald-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-      <div class="space-y-1">
-        <div class="flex items-center gap-2 text-emerald-900 font-bold text-sm">
-          <i class="fa-solid fa-file-excel text-emerald-600 text-lg"></i>
-          <span>GSTR-1 Tax Report Generator (Custom Date)</span>
-        </div>
-        <p class="text-xs text-emerald-700">तारीख चुनें और सीधे GSTR-1 फाइलिंग के लिए तैयार Excel/CSV फाइल डाउनलोड करें (Cancelled/Returned ऑर्डर्स अपने आप हट जाएंगे)।</p>
-      </div>
+    <!-- 1B. Cancel Order Modal -->
+    <div id="cancel-modal" class="hidden fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-lg font-bold text-red-600"><i class="fa-solid fa-ban mr-2"></i>Cancel Order</h3>
+                <button onclick="closeCancelModal()" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
+            </div>
 
-      <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
-        <div class="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-emerald-200">
-          <label class="text-[11px] font-bold text-stone-500">From:</label>
-          <input type="date" id="gst-from-date" class="text-xs font-bold text-stone-800 outline-none">
+            <div class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Reason for Cancellation *</label>
+                    <textarea id="cancel-reason-input" rows="2" placeholder="Write reason for cancelling..." class="w-full border border-stone-300 rounded-xl p-2.5 text-sm focus:outline-none focus:border-red-500"></textarea>
+                </div>
+
+                <!-- Invoice Attachment for Cancel (Only for Online Orders) -->
+                <div id="cancel-online-invoice-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-2 text-xs">
+                    <div class="font-bold text-emerald-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-invoice"></i> Upload Invoice for Refund Verification *
+                    </div>
+                    <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition">
+                        <i class="fa-solid fa-upload"></i> Upload Invoice File / Photo
+                        <input type="file" accept="image/*,application/pdf" onchange="handleInvoiceUpload(event, 'cancel')" class="hidden">
+                    </label>
+                    <div id="cancel-invoice-file-name" class="text-xs font-bold text-emerald-700 hidden text-center">✓ Invoice Attached</div>
+                </div>
+
+                <div id="cancel-online-refund-box" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3.5 space-y-3 text-xs">
+                    <div class="font-bold text-blue-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-building-columns"></i> Online Payment Refund Details *
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1">12-Digit Payment UTR / Transaction ID *</label>
+                        <input type="text" id="cancel-utr-input" placeholder="Enter 12-digit UTR Number" class="w-full border border-blue-300 rounded-lg px-3 py-2 bg-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1">Refund UPI ID (Where you want refund) *</label>
+                        <input type="text" id="cancel-refund-upi" placeholder="e.g., 9876543210@ybl" class="w-full border border-blue-300 rounded-lg px-3 py-2 bg-white">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1">Upload Payment Screenshot *</label>
+                        <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition">
+                            <i class="fa-solid fa-camera"></i> Upload Payment Screenshot
+                            <input type="file" accept="image/*" onchange="handlePaymentProofUpload(event, 'cancel')" class="hidden">
+                        </label>
+                        <img id="cancel-payment-proof-preview" src="" class="hidden mt-2 w-full max-h-36 object-contain rounded-lg border bg-white p-1">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2.5 pt-3 border-t">
+                <button onclick="closeCancelModal()" class="px-4 py-2 bg-stone-200 text-stone-800 rounded-xl text-xs font-bold hover:bg-stone-300">Close</button>
+                <button id="confirm-cancel-btn" onclick="confirmCancelOrderSubmit()" class="px-5 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700 shadow">
+                    Confirm Cancel
+                </button>
+            </div>
         </div>
-        <div class="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-emerald-200">
-          <label class="text-[11px] font-bold text-stone-500">To:</label>
-          <input type="date" id="gst-to-date" class="text-xs font-bold text-stone-800 outline-none">
-        </div>
-        <button onclick="downloadGSTReport()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-2 shrink-0">
-          <i class="fa-solid fa-download"></i> Download GST File
-        </button>
-      </div>
     </div>
 
-    <!-- Live Summary Stats -->
-    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2.5">
-      <div class="bg-white p-3 rounded-2xl border border-stone-200 shadow-sm">
-        <div class="text-[10px] text-stone-500 font-semibold">Total Orders</div>
-        <div id="stat-total-orders" class="text-lg font-extrabold text-stone-900 mt-1">0</div>
-      </div>
-      <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200 shadow-sm">
-        <div class="text-[10px] text-amber-800 font-semibold">COD Orders</div>
-        <div id="stat-cod-count" class="text-lg font-extrabold text-amber-700 mt-1">0</div>
-      </div>
-      <div class="bg-blue-50 p-3 rounded-2xl border border-blue-200 shadow-sm">
-        <div class="text-[10px] text-blue-800 font-semibold">Online UPI</div>
-        <div id="stat-online-count" class="text-lg font-extrabold text-blue-700 mt-1">0</div>
-      </div>
-      <div class="bg-purple-50 p-3 rounded-2xl border border-purple-200 shadow-sm">
-        <div class="text-[10px] text-purple-800 font-semibold">Total Delivery</div>
-        <div id="stat-total-delivery" class="text-lg font-extrabold text-purple-700 mt-1">₹0</div>
-      </div>
-      <div class="bg-rose-50 p-3 rounded-2xl border border-rose-200 shadow-sm">
-        <div class="text-[10px] text-rose-800 font-semibold">Returns Req</div>
-        <div id="stat-return-orders" class="text-lg font-extrabold text-rose-700 mt-1">0</div>
-      </div>
-      <div class="bg-orange-50 p-3 rounded-2xl border border-orange-200 shadow-sm">
-        <div class="text-[10px] text-orange-800 font-semibold">Return Rejects</div>
-        <div id="stat-reject-count" class="text-lg font-extrabold text-orange-700 mt-1">0</div>
-      </div>
-      <div class="bg-red-50 p-3 rounded-2xl border border-red-200 shadow-sm">
-        <div class="text-[10px] text-red-800 font-semibold">Cancelled</div>
-        <div id="stat-cancel-orders" class="text-lg font-extrabold text-red-700 mt-1">0</div>
-      </div>
-      <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200 shadow-sm">
-        <div class="text-[10px] text-emerald-800 font-semibold">Net Sales</div>
-        <div id="stat-total-sales" class="text-lg font-extrabold text-emerald-700 mt-1">₹0</div>
-      </div>
-    </div>
-
-    <!-- SEARCH & FILTER BAR -->
-    <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 flex flex-col sm:flex-row gap-3 items-center justify-between">
-      <div class="flex gap-2 overflow-x-auto pb-1 w-full sm:w-auto">
-        <button onclick="filterOrders('new')" id="tab-new" class="px-3 py-2 rounded-xl text-xs font-bold bg-pink-600 text-white shrink-0">✨ New Orders</button>
-        <button onclick="filterOrders('packing')" id="tab-packing" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-stone-300 text-stone-700 shrink-0">📦 Packing</button>
-        <button onclick="filterOrders('shipped')" id="tab-shipped" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-stone-300 text-stone-700 shrink-0">🚚 Shipped</button>
-        <button onclick="filterOrders('returns')" id="tab-returns" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-rose-300 text-rose-700 shrink-0">🔄 Return Requests</button>
-        <button onclick="filterOrders('cancelled')" id="tab-cancelled" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-red-300 text-red-700 shrink-0">🚫 Cancelled</button>
-        <button onclick="filterOrders('history')" id="tab-history" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-emerald-300 text-emerald-800 shrink-0">📂 History</button>
-      </div>
-      
-      <!-- Order ID Search Input -->
-      <div class="relative w-full sm:w-72 shrink-0">
-        <input type="text" id="order-search-input" oninput="renderOrders()" placeholder="🔍 Order ID या Customer Name से खोजें..." class="w-full border border-stone-300 rounded-xl px-3.5 py-2 text-xs bg-stone-50 focus:bg-white focus:border-pink-600 outline-none">
-      </div>
-    </div>
-
-    <!-- Active Orders Container -->
-    <div class="space-y-4">
-      <div class="flex justify-between items-center px-1">
-        <h2 id="section-title" class="text-base font-bold text-stone-900">नए ऑर्डर्स (New Orders Session) — <span id="active-list-count" class="text-pink-600">0</span></h2>
-      </div>
-      <div id="admin-orders-list" class="space-y-4">
-        <div class="text-center py-10 text-stone-500 text-sm">डेटा लोड हो रहा है...</div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- Firebase SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
-  
-  <script>
-    const AUTHORIZED_ADMIN_EMAIL = "shyamk54124@gmail.com";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCZusA-DD8Tgz1Ak3GYT7zxFcqIvomDgj0",
-      authDomain: "auth.pinkilatestfashions.in",
-      projectId: "pinki-latest-fashions",
-      storageBucket: "pinki-latest-fashions.firebasestorage.app",
-      messagingSenderId: "668264461811",
-      appId: "1:668264461811:web:d51468e474750e69634e86",
-      measurementId: "G-21HR2KLRJY"
-    };
-
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
-    const auth = firebase.auth();
-
-    let allOrders = [];
-    let currentFilter = 'new';
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const today = new Date();
-      const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
-      const formatDate = (d) => d.toISOString().split('T')[0];
-      
-      const fromEl = document.getElementById('gst-from-date');
-      const toEl = document.getElementById('gst-to-date');
-      if (fromEl) fromEl.value = formatDate(firstDay);
-      if (toEl) toEl.value = formatDate(today);
-    });
-
-    auth.getRedirectResult().then((result) => {
-      if (result.user) handleUserData(result.user);
-    }).catch((err) => {
-      showLoginError("लॉगिन एरर: " + err.message);
-    });
-
-    auth.onAuthStateChanged((user) => {
-      if (user) handleUserData(user);
-    });
-
-    function handleUserData(user) {
-      if (user.email && user.email.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase()) {
-        document.getElementById("admin-login-box").classList.add("hidden");
-        document.getElementById("admin-dashboard").classList.remove("hidden");
-        loadDashboardData();
-      } else {
-        auth.signOut();
-        showLoginError("एक्सेस अस्वीकार: केवल shyamk54124@gmail.com ही अनुमति प्राप्त है।");
-      }
-    }
-
-    function loginWithGoogle() {
-      const provider = new firebase.auth.GoogleAuthProvider();
-      auth.signInWithRedirect(provider).catch((err) => {
-        showLoginError("लॉगिन में समस्या आई: " + err.message);
-      });
-    }
-
-    function showLoginError(msg) {
-      const errEl = document.getElementById("login-error");
-      errEl.innerText = msg;
-      errEl.classList.remove("hidden");
-    }
-
-    function logoutAdmin() {
-      auth.signOut().then(() => location.reload());
-    }
-
-    function openImageZoom(src) {
-      if (!src) return;
-      document.getElementById("zoomed-img-tag").src = src;
-      document.getElementById("image-zoom-modal").classList.remove("hidden");
-    }
-
-    function closeImageZoom() {
-      document.getElementById("image-zoom-modal").classList.add("hidden");
-    }
-
-    function toggleRejectReasonBox(groupId) {
-      const statusVal = document.getElementById(`status-${groupId}`).value;
-      const rejectInput = document.getElementById(`reject-reason-${groupId}`);
-      if (!rejectInput) return;
-      if (statusVal === 'return_rejected' || statusVal.toLowerCase().includes('reject')) {
-        rejectInput.classList.remove("hidden");
-        rejectInput.focus();
-      } else {
-        rejectInput.classList.add("hidden");
-      }
-    }
-
-    async function loadDashboardData() {
-      const listEl = document.getElementById("admin-orders-list");
-      if (listEl) listEl.innerHTML = `<div class="text-center py-8 text-stone-500 text-sm">ऑर्डर्स लोड हो रहे हैं...</div>`;
-
-      try {
-        const ordersSnap = await db.collection("orders").get();
-        allOrders = [];
-        let codCount = 0, onlineCount = 0, totalDeliveryCharges = 0;
-        let returnCount = 0, rejectCount = 0, cancelCount = 0, totalRevenue = 0;
-
-        ordersSnap.forEach(doc => {
-          const data = doc.data();
-          data.docId = doc.id;
-
-          const rawSt = (data.deliveryStatus || "").toLowerCase();
-          if ((data.cancelReason || rawSt.includes('cancel')) && !rawSt.includes('cancel')) {
-            data.deliveryStatus = 'cancelled';
-          }
-
-          allOrders.push(data);
-        });
-
-        const groupedMap = {};
-        allOrders.forEach(o => {
-          const gId = o.groupOrderId || o.docId;
-          if (!groupedMap[gId]) {
-            groupedMap[gId] = {
-              groupOrderId: gId,
-              orderIds: [],
-              userName: o.userName,
-              phone: o.phone,
-              shippingAddress: o.shippingAddress,
-              paymentMethod: o.paymentMethod,
-              paymentStatus: o.paymentStatus,
-              utrNumber: o.utrNumber,
-              paymentScreenshot: o.paymentScreenshot,
-              invoiceImage: o.invoiceImage || "", // 👉 इनवॉइस लिंक
-              unboxingVideo: o.unboxingVideo || "", // 👉 अनबॉक्सिंग वीडियो लिंक
-              returnImages: o.returnImages || [], // 👉 4 एंगल फोटो लिंक्स
-              couponCode: o.couponCode || o.coupon || 'None',
-              couponDiscount: Number(o.couponDiscount || o.discountAmount || 0),
-              deliveryCharge: Number(o.deliveryCharge || 0),
-              deliveryStatus: o.deliveryStatus || 'new',
-              orderDate: o.orderDate,
-              createdAt: o.createdAt,
-              returnReason: o.returnReason,
-              cancelReason: o.cancelReason,
-              rejectionReason: o.rejectionReason,
-              courierName: o.courierName,
-              trackingId: o.trackingId,
-              items: [],
-              totalGroupAmount: 0
-            };
-          }
-          // अगर किसी आइटम में अलग से भी इनवॉइस या वीडियो सेव हो, तो उसे ग्रुप में ले लें
-          if (o.invoiceImage && !groupedMap[gId].invoiceImage) groupedMap[gId].invoiceImage = o.invoiceImage;
-          if (o.unboxingVideo && !groupedMap[gId].unboxingVideo) groupedMap[gId].unboxingVideo = o.unboxingVideo;
-          if (o.returnImages && o.returnImages.length > 0 && groupedMap[gId].returnImages.length === 0) {
-            groupedMap[gId].returnImages = o.returnImages;
-          }
-
-          groupedMap[gId].items.push({
-            docId: o.docId,
-            orderId: o.orderId || o.docId,
-            productName: o.productName,
-            productImage: o.productImage,
-            size: o.size,
-            quantity: Number(o.quantity || 1),
-            price: Number(o.price || o.totalAmount || 0)
-          });
-          groupedMap[gId].totalGroupAmount += Number(o.totalAmount || 0);
-        });
-
-        const groupedOrders = Object.values(groupedMap);
-        groupedOrders.sort((a, b) => new Date(b.orderDate || 0) - new Date(a.orderDate || 0));
-
-        groupedOrders.forEach(group => {
-          const st = (group.deliveryStatus || "new").toLowerCase();
-          const pm = (group.paymentMethod || '').toUpperCase();
-          const isOnline = pm.includes('ONLINE') || pm.includes('UPI') || Boolean(group.utrNumber);
-          const amt = Number(group.totalGroupAmount || 0);
-          const delCharge = Number(group.deliveryCharge || 0);
-
-          if (st.includes('cancel')) cancelCount++;
-          else if (st.includes('return_rejected') || st.includes('reject')) rejectCount++;
-          else if (st.includes('return') || st.includes('pickup')) returnCount++;
-          else {
-            totalDeliveryCharges += delCharge;
-            if (!isOnline) codCount++;
-            else onlineCount++;
-          }
-
-          if (!st.includes('cancel') && !st.includes('returned')) {
-            totalRevenue += amt;
-          }
-        });
-
-        window.cachedGroupedOrders = groupedOrders;
-
-        if (document.getElementById("stat-total-orders")) document.getElementById("stat-total-orders").innerText = groupedOrders.length;
-        if (document.getElementById("stat-cod-count")) document.getElementById("stat-cod-count").innerText = codCount;
-        if (document.getElementById("stat-online-count")) document.getElementById("stat-online-count").innerText = onlineCount;
-        if (document.getElementById("stat-total-delivery")) document.getElementById("stat-total-delivery").innerText = `₹${totalDeliveryCharges}`;
-        if (document.getElementById("stat-return-orders")) document.getElementById("stat-return-orders").innerText = returnCount;
-        if (document.getElementById("stat-reject-count")) document.getElementById("stat-reject-count").innerText = rejectCount;
-        if (document.getElementById("stat-cancel-orders")) document.getElementById("stat-cancel-orders").innerText = cancelCount;
-        if (document.getElementById("stat-total-sales")) document.getElementById("stat-total-sales").innerText = `₹${totalRevenue}`;
-
-        renderOrders();
-      } catch (err) {
-        if (listEl) listEl.innerHTML = `<div class="text-center py-8 text-red-600 text-sm">Error: ${err.message}</div>`;
-      }
-    }
-
-    function downloadGSTReport() {
-      const fromVal = document.getElementById('gst-from-date').value;
-      const toVal = document.getElementById('gst-to-date').value;
-
-      if (!fromVal || !toVal) {
-        alert("⚠️ कृपया From Date और To Date दोनों चुनें!");
-        return;
-      }
-
-      const startDate = new Date(fromVal);
-      startDate.setHours(0, 0, 0, 0);
-      const endDate = new Date(toVal);
-      endDate.setHours(23, 59, 59, 999);
-
-      const orders = window.cachedGroupedOrders || [];
-      const validOrders = orders.filter(group => {
-        const st = (group.deliveryStatus || '').toLowerCase();
-        if (st.includes('cancel') || st.includes('returned')) return false;
-
-        let oDate = null;
-        if (group.createdAt && group.createdAt.toDate) {
-          oDate = group.createdAt.toDate();
-        } else if (group.orderDate) {
-          oDate = new Date(group.orderDate);
-        }
-
-        if (!oDate || isNaN(oDate.getTime())) return false;
-        return oDate >= startDate && oDate <= endDate;
-      });
-
-      if (validOrders.length === 0) {
-        alert("❌ चुनी गई तारीखों के बीच कोई वैध (Valid) ऑर्डर नहीं मिला!");
-        return;
-      }
-
-      let csvRows = [
-        [
-          "Invoice / Order No",
-          "Invoice Date",
-          "Customer Name",
-          "Place of Supply",
-          "Invoice Value (Incl. GST)",
-          "Taxable Value",
-          "GST Rate (%)",
-          "CGST (2.5%)",
-          "SGST (2.5%)",
-          "IGST (5%)",
-          "Total Tax",
-          "Payment Mode"
-        ].join(",")
-      ];
-
-      let sumInvoice = 0, sumTaxable = 0, sumCGST = 0, sumSGST = 0, sumIGST = 0, sumTotalTax = 0;
-
-      validOrders.forEach(group => {
-        const invNo = `"${group.items[0]?.orderId || group.groupOrderId}"`;
-        let invDateStr = group.orderDate || "";
-        if (group.createdAt && group.createdAt.toDate) {
-          invDateStr = group.createdAt.toDate().toLocaleDateString('en-IN');
-        }
-        const custName = `"${(group.userName || 'Customer').replace(/"/g, '""')}"`;
-        const addr = (group.shippingAddress || "").toLowerCase();
-        
-        const isUP = addr.includes('uttar pradesh') || addr.includes('noida') || addr.includes('ghaziabad') || addr.includes('lucknow') || addr.includes('kanpur') || addr.includes('varanasi') || addr.includes('agra') || addr.includes('meerut') || addr.includes('up') || addr === "";
-        
-        const placeOfSupply = isUP ? `"09-Uttar Pradesh"` : `"Inter-State (Other)"`;
-        const grandTotal = Number(group.totalGroupAmount || 0);
-        const taxable = grandTotal / 1.05;
-        const totalTax = grandTotal - taxable;
-
-        let cgst = 0, sgst = 0, igst = 0;
-        if (isUP) {
-          cgst = totalTax / 2;
-          sgst = totalTax / 2;
-        } else {
-          igst = totalTax;
-        }
-
-        sumInvoice += grandTotal;
-        sumTaxable += taxable;
-        sumCGST += cgst;
-        sumSGST += sgst;
-        sumIGST += igst;
-        sumTotalTax += totalTax;
-
-        csvRows.push([
-          invNo,
-          `"${invDateStr}"`,
-          custName,
-          placeOfSupply,
-          grandTotal.toFixed(2),
-          taxable.toFixed(2),
-          "5%",
-          cgst.toFixed(2),
-          sgst.toFixed(2),
-          igst.toFixed(2),
-          totalTax.toFixed(2),
-          `"${group.paymentMethod || 'COD'}"`
-        ].join(","));
-      });
-
-      csvRows.push([
-        `"TOTAL (${validOrders.length} Invoices)"`,
-        `""`,
-        `""`,
-        `""`,
-        sumInvoice.toFixed(2),
-        sumTaxable.toFixed(2),
-        `""`,
-        sumCGST.toFixed(2),
-        sumSGST.toFixed(2),
-        sumIGST.toFixed(2),
-        sumTotalTax.toFixed(2),
-        `""`
-      ].join(","));
-
-      const csvString = "\uFEFF" + csvRows.join("\n");
-      const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", `GSTR1_Report_${fromVal}_to_${toVal}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-
-    function filterOrders(status) {
-      currentFilter = status;
-      ['new', 'packing', 'shipped', 'returns', 'cancelled', 'history'].forEach(tab => {
-        const btn = document.getElementById(`tab-${tab}`);
-        if (!btn) return;
-        if (tab === status) {
-          btn.className = "px-3 py-2 rounded-xl text-xs font-bold bg-pink-600 text-white shrink-0";
-        } else {
-          btn.className = "px-3 py-2 rounded-xl text-xs font-bold bg-white border border-stone-300 text-stone-700 shrink-0";
-        }
-      });
-      renderOrders();
-    }
-
-    function renderOrders() {
-      const listEl = document.getElementById("admin-orders-list");
-      const titleEl = document.getElementById("section-title");
-      const searchQuery = (document.getElementById("order-search-input")?.value || "").trim().toLowerCase();
-      if (!listEl) return;
-      const groupedOrders = window.cachedGroupedOrders || [];
-
-      const filtered = groupedOrders.filter(group => {
-        const st = (group.deliveryStatus || 'new').toLowerCase();
-        
-        if (searchQuery) {
-          const matchGroup = (group.groupOrderId || "").toLowerCase().includes(searchQuery);
-          const matchName = (group.userName || "").toLowerCase().includes(searchQuery);
-          const matchPhone = (group.phone || "").toLowerCase().includes(searchQuery);
-          const matchItem = group.items.some(i => i.productName.toLowerCase().includes(searchQuery) || i.orderId.toLowerCase().includes(searchQuery));
-          if (!matchGroup && !matchName && !matchPhone && !matchItem) return false;
-        }
-
-        if (currentFilter === 'new') return st === 'new' || !group.deliveryStatus;
-        if (currentFilter === 'packing') return st === 'packing';
-        if (currentFilter === 'shipped') return st === 'shipped';
-        if (currentFilter === 'returns') return st.includes('return') || st.includes('pickup');
-        if (currentFilter === 'cancelled') return st.includes('cancel');
-        if (currentFilter === 'history') return st === 'delivered' || st === 'returned';
-        return false;
-      });
-
-      if (document.getElementById("active-list-count")) document.getElementById("active-list-count").innerText = filtered.length;
-      if (titleEl) titleEl.innerText = `फोल्डर: ${currentFilter.toUpperCase()} (${filtered.length} ऑर्डर ग्रुप्स)`;
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-stone-500 text-sm border">कोई आर्डर नहीं मिला।</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(group => buildGroupCardHTML(group)).join('');
-    }
-
-    function buildGroupCardHTML(group) {
-      const status = group.deliveryStatus || 'new';
-      const stLower = status.toLowerCase();
-      const pm = (group.paymentMethod || 'COD').toUpperCase();
-      const isOnline = pm.includes('ONLINE') || pm.includes('UPI') || Boolean(group.utrNumber);
-      
-      let badgeColor = 'bg-pink-100 text-pink-800';
-      if (stLower === 'packing') badgeColor = 'bg-amber-100 text-amber-800';
-      else if (stLower === 'shipped') badgeColor = 'bg-blue-100 text-blue-800';
-      else if (stLower === 'delivered') badgeColor = 'bg-emerald-100 text-emerald-800';
-      else if (stLower.includes('cancel')) badgeColor = 'bg-red-100 text-red-800';
-      else if (stLower.includes('reject')) badgeColor = 'bg-orange-100 text-orange-800';
-      else if (stLower.includes('return')) badgeColor = 'bg-rose-100 text-rose-800';
-
-      const customerReason = group.returnReason || group.cancelReason || group.reason || "";
-      const groupTotal = group.totalGroupAmount ?? 0;
-
-      let statusOptionsHTML = `
-        <option value="new" ${stLower === 'new' ? 'selected' : ''}>✨ New Order</option>
-        <option value="packing" ${stLower === 'packing' ? 'selected' : ''}>📦 Packing</option>
-        <option value="shipped" ${stLower === 'shipped' ? 'selected' : ''}>🚚 Shipped</option>
-        <option value="delivered" ${stLower === 'delivered' ? 'selected' : ''}>✅ Delivered</option>
-        <option value="return_approved" ${stLower === 'return_approved' ? 'selected' : ''}>🔄 Return Approved / Pickup</option>
-        <option value="return_rejected" ${stLower === 'return_rejected' ? 'selected' : ''}>❌ Reject Payment / Return</option>
-        <option value="cancelled" ${stLower === 'cancelled' ? 'selected' : ''}>🚫 Cancel Order</option>
-      `;
-
-      const itemsHtml = group.items.map(item => `
-        <div class="bg-white border border-stone-200 p-3 rounded-xl flex items-center justify-between gap-3 text-xs">
-          <div class="flex items-center gap-3 min-w-0">
-            ${item.productImage ? `<img src="${item.productImage}" onclick="openImageZoom('${item.productImage}')" class="w-12 h-14 object-cover rounded-lg border shrink-0 cursor-zoom-in">` : ''}
-            <div class="space-y-0.5 min-w-0">
-              <div class="font-bold text-stone-900 truncate">${item.productName}</div>
-              <div class="text-[11px] text-stone-500">Order ID: <span class="font-mono text-stone-700">${item.orderId}</span></div>
-              <div class="text-stone-600">Size: <span class="font-bold">${item.size}</span> | Qty: <span class="font-bold">${item.quantity}</span></div>
-            </div>
-          </div>
-          <div class="text-right shrink-0">
-            <div class="text-[10px] text-stone-400 font-bold uppercase">Price</div>
-            <div class="text-sm font-extrabold text-stone-900">₹${item.price}</div>
-          </div>
-        </div>
-      `).join('');
-
-      const firstOrderId = group.items[0]?.orderId || group.groupOrderId;
-
-      // 👉 रिटर्न या कैंसिलेशन के सबूतों (वीडियो, इनवॉइस, फोटो) के लिए लिंक्स बॉक्स जनरेट करना
-      let evidenceBoxHTML = '';
-      const hasReturnOrCancelData = group.unboxingVideo || group.invoiceImage || (group.returnImages && group.returnImages.length > 0) || group.paymentScreenshot;
-      
-      if (hasReturnOrCancelData) {
-        let linksList = [];
-        if (group.invoiceImage) {
-          linksList.idName = 'Invoice';
-          linksList.push(`<a href="${group.invoiceImage}" target="_blank" class="text-blue-600 font-bold hover:underline inline-flex items-center gap-1 bg-white px-2 py-1 rounded border"><i class="fa-solid fa-file-invoice"></i> View GST Invoice PDF/Image</a>`);
-        }
-        if (group.unboxingVideo) {
-          linksList.push(`<a href="${group.unboxingVideo}" target="_blank" class="text-pink-600 font-bold hover:underline inline-flex items-center gap-1 bg-white px-2 py-1 rounded border"><i class="fa-solid fa-video"></i> Watch Unboxing Video</a>`);
-        }
-        if (group.returnImages && group.returnImages.length > 0) {
-          group.returnImages.forEach((imgUrl, index) => {
-            const angleNames = ['Front', 'Back', 'Right', 'Left'];
-            const name = angleNames[index] || `Photo ${index+1}`;
-            linksList.push(`<a href="${imgUrl}" target="_blank" class="text-emerald-700 font-bold hover:underline inline-flex items-center gap-1 bg-white px-2 py-1 rounded border"><i class="fa-solid fa-camera"></i> ${name} Angle Photo</a>`);
-          });
-        }
-        if (group.paymentScreenshot) {
-          linksList.push(`<a href="${group.paymentScreenshot}" target="_blank" class="text-purple-600 font-bold hover:underline inline-flex items-center gap-1 bg-white px-2 py-1 rounded border"><i class="fa-solid fa-receipt"></i> Payment Screenshot / UTR Proof</a>`);
-        }
-
-        evidenceBoxHTML = `
-          <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-xl text-xs space-y-2">
-            <div class="font-bold text-amber-900 flex items-center gap-1.5">
-              <i class="fa-solid fa-folder-open text-amber-600"></i> Attached Return / Verification Evidence Links:
-            </div>
-            <div class="flex flex-wrap gap-2">
-              ${linksList.join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-pink-200 shadow-sm space-y-4">
-          <!-- Card Header -->
-          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-stone-100 pb-3">
-            <div>
-              <span class="text-xs font-bold text-pink-600 bg-pink-50 px-2.5 py-1 rounded-lg">📦 Combined Order Group</span>
-              <span class="text-xs font-mono text-stone-500 ml-2">${group.groupOrderId}</span>
-              <span class="text-[11px] text-stone-400 ml-2">${group.orderDate || ''}</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full uppercase ${badgeColor}">${status.replaceAll('_', ' ')}</span>
-              
-              <a href="invoice.html?orderId=${firstOrderId}" target="_blank" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition shadow-sm">
-                <i class="fa-solid fa-file-invoice mr-1"></i> Invoice
-              </a>
-
-              <button onclick="copyGroupDetails('${group.groupOrderId}')" class="px-3 py-1 bg-stone-800 hover:bg-stone-900 text-white text-xs font-semibold rounded-lg">
-                <i class="fa-regular fa-copy mr-1"></i> Copy
-              </button>
-              <button onclick="deleteGroupOrder('${group.groupOrderId}')" class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition" title="Delete entire group">
-                <i class="fa-solid fa-trash"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- Payment & Coupon Verification Panel -->
-          <div class="bg-stone-50 border border-stone-200 p-3.5 rounded-xl grid grid-cols-1 md:grid-cols-3 gap-3 text-xs items-center">
-            <div class="space-y-0.5">
-              <div class="text-[10px] uppercase font-bold text-stone-400">Payment Mode & Status</div>
-              <div class="font-bold text-stone-900">${group.paymentMethod || 'COD'}</div>
-              <div class="text-emerald-700 font-semibold">${group.paymentStatus || ''}</div>
-            </div>
-
-            <div class="space-y-0.5 bg-white p-2.5 rounded-lg border border-stone-200">
-              <div class="text-[10px] uppercase font-bold text-stone-400">Coupon & Discount Applied</div>
-              <div class="font-bold text-pink-600">🏷️ ${group.couponCode}</div>
-              <div class="text-stone-600">Discount: <span class="font-bold text-emerald-700">-₹${group.couponDiscount}</span></div>
+    <!-- 2. Rate Product Modal -->
+    <div id="ratingModal" class="hidden fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-lg font-bold text-stone-800">★ Rate This Outfit</h3>
+                <button onclick="closeRatingModal()" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
             </div>
             
-            ${isOnline ? `
-              <div class="flex items-center gap-3 bg-white p-2 rounded-lg border border-stone-200">
-                ${group.paymentScreenshot ? `
-                  <div onclick="openImageZoom('${group.paymentScreenshot}')" class="w-10 h-12 rounded cursor-zoom-in overflow-hidden border shrink-0 bg-stone-100">
-                    <img src="${group.paymentScreenshot}" class="w-full h-full object-cover">
-                  </div>
-                ` : '<span class="text-[11px] text-stone-400">No Screenshot</span>'}
-                <div class="text-[11px] min-w-0">
-                  <div class="text-stone-400 font-bold">UTR Number:</div>
-                  <div class="font-mono font-bold text-stone-800 truncate">${group.utrNumber || 'N/A'}</div>
+            <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-stone-700">Your Rating:</span>
+                <div style="font-size:28px; cursor:pointer; user-select:none; line-height:1;">
+                    <span class="star-btn" onclick="selectStar(1)" style="color:#f59e0b;">★</span>
+                    <span class="star-btn" onclick="selectStar(2)" style="color:#f59e0b;">★</span>
+                    <span class="star-btn" onclick="selectStar(3)" style="color:#f59e0b;">★</span>
+                    <span class="star-btn" onclick="selectStar(4)" style="color:#f59e0b;">★</span>
+                    <span class="star-btn" onclick="selectStar(5)" style="color:#f59e0b;">★</span>
                 </div>
-              </div>
-            ` : `
-              <div class="bg-amber-50 text-amber-800 p-2.5 rounded-lg text-xs font-bold border border-amber-200 text-center">
-                💵 Cash on Delivery (COD)
-              </div>
-            `}
-          </div>
-
-          <!-- 👉 यहाँ रिटर्न/कैंसिलेशन एविडेंस (वीडियो, इनवॉइस, फोटो) के लिंक्स बॉक्स दिखाई देंगे -->
-          ${evidenceBoxHTML}
-
-          ${(customerReason || group.rejectionReason) ? `
-            <div class="bg-rose-50 border border-rose-200 p-3.5 rounded-xl text-xs space-y-1 text-rose-950">
-              <div class="font-bold">
-                <i class="fa-solid fa-triangle-exclamation mr-1"></i> Feedback / Reason: 
-                <span class="font-normal bg-white px-2 py-0.5 rounded border border-rose-200">${customerReason || group.rejectionReason}</span>
-              </div>
-            </div>
-          ` : ''}
-
-          <!-- Products List Inside Group -->
-          <div class="space-y-2">
-            <div class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">Products in this shipment (${group.items.length}):</div>
-            <div class="grid grid-cols-1 gap-2">
-              ${itemsHtml}
-            </div>
-          </div>
-
-          <!-- Customer & Total Summary Bar -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs bg-stone-50 p-3.5 rounded-xl">
-            <div class="space-y-1">
-              <div class="text-[10px] uppercase text-stone-400 font-bold">Customer Delivery Address</div>
-              <div class="font-bold text-stone-900">${group.userName} (${group.phone || 'No Phone'})</div>
-              <div class="text-stone-600">${group.shippingAddress}</div>
-            </div>
-            <div class="flex flex-col justify-center items-end bg-emerald-50/80 border border-emerald-200 p-3 rounded-xl">
-              <div class="text-[10px] uppercase text-emerald-800 font-bold">Final Total Payable (All Items)</div>
-              <div class="text-xl font-extrabold text-pink-600">₹${groupTotal}</div>
-              <div class="text-[11px] text-stone-600">Delivery Charge: ₹${group.deliveryCharge || 0}</div>
-            </div>
-          </div>
-
-          <!-- Update Status Controls -->
-          <div class="bg-pink-50/50 border border-pink-100 p-3 rounded-xl flex flex-wrap items-center gap-2 text-xs">
-            <div class="flex items-center gap-1.5">
-              <label class="font-bold text-stone-700">Update Status:</label>
-              <select id="status-${group.groupOrderId}" onchange="toggleRejectReasonBox('${group.groupOrderId}')" class="border border-stone-300 rounded-lg px-2 py-1.5 bg-white font-semibold">
-                ${statusOptionsHTML}
-              </select>
             </div>
 
-            <input type="text" id="reject-reason-${group.groupOrderId}" value="${group.rejectionReason || ''}" placeholder="रिजेक्ट करने का कारण लिखें..." class="${stLower.includes('reject') ? '' : 'hidden'} border border-red-300 bg-red-50 text-red-900 rounded-lg px-2.5 py-1.5 flex-1 min-w-[160px]">
+            <div>
+                <label class="block text-sm font-semibold text-stone-700 mb-1">Write Your Review *</label>
+                <textarea id="reviewComment" rows="2" placeholder="Share your experience (fabric, fitting, quality)..." class="w-full border border-stone-300 rounded-xl p-2.5 text-sm focus:outline-none focus:border-pink-500"></textarea>
+            </div>
 
-            <input type="text" id="courier-${group.groupOrderId}" value="${group.courierName || ''}" placeholder="Courier Name" class="border border-stone-300 rounded-lg px-2.5 py-1.5 bg-white flex-1 min-w-[90px]">
-            <input type="text" id="track-${group.groupOrderId}" value="${group.trackingId || ''}" placeholder="Tracking ID" class="border border-stone-300 rounded-lg px-2.5 py-1.5 bg-white flex-1 min-w-[90px]">
+            <div class="grid grid-cols-2 gap-3">
+                <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50 text-center space-y-2">
+                    <div class="text-xs font-bold text-stone-700">1. Front Side (आगे)</div>
+                    <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
+                        <i class="fa-solid fa-camera"></i> Camera / Upload
+                        <input type="file" accept="image/*" capture="environment" onchange="handleAnglePhoto(event, 'front', 'review')" class="hidden">
+                    </label>
+                    <img id="review-preview-front" src="" class="hidden w-full h-24 object-cover rounded-lg border bg-white">
+                </div>
 
-            <button onclick="updateGroupOrderStatus('${group.groupOrderId}')" class="px-4 py-1.5 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-lg shadow-sm transition">
-              Save & Update All
-            </button>
-          </div>
+                <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50 text-center space-y-2">
+                    <div class="text-xs font-bold text-stone-700">2. Back Side (पीछे)</div>
+                    <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
+                        <i class="fa-solid fa-camera"></i> Camera / Upload
+                        <input type="file" accept="image/*" capture="environment" onchange="handleAnglePhoto(event, 'back', 'review')" class="hidden">
+                    </label>
+                    <img id="review-preview-back" src="" class="hidden w-full h-24 object-cover rounded-lg border bg-white">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-3 border-t">
+                <button onclick="closeRatingModal()" class="px-4 py-2 bg-stone-200 text-stone-800 rounded-xl text-sm font-semibold hover:bg-stone-300 transition">Cancel</button>
+                <button id="submitReviewBtn" onclick="submitReview()" class="px-5 py-2 bg-pink-600 text-white rounded-xl text-sm font-bold hover:bg-pink-700 shadow transition">
+                    Submit Review
+                </button>
+            </div>
         </div>
-      `;
-    }
+    </div>
 
-    async function updateGroupOrderStatus(groupId) {
-      const newStatus = document.getElementById(`status-${groupId}`).value;
-      const courierName = document.getElementById(`courier-${groupId}`).value.trim();
-      const trackingId = document.getElementById(`track-${groupId}`).value.trim();
-      const rejectInput = document.getElementById(`reject-reason-${groupId}`);
-      const rejectionReason = rejectInput ? rejectInput.value.trim() : "";
+    <!-- 3. Custom Alert Modal -->
+    <div id="customPopupOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(3px); z-index:99999; justify-content:center; align-items:center; padding:16px;">
+        <div style="background:#ffffff; border-radius:20px; width:100%; max-width:360px; padding:24px; box-shadow:0 20px 35px rgba(0,0,0,0.18); text-align:center; animation:popScale 0.2s ease-out;">
+            <div id="customPopupIcon" style="width:48px; height:48px; margin:0 auto 14px; border-radius:50%; background:#fce7f3; color:#db2777; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:bold;">!</div>
+            <h3 id="customPopupTitle" style="margin:0 0 8px; font-size:18px; font-weight:700; color:#1c1917;">Notice</h3>
+            <p id="customPopupMessage" style="margin:0 0 16px; font-size:14px; color:#57534e; line-height:1.5; white-space:pre-line;"></p>
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button id="customPopupOkBtn" style="flex:1; padding:10px 16px; border:none; background:#db2777; color:#ffffff; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer;">OK</button>
+            </div>
+        </div>
+    </div>
 
-      const group = (window.cachedGroupedOrders || []).find(g => g.groupOrderId === groupId);
-      if (!group) return;
+    <script>
+        // ==========================================
+        // 👉 CLOUDINARY SETUP
+        // ==========================================
+        const CLOUDINARY_CLOUD_NAME = "rzkmuma9";
+        const CLOUDINARY_UPLOAD_PRESET = "ml_default";
 
-      try {
-        const batch = db.batch();
-        group.items.forEach(item => {
-          const ref = db.collection("orders").doc(item.docId);
-          batch.update(ref, {
-            deliveryStatus: newStatus,
-            courierName: courierName,
-            trackingId: trackingId,
-            rejectionReason: newStatus.includes('reject') ? rejectionReason : ""
-          });
-        });
-        await batch.commit();
-        alert("✅ इस ग्रुप के सभी ऑर्डर्स का स्टेटस अपडेट हो गया!");
-        loadDashboardData();
-      } catch (err) { alert("Error: " + err.message); }
-    }
+        window.showAlert = function(message, title = "Pinki Latest Fashions", type = "info") {
+            return new Promise((resolve) => {
+                const overlay = document.getElementById("customPopupOverlay");
+                const icon = document.getElementById("customPopupIcon");
+                document.getElementById("customPopupTitle").innerText = title;
+                document.getElementById("customPopupMessage").innerText = message;
+                
+                if (type === "error") {
+                    icon.style.background = "#fee2e2"; icon.style.color = "#dc2626"; icon.innerText = "✕";
+                } else if (type === "success") {
+                    icon.style.background = "#dcfce7"; icon.style.color = "#16a34a"; icon.innerText = "✓";
+                } else {
+                    icon.style.background = "#fce7f3"; icon.style.color = "#db2777"; icon.innerText = "!";
+                }
 
-    async function deleteGroupOrder(groupId) {
-      if (!confirm("⚠️ क्या आप वाकई इस पूरे ऑर्डर ग्रुप को हमेशा के लिए delete करना चाहते हैं?")) return;
-      const group = (window.cachedGroupedOrders || []).find(g => g.groupOrderId === groupId);
-      if (!group) return;
+                const okBtn = document.getElementById("customPopupOkBtn");
+                overlay.style.display = "flex";
 
-      try {
-        const batch = db.batch();
-        group.items.forEach(item => {
-          const ref = db.collection("orders").doc(item.docId);
-          batch.delete(ref);
-        });
-        await batch.commit();
-        alert("🗑️ Group successfully delete ho gaya!");
-        loadDashboardData();
-      } catch (err) {
-        alert("Error deleting group: " + err.message);
-      }
-    }
+                okBtn.onclick = () => {
+                    overlay.style.display = "none";
+                    resolve(true);
+                };
+            });
+        };
 
-    function copyGroupDetails(groupId) {
-      const group = (window.cachedGroupedOrders || []).find(g => g.groupOrderId === groupId);
-      if (!group) return;
-      
-      const itemsText = group.items.map(i => `- ${i.productName} (Size: ${i.size}, Qty: ${i.quantity}, Price: ₹${i.price})`).join('\n');
-      const textToCopy = `Name: ${group.userName}\nPhone: ${group.phone}\nAddress: ${group.shippingAddress}\n\nProducts:\n${itemsText}\n\nCoupon: ${group.couponCode} (-₹${group.couponDiscount})\nTotal Payable: ₹${group.totalGroupAmount}`;
-      navigator.clipboard.writeText(textToCopy).then(() => alert("पूरे ग्रुप की डिटेल्स कॉपी हो गई!"));
-    }
-  </script>
+        function parseFlexibleDate(dateStr) {
+            if (!dateStr) return null;
+            if (typeof dateStr === "object" && typeof dateStr.toDate === "function") {
+                return dateStr.toDate();
+            }
+            const cleanStr = String(dateStr).trim();
+            if (cleanStr.includes('/')) {
+                const parts = cleanStr.split(/[\/\s,]+/);
+                if (parts.length >= 3) {
+                    const day = parseInt(parts[0], 10);
+                    const month = parseInt(parts[1], 10) - 1;
+                    const year = parseInt(parts[2], 10);
+                    const hour = parts[3] ? parseInt(parts[3].split(':')[0], 10) : 0;
+                    const minute = parts[4] ? parseInt(parts[4], 10) : 0;
+                    const second = parts[5] ? parseInt(parts[5], 10) : 0;
+                    const customDate = new Date(year, month, day, hour, minute, second);
+                    if (!isNaN(customDate.getTime())) return customDate;
+                }
+            }
+            const fallback = new Date(cleanStr);
+            return isNaN(fallback.getTime()) ? null : fallback;
+        }
+
+        function getReturnWindowStatus(order) {
+            const statusRaw = String(order.deliveryStatus || order.status || "").toLowerCase();
+            if (statusRaw.includes("deliver") || statusRaw.includes("complete")) {
+                const refDateStr = order.deliveredAt || order.updatedAt || order.orderDate;
+                const refDate = parseFlexibleDate(refDateStr);
+                if (refDate) {
+                    const now = new Date();
+                    const msInDay = 24 * 60 * 60 * 1000;
+                    const diffTime = now.getTime() - refDate.getTime();
+                    const daysPassed = Math.floor(diffTime / msInDay);
+                    const safeDaysPassed = daysPassed < 0 ? 0 : daysPassed;
+                    const daysLeft = 7 - safeDaysPassed;
+                    return {
+                        isExpired: safeDaysPassed >= 7,
+                        daysLeft: Math.max(0, daysLeft)
+                    };
+                }
+                return { isExpired: false, daysLeft: 7 };
+            }
+            return { isExpired: false, daysLeft: 7 };
+        }
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCZusA-DD8Tgz1Ak3GYT7zxFcqIvomDgj0",
+            authDomain: "auth.pinkilatestfashions.in",
+            projectId: "pinki-latest-fashions",
+            storageBucket: "pinki-latest-fashions.firebasestorage.app",
+            messagingSenderId: "668264461811",
+            appId: "1:668264461811:web:d51468e474750e69634e86",
+            measurementId: "G-21HR2KLRJY"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+
+        const loggedInRaw = sessionStorage.getItem("currentLoggedInUser");
+        if (!loggedInRaw) {
+            window.location.href = "account.html";
+        }
+        
+        const currentUser = loggedInRaw ? JSON.parse(loggedInRaw) : {};
+        document.getElementById("user-info").innerText = currentUser.name ? `Hello, ${currentUser.name}` : "";
+
+        let selectedReturnDocId = null;
+        let selectedReturnOrderName = "";
+        let selectedCancelDocId = null;
+        let loadedOrdersMap = {};
+        window.returnPhotos = { front: "", back: "", right: "", left: "" };
+        window.reviewAnglePhotos = { front: "", back: "", right: "", left: "" };
+        window.returnPaymentProofImage = "";
+        window.cancelPaymentProofImage = "";
+        window.selectedUnboxingVideoFile = null;
+        window.returnInvoiceFile = null;
+        window.cancelInvoiceFile = null;
+
+        function isOnlineOrder(order) {
+            const pm = (order.paymentMethod || "").toUpperCase();
+            const ps = (order.paymentStatus || "").toUpperCase();
+            return pm.includes("ONLINE") || pm.includes("UPI") || pm.includes("PAID") || ps.includes("PAID");
+        }
+
+        function handleUnboxingVideoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            window.selectedUnboxingVideoFile = file;
+            const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+            const nameDiv = document.getElementById("return-video-file-name");
+            nameDiv.innerText = `✓ Video Selected: ${file.name} (${sizeInMB} MB)`;
+            nameDiv.classList.remove("hidden");
+        }
+
+        function handleInvoiceUpload(event, mode) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (mode === "return") {
+                    window.returnInvoiceFile = e.target.result;
+                    const nameDiv = document.getElementById("return-invoice-file-name");
+                    nameDiv.innerText = `✓ Invoice Attached: ${file.name}`;
+                    nameDiv.classList.remove("hidden");
+                } else {
+                    window.cancelInvoiceFile = e.target.result;
+                    const nameDiv = document.getElementById("cancel-invoice-file-name");
+                    nameDiv.innerText = `✓ Invoice Attached: ${file.name}`;
+                    nameDiv.classList.remove("hidden");
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function uploadVideoToCloudinary(videoFile, orderIdentifier) {
+            const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`;
+            const formData = new FormData();
+            formData.append("file", videoFile);
+            formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+            formData.append("folder", "pinki_return_videos");
+            formData.append("public_id", `order_${orderIdentifier}_${Date.now()}`);
+
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error?.message || "Cloudinary video upload failed");
+            }
+
+            const data = await response.json();
+            return data.secure_url;
+        }
+
+        async function uploadImageToCloudinaryForReturn(base64Data, labelName, orderIdentifier) {
+            const res = await fetch(base64Data);
+            const blob = await res.blob();
+
+            const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`;
+            const formData = new FormData();
+            formData.append("file", blob);
+            formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+            formData.append("folder", "pinki_return_photos");
+            formData.append("public_id", `order_${orderIdentifier}_${labelName}_${Date.now()}`);
+
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error?.message || "Cloudinary file upload failed");
+            }
+
+            const data = await response.json();
+            return data.secure_url;
+        }
+
+        function handlePaymentProofUpload(event, mode) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement("canvas");
+                    const MAX_WIDTH = 1000;
+                    const scaleSize = img.width > MAX_WIDTH ? (MAX_WIDTH / img.width) : 1;
+                    canvas.width = img.width * scaleSize;
+                    canvas.height = img.height * scaleSize;
+
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressedData = canvas.toDataURL("image/jpeg", 0.95);
+
+                    if (mode === "return") {
+                        window.returnPaymentProofImage = compressedData;
+                        const prev = document.getElementById("return-payment-proof-preview");
+                        prev.src = compressedData;
+                        prev.classList.remove("hidden");
+                    } else {
+                        window.cancelPaymentProofImage = compressedData;
+                        const prev = document.getElementById("cancel-payment-proof-preview");
+                        prev.src = compressedData;
+                        prev.classList.remove("hidden");
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function toggleRefundFields() {
+            const selectedMethod = document.querySelector('input[name="refund-method"]:checked')?.value || "UPI";
+            const upiBox = document.getElementById("refund-upi-box");
+            const bankBox = document.getElementById("refund-bank-box");
+
+            if (selectedMethod === "UPI") {
+                upiBox.classList.remove("hidden");
+                bankBox.classList.add("hidden");
+            } else {
+                upiBox.classList.add("hidden");
+                bankBox.classList.remove("hidden");
+            }
+        }
+
+        function handleAnglePhoto(event, angle, mode) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement("canvas");
+                    const MAX_WIDTH = 1000;
+                    const scaleSize = img.width > MAX_WIDTH ? (MAX_WIDTH / img.width) : 1;
+                    canvas.width = img.width * scaleSize;
+                    canvas.height = img.height * scaleSize;
+
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    const compressedData = canvas.toDataURL("image/jpeg", 0.95);
+
+                    if (mode === "return") {
+                        window.returnPhotos[angle] = compressedData;
+                        const previewImg = document.getElementById(`return-preview-${angle}`);
+                        previewImg.src = compressedData;
+                        previewImg.classList.remove("hidden");
+                        updateAnglePhotoCount("return", 3);
+                    } else if (mode === "review") {
+                        window.reviewAnglePhotos[angle] = compressedData;
+                        const previewImg = document.getElementById(`review-preview-${angle}`);
+                        previewImg.src = compressedData;
+                        previewImg.classList.remove("hidden");
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateAnglePhotoCount(mode, minRequired) {
+            const store = (mode === "return") ? window.returnPhotos : window.reviewAnglePhotos;
+            const count = Object.values(store).filter(val => val !== "").length;
+            const statusElem = document.getElementById(`${mode}-photo-count`);
+            if (!statusElem) return;
+
+            statusElem.innerText = `Uploaded: ${count} / ${minRequired} minimum required`;
+            if (count >= minRequired) {
+                statusElem.className = "text-xs font-bold text-emerald-600 text-right";
+            } else {
+                statusElem.className = "text-xs font-semibold text-stone-500 text-right";
+            }
+        }
+
+        async function loadUserOrders() {
+            const ordersList = document.getElementById("orders-list");
+            const loading = document.getElementById("loading");
+            const noOrders = document.getElementById("no-orders");
+
+            if (!currentUser.email) {
+                loading.classList.add("hidden");
+                noOrders.classList.remove("hidden");
+                return;
+            }
+
+            const loggedEmail = currentUser.email.trim().toLowerCase();
+
+            try {
+                const snapshot = await db.collection("orders").get();
+                loading.classList.add("hidden");
+
+                const matchedOrders = [];
+                loadedOrdersMap = {};
+
+                snapshot.forEach(doc => {
+                    const order = doc.data();
+                    const dbEmail = (order.email || order.userEmail || "").trim().toLowerCase();
+                    
+                    if (dbEmail === loggedEmail) {
+                        const item = { id: doc.id, ...order };
+                        matchedOrders.push(item);
+                        loadedOrdersMap[doc.id] = item;
+                    }
+                });
+
+                if (matchedOrders.length === 0) {
+                    noOrders.classList.remove("hidden");
+                    ordersList.innerHTML = "";
+                    return;
+                }
+
+                noOrders.classList.add("hidden");
+                ordersList.innerHTML = "";
+
+                matchedOrders.forEach(order => {
+                    const docId = order.id;
+                    const statusRaw = (order.deliveryStatus || order.status || "packing").toLowerCase();
+                    const isCancelled = statusRaw.includes("cancel") && !statusRaw.includes("inspection_failed");
+                    
+                    // Check Fraud / Inspection Failed
+                    const isFraudInspectionFailed = statusRaw === "inspection_failed_no_refund";
+                    const isReturnRejected = statusRaw === "return_rejected" || statusRaw === "return rejected";
+                    const isReturnFlow = !isReturnRejected && !isFraudInspectionFailed && !isCancelled && (
+                        statusRaw.includes("return") || 
+                        statusRaw.includes("pickup") || 
+                        statusRaw.includes("picked") ||
+                        statusRaw.includes("refund")
+                    );
+                    
+                    // Check if user can cancel return (Only before pickup/approved phase starts)
+                    const canCancelReturn = isReturnFlow && (statusRaw === "return_requested" || statusRaw === "online_qc_pending");
+
+                    const isDelivered = statusRaw.includes("delivered") || statusRaw.includes("deliver");
+                    const returnWindow = getReturnWindowStatus(order);
+
+                    let paymentMethodText = order.paymentMethod || "COD";
+                    let paymentStatusText = order.paymentStatus || "Pending";
+                    let paymentStatusClass = "text-stone-600";
+
+                    if (isDelivered && !isOnlineOrder(order)) {
+                        paymentStatusText = "Paid (COD Delivered)";
+                        paymentStatusClass = "text-emerald-600 font-bold";
+                    } else if (isOnlineOrder(order)) {
+                        paymentStatusText = "Paid";
+                        paymentStatusClass = "text-emerald-600 font-bold";
+                    }
+
+                    let actionButtonsHTML = "";
+                    if (isFraudInspectionFailed) {
+                        actionButtonsHTML = `
+                            <div class="text-xs font-bold px-3 py-2 rounded-xl bg-red-600 text-white text-center shadow-sm">
+                                🚨 Inspection Failed: Wrong/Fake Product Sent (Return Cancelled & No Refund)
+                            </div>`;
+                    } else if (isCancelled) {
+                        actionButtonsHTML = `<span class="text-sm font-bold px-3 py-1.5 rounded-xl bg-red-100 text-red-700 self-center">Order Cancelled</span>`;
+                    } else if (isReturnFlow) {
+                        actionButtonsHTML = `<span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-center uppercase">${statusRaw.replaceAll('_', ' ')}</span>`;
+                        if (canCancelReturn) {
+                            actionButtonsHTML += `
+                                <button onclick="cancelActiveReturn('${docId}')" class="px-4 py-1.5 bg-stone-800 text-white font-bold rounded-xl text-xs hover:bg-stone-900 shadow-sm transition">
+                                    ✕ Cancel Return Request
+                                </button>`;
+                        } else {
+                            actionButtonsHTML += `<span class="text-[10px] text-stone-500 text-center">Pickup/Process initiated (Cannot cancel)</span>`;
+                        }
+                    } else if (isDelivered || isReturnRejected) {
+                        if (!order.isRated) {
+                            actionButtonsHTML += `
+                                <button onclick="openRatingModal('${docId}', '${order.productId || 1}')" class="px-4 py-2 bg-pink-600 text-white font-bold rounded-xl text-sm hover:bg-pink-700 shadow-sm transition">
+                                    ★ Rate Product
+                                </button>`;
+                        } else {
+                            actionButtonsHTML += `<span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-center">✓ Rated</span>`;
+                        }
+
+                        if (!returnWindow.isExpired && !isReturnRejected) {
+                            actionButtonsHTML += `
+                                <button onclick="openReturnModal('${docId}')" class="px-4 py-2 bg-amber-500 text-white font-bold rounded-xl text-sm hover:bg-amber-600 shadow-sm transition">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i> Return Product
+                                </button>
+                                <span class="text-[11px] text-stone-500 text-center font-medium">Return valid for ${returnWindow.daysLeft} more day(s)</span>`;
+                        } else {
+                            actionButtonsHTML += `
+                                <span class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-stone-100 text-stone-500 text-center border border-stone-200">
+                                    ${isReturnRejected ? 'Return Rejected by Admin' : 'Return Window Closed (7 Days)'}
+                                </span>`;
+                        }
+                    } else {
+                        actionButtonsHTML = `
+                            <button onclick="openCancelModal('${docId}')" class="px-4 py-2 bg-red-600 text-white font-bold rounded-xl text-sm hover:bg-red-700 shadow-sm transition">
+                                <i class="fa-solid fa-xmark mr-1"></i> Cancel Order
+                            </button>`;
+                    }
+
+                    const invoiceButtonHTML = `
+                        <a href="invoice.html?orderId=${docId}" target="_blank" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-600 text-white font-bold rounded-xl text-sm hover:bg-emerald-700 shadow-sm transition">
+                            <i class="fa-solid fa-file-invoice"></i> View Your Invoice
+                        </a>
+                    `;
+
+                    const card = document.createElement("div");
+                    card.className = "bg-white p-5 rounded-2xl shadow-sm border border-stone-200 flex flex-col md:flex-row justify-between gap-4";
+
+                    card.innerHTML = `
+                        <div class="space-y-1 flex-grow">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs bg-pink-100 text-pink-700 font-bold px-2.5 py-0.5 rounded-full">ID: ${order.orderId || docId}</span>
+                                <span class="text-xs text-stone-500">${order.orderDate || ""}</span>
+                            </div>
+                            <h2 class="text-lg font-bold text-stone-800">${order.productName || "Product"}</h2>
+                            <p class="text-sm text-stone-600">Total Amount: <span class="font-bold text-pink-600">₹${order.totalAmount}</span> (${paymentMethodText} - <span class="text-xs font-semibold ${paymentStatusClass}">${paymentStatusText}</span>)</p>
+                            <p class="text-sm">Order Status: <span class="font-bold capitalize text-blue-600">${(order.deliveryStatus || "Processing").replaceAll('_', ' ')}</span></p>
+                        </div>
+                        <div class="flex md:flex-col justify-end gap-2 shrink-0">
+                            ${invoiceButtonHTML}
+                            ${actionButtonsHTML}
+                        </div>
+                    `;
+
+                    ordersList.appendChild(card);
+                });
+
+            } catch (err) {
+                loading.innerText = "Error loading orders: " + err.message;
+            }
+        }
+
+        // 👉 Cancel active return request before pickup starts
+        async function cancelActiveReturn(docId) {
+            if (!confirm("Are you sure you want to cancel your return request and keep the product?")) return;
+            try {
+                await db.collection("orders").doc(docId).update({
+                    deliveryStatus: "delivered",
+                    returnCancelledByUserAt: new Date().toLocaleString()
+                });
+                await showAlert("Your return request has been cancelled. Your order status is restored to Delivered.", "Return Cancelled", "success");
+                loadUserOrders();
+            } catch (err) {
+                await showAlert("Error: " + err.message, "Error", "error");
+            }
+        }
+
+        function openCancelModal(docId) {
+            const orderObj = loadedOrdersMap[docId] || {};
+            const statusRaw = (orderObj.deliveryStatus || "").toLowerCase();
+            const isOnline = isOnlineOrder(orderObj);
+
+            if (statusRaw.includes("shipped") || statusRaw.includes("dispatched") || statusRaw.includes("out for delivery") || statusRaw.includes("delivered")) {
+                showAlert("Order cannot be cancelled because it has already been shipped or delivered.", "Cannot Cancel", "error");
+                return;
+            }
+
+            if (isOnline) {
+                const orderDateStr = orderObj.orderDate || orderObj.createdAt;
+                const orderTime = parseFlexibleDate(orderDateStr);
+                if (orderTime) {
+                    const hoursPassed = (new Date().getTime() - orderTime.getTime()) / (1000 * 60 * 60);
+                    if (hoursPassed > 24) {
+                        showAlert("Online payment orders can only be cancelled within 24 hours of placing the order.", "Cancellation Time Expired", "error");
+                        return;
+                    }
+                }
+            }
+
+            selectedCancelDocId = docId;
+            window.cancelPaymentProofImage = "";
+            window.cancelInvoiceFile = null;
+            document.getElementById("cancel-reason-input").value = "";
+            document.getElementById("cancel-utr-input").value = "";
+            document.getElementById("cancel-refund-upi").value = "";
+            document.getElementById("cancel-invoice-file-name").classList.add("hidden");
+            const prev = document.getElementById("cancel-payment-proof-preview");
+            prev.src = "";
+            prev.classList.add("hidden");
+
+            const onlineBox = document.getElementById("cancel-online-refund-box");
+            const onlineInvoiceBox = document.getElementById("cancel-online-invoice-box");
+            
+            if (isOnline) {
+                onlineBox.classList.remove("hidden");
+                onlineInvoiceBox.classList.remove("hidden");
+            } else {
+                onlineBox.classList.add("hidden");
+                onlineInvoiceBox.classList.add("hidden");
+            }
+
+            document.getElementById("cancel-modal").classList.remove("hidden");
+        }
+
+        function closeCancelModal() {
+            document.getElementById("cancel-modal").classList.add("hidden");
+            selectedCancelDocId = null;
+        }
+
+        async function confirmCancelOrderSubmit() {
+            if (!selectedCancelDocId) return;
+            const orderObj = loadedOrdersMap[selectedCancelDocId] || {};
+            const reason = document.getElementById("cancel-reason-input").value.trim();
+
+            if (!reason) {
+                await showAlert("Please write the reason for cancelling this order.", "Reason Required", "error");
+                return;
+            }
+
+            const updatePayload = {
+                deliveryStatus: "cancelled",
+                returnReason: `Cancelled: ${reason}`,
+                cancelReason: reason,
+                cancelledAt: new Date().toLocaleString()
+            };
+
+            const btn = document.getElementById("confirm-cancel-btn");
+            btn.disabled = true;
+            btn.innerText = "Cancelling...";
+
+            try {
+                const orderIdentifier = orderObj.orderId || selectedCancelDocId;
+
+                if (isOnlineOrder(orderObj)) {
+                    const utr = document.getElementById("cancel-utr-input").value.trim();
+                    const upi = document.getElementById("cancel-refund-upi").value.trim();
+
+                    if (!utr || utr.length < 6) {
+                        await showAlert("Please enter your Online Payment UTR / Transaction ID for refund verification.", "UTR Required", "error");
+                        btn.disabled = false;
+                        btn.innerText = "Confirm Cancel";
+                        return;
+                    }
+                    if (!upi || !upi.includes("@")) {
+                        await showAlert("Please enter a valid UPI ID where you want your refund.", "Refund UPI Required", "error");
+                        btn.disabled = false;
+                        btn.innerText = "Confirm Cancel";
+                        return;
+                    }
+                    if (!window.cancelPaymentProofImage) {
+                        await showAlert("Please upload your Payment Screenshot for refund verification.", "Screenshot Required", "error");
+                        btn.disabled = false;
+                        btn.innerText = "Confirm Cancel";
+                        return;
+                    }
+                    if (!window.cancelInvoiceFile) {
+                        await showAlert("Please upload the Order Invoice for refund verification.", "Invoice Required", "error");
+                        btn.disabled = false;
+                        btn.innerText = "Confirm Cancel";
+                        return;
+                    }
+
+                    btn.innerText = "Uploading proof to cloud...";
+                    const proofUrl = await uploadImageToCloudinaryForReturn(window.cancelPaymentProofImage, "cancel_proof", orderIdentifier);
+                    const invoiceUrl = await uploadImageToCloudinaryForReturn(window.cancelInvoiceFile, "cancel_invoice", orderIdentifier);
+
+                    updatePayload.paymentUTR = utr;
+                    updatePayload.refundAccountSummary = `UPI: ${upi} | UTR: ${utr}`;
+                    updatePayload.proofImage = proofUrl;
+                    updatePayload.invoiceImage = invoiceUrl;
+                }
+
+                await db.collection("orders").doc(selectedCancelDocId).update(updatePayload);
+                closeCancelModal();
+                await showAlert("Your order has been cancelled successfully.", "Order Cancelled", "success");
+                loadUserOrders();
+            } catch (err) {
+                await showAlert("Error occurred: " + err.message, "Error", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Confirm Cancel";
+            }
+        }
+
+        function openReturnModal(docId) {
+            const orderObj = loadedOrdersMap[docId] || {};
+            const winStatus = getReturnWindowStatus(orderObj);
+            if (winStatus.isExpired) {
+                showAlert("The 7-day return window for this order has expired.", "Return Window Closed", "error");
+                loadUserOrders();
+                return;
+            }
+
+            selectedReturnDocId = docId;
+            const registeredName = (orderObj.userName || currentUser.name || "").trim();
+            selectedReturnOrderName = registeredName;
+
+            window.returnPhotos = { front: "", back: "", right: "", left: "" };
+            window.returnPaymentProofImage = "";
+            window.selectedUnboxingVideoFile = null;
+            window.returnInvoiceFile = null;
+            document.getElementById("return-reason").value = "";
+            document.getElementById("return-video-file-name").classList.add("hidden");
+            document.getElementById("return-invoice-file-name").classList.add("hidden");
+            document.getElementById("return-utr-input").value = "";
+            document.getElementById("refund-upi-id").value = "";
+            document.getElementById("refund-bank-name").value = "";
+            document.getElementById("refund-acc-number").value = "";
+            document.getElementById("refund-ifsc").value = "";
+            document.getElementById("refund-name-confirm").checked = false;
+
+            const proofPrev = document.getElementById("return-payment-proof-preview");
+            proofPrev.src = "";
+            proofPrev.classList.add("hidden");
+
+            const onlineProofBox = document.getElementById("return-online-proof-box");
+            if (isOnlineOrder(orderObj)) {
+                onlineProofBox.classList.remove("hidden");
+            } else {
+                onlineProofBox.classList.add("hidden");
+            }
+
+            document.getElementById("required-holder-name-badge").innerText = registeredName || "your registered name";
+            document.getElementById("confirm-holder-text").innerText = registeredName || "me";
+            document.getElementById("refund-upi-holder").value = registeredName;
+            document.getElementById("refund-acc-name").value = registeredName;
+
+            const upiRadio = document.querySelector('input[name="refund-method"][value="UPI"]');
+            if (upiRadio) upiRadio.checked = true;
+            toggleRefundFields();
+            
+            ['front', 'back', 'right', 'left'].forEach(angle => {
+                const img = document.getElementById(`return-preview-${angle}`);
+                img.src = "";
+                img.classList.add("hidden");
+            });
+            updateAnglePhotoCount("return", 3);
+            document.getElementById("return-modal").classList.remove("hidden");
+        }
+
+        function closeReturnModal() {
+            document.getElementById("return-modal").classList.add("hidden");
+            selectedReturnDocId = null;
+            selectedReturnOrderName = "";
+        }
+
+        async function submitReturnRequest() {
+            const orderObj = loadedOrdersMap[selectedReturnDocId] || {};
+            if (getReturnWindowStatus(orderObj).isExpired) {
+                await showAlert("Sorry, the 7-day return window has expired.", "Return Window Closed", "error");
+                closeReturnModal();
+                loadUserOrders();
+                return;
+            }
+
+            const returnCategory = document.querySelector('input[name="return-category"]:checked')?.value || "damage";
+            const reason = document.getElementById("return-reason").value.trim();
+            const refundMethod = document.querySelector('input[name="refund-method"]:checked')?.value || "UPI";
+            const isNameConfirmed = document.getElementById("refund-name-confirm").checked;
+            const submitBtn = document.getElementById("submit-return-btn");
+            
+            const filledAngles = Object.keys(window.returnPhotos).filter(angle => window.returnPhotos[angle] !== "");
+
+            if (!reason) {
+                await showAlert("Please write the reason for return.", "Reason Required", "error");
+                return;
+            }
+
+            if (!window.returnInvoiceFile) {
+                await showAlert("Please upload the Order Invoice for return verification.", "Invoice Required", "error");
+                return;
+            }
+
+            if (!window.selectedUnboxingVideoFile) {
+                await showAlert("Please select the unboxing / product video file.", "Video Required", "error");
+                return;
+            }
+
+            let utrNumber = "";
+            if (isOnlineOrder(orderObj)) {
+                utrNumber = document.getElementById("return-utr-input").value.trim();
+                if (!utrNumber || utrNumber.length < 6) {
+                    await showAlert("Please enter your 12-digit Online Payment UTR / Transaction ID.", "UTR Required", "error");
+                    return;
+                }
+                if (!window.returnPaymentProofImage) {
+                    await showAlert("Please upload your Online Payment Screenshot.", "Screenshot Required", "error");
+                    return;
+                }
+            }
+
+            const expectedName = (selectedReturnOrderName || currentUser.name || "").trim();
+            let refundDetailsObj = {
+                method: refundMethod,
+                verifiedAccountHolder: expectedName
+            };
+            let refundSummaryText = "";
+
+            if (refundMethod === "UPI") {
+                const upiId = document.getElementById("refund-upi-id").value.trim();
+                if (!upiId || !upiId.includes("@")) {
+                    await showAlert("Please enter a valid UPI ID (e.g., name@okicici) for your refund.", "Valid UPI ID Required", "error");
+                    return;
+                }
+                refundDetailsObj.upiId = upiId;
+                refundSummaryText = `UPI: ${upiId} (Holder: ${expectedName})`;
+            } else {
+                const bankName = document.getElementById("refund-bank-name").value.trim();
+                const accNum = document.getElementById("refund-acc-number").value.trim();
+                const ifsc = document.getElementById("refund-ifsc").value.trim().toUpperCase();
+
+                if (!bankName || !accNum || ifsc.length < 8) {
+                    await showAlert("Please enter valid Bank Name, Account Number and IFSC Code.", "Bank Details Required", "error");
+                    return;
+                }
+                refundDetailsObj.accountHolder = expectedName;
+                refundDetailsObj.bankName = bankName;
+                refundDetailsObj.accountNumber = accNum;
+                refundDetailsObj.ifscCode = ifsc;
+                refundSummaryText = `${expectedName} | ${bankName} | A/C: ${accNum} | IFSC: ${ifsc}`;
+            }
+
+            if (!isNameConfirmed) {
+                await showAlert(`Please tick the confirmation box verifying that this account belongs to ${expectedName}.`, "Confirmation Required", "error");
+                return;
+            }
+
+            if (filledAngles.length < 3) {
+                await showAlert(`Please capture or upload at least 3 outfit photos. Currently uploaded: ${filledAngles.length}`, "Minimum 3 Photos Required", "error");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Uploading Files to Cloud...";
+
+            try {
+                const orderIdentifier = orderObj.orderId || selectedReturnDocId;
+                
+                submitBtn.innerText = "Uploading Invoice...";
+                const invoiceUrl = await uploadImageToCloudinaryForReturn(window.returnInvoiceFile, "return_invoice", orderIdentifier);
+
+                submitBtn.innerText = "Uploading Video...";
+                const cloudinaryVideoUrl = await uploadVideoToCloudinary(window.selectedUnboxingVideoFile, orderIdentifier);
+
+                let proofImageUrl = "";
+                if (isOnlineOrder(orderObj) && window.returnPaymentProofImage) {
+                    submitBtn.innerText = "Uploading payment proof...";
+                    proofImageUrl = await uploadImageToCloudinaryForReturn(window.returnPaymentProofImage, "return_proof", orderIdentifier);
+                }
+
+                let uploadedPhotoUrls = [];
+                for (let angle of filledAngles) {
+                    submitBtn.innerText = `Uploading ${angle} photo...`;
+                    const photoUrl = await uploadImageToCloudinaryForReturn(window.returnPhotos[angle], angle, orderIdentifier);
+                    uploadedPhotoUrls.push(photoUrl);
+                }
+
+                submitBtn.innerText = "Saving Details...";
+
+                await db.collection("orders").doc(selectedReturnDocId).update({
+                    deliveryStatus: "return_requested",
+                    returnCategory: returnCategory, // 'damage' or 'size_other'
+                    returnReason: `[${returnCategory === 'damage' ? 'DAMAGED ITEM' : 'SIZE / OTHER'}] ${reason} (${refundSummaryText})`,
+                    refundDetails: refundDetailsObj,
+                    refundAccountSummary: refundSummaryText,
+                    paymentUTR: utrNumber || "",
+                    unboxingVideo: String(cloudinaryVideoUrl),
+                    proofImage: String(proofImageUrl),
+                    invoiceImage: String(invoiceUrl),
+                    returnImages: uploadedPhotoUrls,
+                    returnedAt: new Date().toLocaleString()
+                });
+                
+                await showAlert(`Return request submitted successfully!`, "Return Submitted", "success");
+                closeReturnModal();
+                loadUserOrders();
+            } catch (err) {
+                await showAlert("Problem occurred: " + err.message, "Error", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Submit Return";
+            }
+        }
+
+        let selectedRating = 5;
+        let currentReviewOrderId = "";
+        let currentReviewProductId = "";
+
+        function openRatingModal(orderId, productId) {
+            currentReviewOrderId = orderId;
+            currentReviewProductId = (productId && productId !== "undefined") ? productId : "1";
+            selectedRating = 5;
+            updateStarsUI(5);
+            
+            document.getElementById("reviewComment").value = "";
+            window.reviewAnglePhotos = { front: "", back: "", right: "", left: "" };
+            ['front', 'back', 'right', 'left'].forEach(angle => {
+                const img = document.getElementById(`review-preview-${angle}`);
+                if (img) {
+                    img.src = "";
+                    img.classList.add("hidden");
+                }
+            });
+            document.getElementById("ratingModal").classList.remove("hidden");
+        }
+
+        function closeRatingModal() {
+            document.getElementById("ratingModal").classList.add("hidden");
+        }
+
+        function selectStar(star) {
+            selectedRating = star;
+            updateStarsUI(star);
+        }
+
+        function updateStarsUI(star) {
+            const stars = document.querySelectorAll(".star-btn");
+            stars.forEach((s, index) => {
+                s.style.color = index < star ? "#f59e0b" : "#d1d5db";
+            });
+        }
+
+        async function submitReview() {
+            const comment = document.getElementById("reviewComment").value.trim();
+            const submitBtn = document.getElementById("submitReviewBtn");
+            const photoBase64List = Object.values(window.reviewAnglePhotos || {}).filter(val => val !== "");
+
+            if (!comment) {
+                await showAlert("Please write a short review about the outfit!", "Review Required", "error");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Submitting...";
+
+            try {
+                let userEmail = currentUser.email || "anonymous";
+                let firstName = "Verified Buyer";
+                const loggedInRaw = sessionStorage.getItem("currentLoggedInUser");
+                if (loggedInRaw) {
+                    const userObj = JSON.parse(loggedInRaw);
+                    if (userObj.email) userEmail = userObj.email;
+                    if (userObj.name && userObj.name.trim()) {
+                        firstName = userObj.name.trim().split(" ")[0];
+                    }
+                }
+
+                await db.collection("reviews").add({
+                    productId: String(currentReviewProductId),
+                    orderId: currentReviewOrderId,
+                    userId: userEmail,
+                    buyerName: firstName,
+                    isVerified: true,
+                    rating: selectedRating,
+                    comment: comment,
+                    photos: photoBase64List,
+                    createdAt: new Date().toISOString()
+                });
+
+                await db.collection("orders").doc(currentReviewOrderId).update({
+                    isRated: true
+                });
+
+                closeRatingModal();
+                await showAlert("Thank you! Your review has been published.", "Review Received", "success");
+                loadUserOrders();
+            } catch (err) {
+                await showAlert("Error submitting review: " + err.message, "Error", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Submit Review";
+            }
+        }
+
+        loadUserOrders();
+    </script>
 </body>
 </html>
