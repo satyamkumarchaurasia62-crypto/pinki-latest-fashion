@@ -4,112 +4,103 @@
     <link rel="icon" type="image/png" href="logo.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Return & Refund Policy - Pinki Latest Fashions</title>
+    <title>Return Policy - Pinki Latest Fashions</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+    </style>
 </head>
-<body class="bg-[#fcfaf9] text-stone-800 min-h-screen py-8 px-4">
-    <main class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-stone-200 p-6 sm:p-8 space-y-6">
+<body class="bg-[#fcfaf9] text-stone-800 min-h-screen py-6 px-4">
+
+    <main class="max-w-3xl mx-auto bg-white rounded-3xl shadow-sm border border-stone-200 p-5 sm:p-10 space-y-8">
         
-        <!-- Header & Language Toggle Button -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 gap-3">
+        <!-- Header & Matching Language Toggle -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-stone-200 pb-5 gap-4">
             <div class="flex items-center space-x-3">
-                <a href="orders.html" class="text-pink-600 hover:text-pink-700 font-bold text-sm">
-                    <i class="fa-solid fa-arrow-left mr-1"></i> Back to Orders
+                <a href="orders.html" class="w-10 h-10 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-700 transition">
+                    <i class="fa-solid fa-arrow-left"></i>
                 </a>
-                <h1 class="text-lg font-bold text-stone-900 border-l-2 border-stone-200 pl-3">Return & Refund Policy</h1>
+                <div>
+                    <h1 class="font-serif text-xl sm:text-2xl font-bold text-stone-900">Pinki <span class="text-rose-800 italic font-medium">Latest Fashions</span></h1>
+                    <p class="text-[10px] uppercase tracking-wider text-stone-500 font-semibold">Return & Refund Guidelines</p>
+                </div>
             </div>
             
-            <button onclick="toggleLanguage()" id="lang-btn" class="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs rounded-lg border border-stone-300 transition flex items-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-globe text-amber-600"></i> <span id="lang-btn-text">हिंदी में पढ़ें (Switch to Hindi)</span>
-            </button>
+            <!-- Matching Pill Language Switcher -->
+            <div class="inline-flex bg-stone-100 p-1 rounded-full border border-stone-200 text-xs font-bold">
+                <button onclick="setLanguage('hi')" id="btn-hi" class="px-4 py-1.5 rounded-full transition bg-pink-600 text-white shadow-sm">हिंदी</button>
+                <button onclick="setLanguage('en')" id="btn-en" class="px-4 py-1.5 rounded-full transition text-stone-600 hover:text-stone-900">English</button>
+            </div>
         </div>
 
-        <!-- ENGLISH VERSION -->
-        <div id="content-en" class="space-y-4 text-xs sm:text-sm text-stone-700 leading-relaxed">
-            <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl space-y-2">
-                <h2 class="font-bold text-amber-900 text-base"><i class="fa-solid fa-shield-halved mr-1"></i> Return & Refund Process</h2>
-                <p>Returns are accepted within <strong>7 days</strong> of delivery. For damaged or defective items, reporting is mandatory within <strong>24 to 48 hours</strong>. Unboxing video, GST Invoice, and 4-angle outfit photos are strictly required. Refunds are processed to your verified bank/UPI under the <strong>Same Name Policy</strong> only after physical QC passes at our hub.</p>
+        <!-- ENGLISH CONTENT -->
+        <div id="content-en" class="space-y-6 text-stone-700 text-sm leading-relaxed">
+            <div class="bg-amber-50/80 border border-amber-200 p-5 rounded-2xl space-y-2">
+                <h2 class="font-serif font-bold text-amber-900 text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-amber-600"></i> Return & Refund Policy Overview
+                </h2>
+                <p>Returns are accepted within <strong>7 days</strong> of delivery. For damaged or defective items, reporting is mandatory within <strong>24 to 48 hours</strong>. Unboxing video, GST invoice, and 4-angle outfit photos are strictly required for validation.</p>
             </div>
-            <div class="space-y-2">
-                <h3 class="font-bold text-stone-900">Mandatory Rules & Conditions:</h3>
-                <ul class="list-disc pl-5 space-y-1.5 text-stone-600">
-                    <li><strong>Goal:</strong> Direct refund via Cash/UPI/Bank Transfer for damaged or defective items.</li>
-                    <li><strong>Mandatory Proofs:</strong> Original GST Invoice, clear unboxing video, 4-angle photos, and payment UTR/screenshot.</li>
-                    <li><strong>Inspection Condition:</strong> If hub inspection fails due to wrong/fake products, the return will be rejected with no refund.</li>
+
+            <div class="space-y-3">
+                <h3 class="font-bold text-stone-900 text-base">Key Rules & Verification Process:</h3>
+                <ul class="space-y-2.5 text-xs sm:text-sm text-stone-600">
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i><span><strong>Hub-First QC:</strong> Returned parcels undergo strict physical inspection at our central hub before approval.</span></li>
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i><span><strong>Same Name Policy:</strong> Refunds are transferred strictly to a Bank Account or UPI ID matching the registered order name.</span></li>
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i><span><strong>Fraud Prevention:</strong> Sending fake, used, or wrong items results in inspection failure and zero refund.</span></li>
                 </ul>
             </div>
         </div>
 
-        <!-- HINDI VERSION -->
-        <div id="content-hi" class="hidden space-y-4 text-xs sm:text-sm text-stone-700 leading-relaxed">
-            <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl space-y-2">
-                <h2 class="font-bold text-amber-900 text-base"><i class="fa-solid fa-shield-halved mr-1"></i> रिटर्न और रिफंड का पूरा प्रोसेस</h2>
-                <p>डिलीवरी के <strong>7 दिनों</strong> के भीतर रिटर्न स्वीकार किया जाता है। डैमेज आइटम की रिपोर्ट <strong>24 से 48 घंटे</strong> के भीतर करनी अनिवार्य है। अनबॉक्सिंग वीडियो, जीएसटी इनवॉइस और 4-एंगल फोटो देना जरूरी है। हब पर फिजिकल QC पास होने के बाद 'सैम नेम पॉलिसी' के तहत आपका रिफंड आपके बैंक खाते या UPI में ट्रांसफर किया जाएगा।</p>
+        <!-- HINDI CONTENT -->
+        <div id="content-hi" class="hidden space-y-6 text-stone-700 text-sm leading-relaxed">
+            <div class="bg-amber-50/80 border border-amber-200 p-5 rounded-2xl space-y-2">
+                <h2 class="font-serif font-bold text-amber-900 text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-amber-600"></i> रिटर्न और रिफंड नीति और गाइडलाइंस
+                </h2>
+                <p>डिलीवरी के <strong>7 दिनों</strong> के भीतर रिटर्न स्वीकार किया जाता है। डैमेज या डिफेक्टिव सामान की रिपोर्ट <strong>24 से 48 घंटे</strong> के भीतर करनी अनिवार्य है। सत्यापन के लिए अनबॉक्सिंग वीडियो, जीएसटी इनवॉइस और 4-एंगल फोटो देना सख्त जरूरी है।</p>
             </div>
-            <div class="space-y-2">
-                <h3 class="font-bold text-stone-900">नियम और शर्तें:</h3>
-                <ul class="list-disc pl-5 space-y-1.5 text-stone-600">
-                    <li><strong>उद्देश्य:</strong> डैमेज या डिफेक्टिव सामान के लिए सीधे बैंक/UPI में रिफंड।</li>
-                    <li><strong>जरूरी सबूत:</strong> ओरिजिनल जीएसटी इनवॉइस, साफ अनबॉक्सिंग वीडियो, 4-एंगल फोटो और पेमेंट UTR/स्क्रीनशॉट।</li>
-                    <li><strong>जांच की शर्त:</strong> हब पर चेकिंग फेल होने (गलत/फर्जी सामान मिलने) पर रिटर्न रद्द कर दिया जाएगा और कोई रिफंड नहीं मिलेगा।</li>
+
+            <div class="space-y-3">
+                <h3 class="font-bold text-stone-900 text-base">मुख्य नियम और सत्यापन प्रक्रिया:</h3>
+                <ul class="space-y-2.5 text-xs sm:text-sm text-stone-600">
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i><span><strong>हब-फर्स्ट QC:</strong> अप्रूवल से पहले हमारे सेंट्रल हब पर पार्सल की सख्त फिजिकल जांच की जाती है।</span></li>
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i><span><strong>सैम नेम पॉलिसी:</strong> रिफंड का पैसा केवल उसी बैंक खाते या UPI में भेजा जाएगा जो ऑर्डर पर दर्ज नाम से मैच करता हो।</span></li>
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i><span><strong>फ्रॉड रोकथाम:</strong> गलत, इस्तेमाल किया हुआ या फर्जी सामान भेजने पर जांच फेल हो जाएगी और कोई रिफंड नहीं मिलेगा।</span></li>
                 </ul>
             </div>
         </div>
 
-        <!-- Agreement Checkbox -->
-        <div class="bg-stone-50 border border-stone-300 rounded-xl p-4 space-y-3">
-            <label class="flex items-start gap-3 cursor-pointer select-none">
-                <input type="checkbox" id="agree-checkbox" onchange="toggleAgreeBtn()" class="mt-1 w-4 h-4 rounded border-stone-400 text-amber-600">
-                <span class="text-xs font-semibold text-stone-800">
-                    I have read, understood, and agree to all Return & Refund guidelines, 48-hour damage reporting rule, and Same-Name bank verification terms.
-                    <br><span class="text-[11px] text-stone-500 font-normal">मैंने सभी रिटर्न और रिफंड नियम पढ़ लिए हैं और मैं उनसे पूरी तरह सहमत हूँ।</span>
-                </span>
-            </label>
-        </div>
-
-        <div class="flex justify-end pt-2">
-            <button id="proceed-btn" disabled onclick="proceedForm()" class="px-6 py-2.5 bg-stone-300 text-stone-500 rounded-xl font-bold text-xs sm:text-sm cursor-not-allowed transition">
-                Proceed to Return Form →
-            </button>
+        <!-- Back to Orders Button -->
+        <div class="border-t border-stone-200 pt-6 flex justify-between items-center">
+            <span class="text-xs text-stone-500 font-medium">Pinki Latest Fashions Secure System</span>
+            <a href="orders.html" class="px-6 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl text-xs sm:text-sm shadow transition">
+                ← Back to My Orders
+            </a>
         </div>
     </main>
 
     <script>
-        let currentLang = 'en';
-
-        function toggleLanguage() {
+        function setLanguage(lang) {
             const enDiv = document.getElementById('content-en');
             const hiDiv = document.getElementById('content-hi');
-            const btnText = document.getElementById('lang-btn-text');
+            const btnHi = document.getElementById('btn-hi');
+            const btnEn = document.getElementById('btn-en');
 
-            if (currentLang === 'en') {
-                enDiv.classList.add('hidden');
+            if (lang === 'hi') {
                 hiDiv.classList.remove('hidden');
-                btnText.innerText = "Read in English (इंग्लिश में पढ़ें)";
-                currentLang = 'hi';
+                enDiv.classList.add('hidden');
+                btnHi.className = "px-4 py-1.5 rounded-full transition bg-pink-600 text-white shadow-sm";
+                btnEn.className = "px-4 py-1.5 rounded-full transition text-stone-600 hover:text-stone-900";
             } else {
-                hiDiv.classList.add('hidden');
                 enDiv.classList.remove('hidden');
-                btnText.innerText = "हिंदी में पढ़ें (Switch to Hindi)";
-                currentLang = 'en';
+                hiDiv.classList.add('hidden');
+                btnEn.className = "px-4 py-1.5 rounded-full transition bg-pink-600 text-white shadow-sm";
+                btnHi.className = "px-4 py-1.5 rounded-full transition text-stone-600 hover:text-stone-900";
             }
-        }
-
-        function toggleAgreeBtn() {
-            const isChecked = document.getElementById("agree-checkbox").checked;
-            const btn = document.getElementById("proceed-btn");
-            if (isChecked) {
-                btn.disabled = false;
-                btn.className = "px-6 py-2.5 bg-amber-500 text-white rounded-xl font-bold text-xs sm:text-sm hover:bg-amber-600 shadow transition cursor-pointer";
-            } else {
-                btn.disabled = true;
-                btn.className = "px-6 py-2.5 bg-stone-300 text-stone-500 rounded-xl font-bold text-xs sm:text-sm cursor-not-allowed transition";
-            }
-        }
-
-        function proceedForm() {
-            window.location.href = "orders.html?action=return";
         }
     </script>
 </body>
