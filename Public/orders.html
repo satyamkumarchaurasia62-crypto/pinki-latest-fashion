@@ -76,9 +76,22 @@
                     <textarea id="return-reason" rows="2" placeholder="e.g., Damaged item, size issue, fabric defect..." class="w-full border border-stone-300 rounded-xl p-2.5 text-sm focus:outline-none focus:border-pink-500"></textarea>
                 </div>
 
+                <!-- Invoice Attachment for Return (Mandatory) -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-2">
+                    <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-invoice"></i> Upload GST Invoice for Return verification *
+                    </div>
+                    <p class="text-[11px] text-emerald-700">Attach the order invoice PDF or screenshot to verify product price, discounts, and GST.</p>
+                    <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition">
+                        <i class="fa-solid fa-upload"></i> Select Invoice File / Photo
+                        <input type="file" accept="image/*,application/pdf" onchange="handleInvoiceUpload(event, 'return')" class="hidden">
+                    </label>
+                    <div id="return-invoice-file-name" class="text-xs font-bold text-emerald-700 hidden text-center">✓ Invoice Attached</div>
+                </div>
+
                 <div class="bg-pink-50 border border-pink-200 rounded-xl p-3.5 space-y-2">
                     <div class="text-xs font-bold text-pink-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-video"></i> 2. Upload Unboxing / Damage Video (Full HD Allowed) *
+                        <i class="fa-solid fa-video"></i> Upload Unboxing / Damage Video (Full HD Allowed) *
                     </div>
                     <p class="text-[11px] text-pink-700">Record full unboxing video clearly showing the parcel label and defect.</p>
                     <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
@@ -109,7 +122,7 @@
                 <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-3">
                     <div class="space-y-1">
                         <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
-                            <i class="fa-solid fa-shield-halved"></i> 3. Refund Account Details (Same Name Policy) *
+                            <i class="fa-solid fa-shield-halved"></i> Refund Account Details (Same Name Policy) *
                         </div>
                         <p class="text-[11px] text-emerald-800 bg-emerald-100/80 px-2.5 py-1.5 rounded-lg border border-emerald-300/70">
                             <i class="fa-solid fa-circle-info mr-1"></i> Refund will ONLY be transferred to an account/UPI registered under <strong id="required-holder-name-badge" class="underline">your order name</strong>.
@@ -233,6 +246,18 @@
                     <textarea id="cancel-reason-input" rows="2" placeholder="Write reason for cancelling..." class="w-full border border-stone-300 rounded-xl p-2.5 text-sm focus:outline-none focus:border-red-500"></textarea>
                 </div>
 
+                <!-- Invoice Attachment for Cancel (Only for Online Orders) -->
+                <div id="cancel-online-invoice-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-2 text-xs">
+                    <div class="font-bold text-emerald-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-invoice"></i> Upload Invoice for Refund Verification *
+                    </div>
+                    <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition">
+                        <i class="fa-solid fa-upload"></i> Upload Invoice File / Photo
+                        <input type="file" accept="image/*,application/pdf" onchange="handleInvoiceUpload(event, 'cancel')" class="hidden">
+                    </label>
+                    <div id="cancel-invoice-file-name" class="text-xs font-bold text-emerald-700 hidden text-center">✓ Invoice Attached</div>
+                </div>
+
                 <div id="cancel-online-refund-box" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3.5 space-y-3 text-xs">
                     <div class="font-bold text-blue-900 flex items-center gap-1.5">
                         <i class="fa-solid fa-building-columns"></i> Online Payment Refund Details *
@@ -332,10 +357,10 @@
 
     <script>
         // ==========================================
-        // 👉 CLOUDINARY SETUP (यहाँ अपनी डिटेल डालें)
+        // 👉 CLOUDINARY SETUP
         // ==========================================
-        const CLOUDINARY_CLOUD_NAME = "rzkmuma9";      // अपना Cloud Name यहाँ लिखें
-        const CLOUDINARY_UPLOAD_PRESET = "ml_default"; // अपना Unsigned Upload Preset यहाँ लिखें
+        const CLOUDINARY_CLOUD_NAME = "rzkmuma9";
+        const CLOUDINARY_UPLOAD_PRESET = "ml_default";
 
         window.showAlert = function(message, title = "Pinki Latest Fashions", type = "info") {
             return new Promise((resolve) => {
@@ -441,6 +466,8 @@
         window.returnPaymentProofImage = "";
         window.cancelPaymentProofImage = "";
         window.selectedUnboxingVideoFile = null;
+        window.returnInvoiceFile = null;
+        window.cancelInvoiceFile = null;
 
         function isOnlineOrder(order) {
             const pm = (order.paymentMethod || "").toUpperCase();
@@ -457,6 +484,28 @@
             const nameDiv = document.getElementById("return-video-file-name");
             nameDiv.innerText = `✓ Video Selected: ${file.name} (${sizeInMB} MB)`;
             nameDiv.classList.remove("hidden");
+        }
+
+        // 👉 इनवॉइस फाइल या फोटो हैंडल करने का फंक्शन
+        function handleInvoiceUpload(event, mode) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (mode === "return") {
+                    window.returnInvoiceFile = e.target.result;
+                    const nameDiv = document.getElementById("return-invoice-file-name");
+                    nameDiv.innerText = `✓ Invoice Attached: ${file.name}`;
+                    nameDiv.classList.remove("hidden");
+                } else {
+                    window.cancelInvoiceFile = e.target.result;
+                    const nameDiv = document.getElementById("cancel-invoice-file-name");
+                    nameDiv.innerText = `✓ Invoice Attached: ${file.name}`;
+                    nameDiv.classList.remove("hidden");
+                }
+            };
+            reader.readAsDataURL(file);
         }
 
         async function uploadVideoToCloudinary(videoFile, orderIdentifier) {
@@ -479,6 +528,32 @@
             if (!response.ok) {
                 const errData = await response.json();
                 throw new Error(errData.error?.message || "Cloudinary video upload failed");
+            }
+
+            const data = await response.json();
+            return data.secure_url;
+        }
+
+        // 👉 इमेज या इनवॉइस फाइल को Cloudinary पर अपलोड करने का फंक्शन
+        async function uploadImageToCloudinaryForReturn(base64Data, labelName, orderIdentifier) {
+            const res = await fetch(base64Data);
+            const blob = await res.blob();
+
+            const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
+            const formData = new FormData();
+            formData.append("file", blob);
+            formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+            formData.append("folder", "pinki_return_photos");
+            formData.append("public_id", `order_${orderIdentifier}_${labelName}_${Date.now()}`);
+
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error?.message || "Cloudinary image upload failed");
             }
 
             const data = await response.json();
@@ -639,7 +714,6 @@
                     const isDelivered = statusRaw.includes("delivered") || statusRaw.includes("deliver");
                     const returnWindow = getReturnWindowStatus(order);
 
-                    // 👉 COD ऑर्डर डिलीवर होने पर पेमेंट स्टेटस ऑटोमैटिक "Paid" दिखाने का लॉजिक
                     let paymentMethodText = order.paymentMethod || "COD";
                     let paymentStatusText = order.paymentStatus || "Pending";
                     let paymentStatusClass = "text-stone-600";
@@ -743,18 +817,24 @@
 
             selectedCancelDocId = docId;
             window.cancelPaymentProofImage = "";
+            window.cancelInvoiceFile = null;
             document.getElementById("cancel-reason-input").value = "";
             document.getElementById("cancel-utr-input").value = "";
             document.getElementById("cancel-refund-upi").value = "";
+            document.getElementById("cancel-invoice-file-name").classList.add("hidden");
             const prev = document.getElementById("cancel-payment-proof-preview");
             prev.src = "";
             prev.classList.add("hidden");
 
             const onlineBox = document.getElementById("cancel-online-refund-box");
+            const onlineInvoiceBox = document.getElementById("cancel-online-invoice-box");
+            
             if (isOnline) {
                 onlineBox.classList.remove("hidden");
+                onlineInvoiceBox.classList.remove("hidden"); // 👉 ऑनलाइन होने पर कैंसिलेशन में भी इनवॉइस बॉक्स दिखेगा
             } else {
                 onlineBox.classList.add("hidden");
+                onlineInvoiceBox.classList.add("hidden"); // 👉 COD होने पर इनवॉइस की कोई ज़रूरत नहीं
             }
 
             document.getElementById("cancel-modal").classList.remove("hidden");
@@ -782,33 +862,53 @@
                 cancelledAt: new Date().toLocaleString()
             };
 
-            if (isOnlineOrder(orderObj)) {
-                const utr = document.getElementById("cancel-utr-input").value.trim();
-                const upi = document.getElementById("cancel-refund-upi").value.trim();
-
-                if (!utr || utr.length < 6) {
-                    await showAlert("Please enter your Online Payment UTR / Transaction ID for refund verification.", "UTR Required", "error");
-                    return;
-                }
-                if (!upi || !upi.includes("@")) {
-                    await showAlert("Please enter a valid UPI ID where you want your refund.", "Refund UPI Required", "error");
-                    return;
-                }
-                if (!window.cancelPaymentProofImage) {
-                    await showAlert("Please upload your Payment Screenshot for refund verification.", "Screenshot Required", "error");
-                    return;
-                }
-
-                updatePayload.paymentUTR = utr;
-                updatePayload.refundAccountSummary = `UPI: ${upi} | UTR: ${utr}`;
-                updatePayload.proofImage = window.cancelPaymentProofImage;
-            }
-
             const btn = document.getElementById("confirm-cancel-btn");
             btn.disabled = true;
             btn.innerText = "Cancelling...";
 
             try {
+                const orderIdentifier = orderObj.orderId || selectedCancelDocId;
+
+                if (isOnlineOrder(orderObj)) {
+                    const utr = document.getElementById("cancel-utr-input").value.trim();
+                    const upi = document.getElementById("cancel-refund-upi").value.trim();
+
+                    if (!utr || utr.length < 6) {
+                        await showAlert("Please enter your Online Payment UTR / Transaction ID for refund verification.", "UTR Required", "error");
+                        btn.disabled = false;
+                        btn.innerText = "Confirm Cancel";
+                        return;
+                    }
+                    if (!upi || !upi.includes("@")) {
+                        await showAlert("Please enter a valid UPI ID where you want your refund.", "Refund UPI Required", "error");
+                        btn.disabled = false;
+                        btn.innerText = "Confirm Cancel";
+                        return;
+                    }
+                    if (!window.cancelPaymentProofImage) {
+                        await showAlert("Please upload your Payment Screenshot for refund verification.", "Screenshot Required", "error");
+                        btn.disabled = false;
+                        btn.innerText = "Confirm Cancel";
+                        return;
+                    }
+                    if (!window.cancelInvoiceFile) {
+                        await showAlert("Please upload the Order Invoice for refund verification.", "Invoice Required", "error");
+                        btn.disabled = false;
+                        btn.innerText = "Confirm Cancel";
+                        return;
+                    }
+
+                    // अपलोड टू क्लाउडिनरी
+                    btn.innerText = "Uploading proof to cloud...";
+                    const proofUrl = await uploadImageToCloudinaryForReturn(window.cancelPaymentProofImage, "cancel_proof", orderIdentifier);
+                    const invoiceUrl = await uploadImageToCloudinaryForReturn(window.cancelInvoiceFile, "cancel_invoice", orderIdentifier);
+
+                    updatePayload.paymentUTR = utr;
+                    updatePayload.refundAccountSummary = `UPI: ${upi} | UTR: ${utr}`;
+                    updatePayload.proofImage = proofUrl;
+                    updatePayload.invoiceImage = invoiceUrl;
+                }
+
                 await db.collection("orders").doc(selectedCancelDocId).update(updatePayload);
                 closeCancelModal();
                 await showAlert("Your order has been cancelled successfully.", "Order Cancelled", "success");
@@ -837,8 +937,10 @@
             window.returnPhotos = { front: "", back: "", right: "", left: "" };
             window.returnPaymentProofImage = "";
             window.selectedUnboxingVideoFile = null;
+            window.returnInvoiceFile = null;
             document.getElementById("return-reason").value = "";
             document.getElementById("return-video-file-name").classList.add("hidden");
+            document.getElementById("return-invoice-file-name").classList.add("hidden");
             document.getElementById("return-utr-input").value = "";
             document.getElementById("refund-upi-id").value = "";
             document.getElementById("refund-bank-name").value = "";
@@ -881,6 +983,7 @@
             selectedReturnOrderName = "";
         }
 
+        // 👉 रिटर्न सबमिट करने का फुल अपडेटेड फंक्शन (वीडियो, इनवॉइस और 4 फोटो Cloudinary पर जाएंगी)
         async function submitReturnRequest() {
             const orderObj = loadedOrdersMap[selectedReturnDocId] || {};
             if (getReturnWindowStatus(orderObj).isExpired) {
@@ -895,10 +998,15 @@
             const isNameConfirmed = document.getElementById("refund-name-confirm").checked;
             const submitBtn = document.getElementById("submit-return-btn");
             
-            const uploadedPhotosUrls = Object.values(window.returnPhotos).filter(data => data !== "");
+            const filledAngles = Object.keys(window.returnPhotos).filter(angle => window.returnPhotos[angle] !== "");
 
             if (!reason) {
                 await showAlert("Please write the reason for return.", "Reason Required", "error");
+                return;
+            }
+
+            if (!window.returnInvoiceFile) {
+                await showAlert("Please upload the Order Invoice for return verification.", "Invoice Required", "error");
                 return;
             }
 
@@ -956,33 +1064,57 @@
                 return;
             }
 
-            if (uploadedPhotosUrls.length < 3) {
-                await showAlert(`Please capture or upload at least 3 outfit photos. Currently uploaded: ${uploadedPhotosUrls.length}`, "Minimum 3 Photos Required", "error");
+            if (filledAngles.length < 3) {
+                await showAlert(`Please capture or upload at least 3 outfit photos. Currently uploaded: ${filledAngles.length}`, "Minimum 3 Photos Required", "error");
                 return;
             }
 
             submitBtn.disabled = true;
-            submitBtn.innerText = "Uploading Video...";
+            submitBtn.innerText = "Uploading Files to Cloud...";
 
             try {
                 const orderIdentifier = orderObj.orderId || selectedReturnDocId;
+                
+                // 1. इनवॉइस क्लाउडिनरी पर अपलोड होगी
+                submitBtn.innerText = "Uploading Invoice...";
+                const invoiceUrl = await uploadImageToCloudinaryForReturn(window.returnInvoiceFile, "return_invoice", orderIdentifier);
+
+                // 2. वीडियो क्लाउडिनरी पर अपलोड होगी
+                submitBtn.innerText = "Uploading Video...";
                 const cloudinaryVideoUrl = await uploadVideoToCloudinary(window.selectedUnboxingVideoFile, orderIdentifier);
+
+                // 3. पेमेंट प्रूफ (यदि ऑनलाइन है) क्लाउडिनरी पर अपलोड होगा
+                let proofImageUrl = "";
+                if (isOnlineOrder(orderObj) && window.returnPaymentProofImage) {
+                    submitBtn.innerText = "Uploading payment proof...";
+                    proofImageUrl = await uploadImageToCloudinaryForReturn(window.returnPaymentProofImage, "return_proof", orderIdentifier);
+                }
+
+                // 4. चारों एंगल की फोटो क्लाउडिनरी पर अपलोड होंगी
+                let uploadedPhotoUrls = [];
+                for (let angle of filledAngles) {
+                    submitBtn.innerText = `Uploading ${angle} photo...`;
+                    const photoUrl = await uploadImageToCloudinaryForReturn(window.returnPhotos[angle], angle, orderIdentifier);
+                    uploadedPhotoUrls.push(photoUrl);
+                }
 
                 submitBtn.innerText = "Saving Details...";
 
+                // 5. Firestore में सिर्फ लिंक्स सेव होंगे (1MB की लिमिट खत्म!)
                 await db.collection("orders").doc(selectedReturnDocId).update({
                     deliveryStatus: "return_requested",
                     returnReason: `${reason} (${refundSummaryText})`,
                     refundDetails: refundDetailsObj,
                     refundAccountSummary: refundSummaryText,
                     paymentUTR: utrNumber || "",
-                    unboxingVideo: cloudinaryVideoUrl,
-                    proofImage: window.returnPaymentProofImage || "",
-                    returnImages: uploadedPhotosUrls,
+                    unboxingVideo: String(cloudinaryVideoUrl),
+                    proofImage: String(proofImageUrl),
+                    invoiceImage: String(invoiceUrl), // 👈 इनवॉइस का लिंक यहाँ सेव हो गया
+                    returnImages: uploadedPhotoUrls,
                     returnedAt: new Date().toLocaleString()
                 });
                 
-                await showAlert(`Return registered with unboxing video proof! Refund will be processed after verification.`, "Return Submitted", "success");
+                await showAlert(`Return registered with invoice, live photos and video proof! Refund will be processed after verification.`, "Return Submitted", "success");
                 closeReturnModal();
                 loadUserOrders();
             } catch (err) {
