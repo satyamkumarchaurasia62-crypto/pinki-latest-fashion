@@ -72,24 +72,13 @@
                     </div>
                 </div>
 
-                <!-- Mandatory Policy & Terms Checkbox Box -->
-                <div class="bg-stone-50 border border-stone-300 rounded-xl p-3.5 space-y-2 text-xs">
-                    <div class="font-bold text-stone-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-file-contract text-pink-600"></i> Read Guidelines & Policies *
-                    </div>
-                    <p class="text-stone-600 text-[11px]">
-                        Please review our policies before submitting your request:
-                        <a href="return-policy.html" target="_blank" class="text-pink-600 font-bold underline ml-1">Return Policy</a> | 
-                        <a href="exchange-policy.html" target="_blank" class="text-purple-600 font-bold underline ml-1">Exchange Policy</a>
-                    </p>
-                    <label class="flex items-start gap-2 pt-1 cursor-pointer select-none">
-                        <input type="checkbox" id="modal-policy-agree" class="mt-0.5 rounded border-stone-400 text-pink-600 w-4 h-4">
-                        <span class="font-semibold text-stone-800">I have read and agree to all Return/Exchange guidelines, Hub QC terms, and verification rules.</span>
-                    </label>
+                <!-- Dynamic Policy & Agreement Box (Based on Selection) -->
+                <div id="dynamic-policy-box" class="bg-stone-50 border border-stone-300 rounded-xl p-3.5 space-y-2 text-xs">
+                    <!-- Dynamically injected -->
                 </div>
 
                 <!-- Return Category Selection -->
-                <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 space-y-2">
+                <div id="return-category-section" class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 space-y-2">
                     <label class="block text-xs font-bold text-amber-900">1. Select Category *</label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                         <label class="flex items-start gap-2 bg-white border border-amber-300 rounded-lg p-2.5 cursor-pointer font-semibold">
@@ -110,7 +99,7 @@
                 </div>
 
                 <!-- Fixed Return Reasons Dropdown -->
-                <div>
+                <div id="return-reason-container">
                     <label class="block text-sm font-semibold text-stone-700 mb-1">2. Select Fixed Reason *</label>
                     <select id="return-fixed-reason" class="w-full border border-stone-300 rounded-xl p-2.5 text-sm bg-white focus:outline-none focus:border-pink-500 font-semibold text-stone-800">
                     </select>
@@ -137,7 +126,7 @@
                 <!-- Invoice Attachment (Mandatory) -->
                 <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-2">
                     <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-file-invoice"></i> 3. Upload GST Invoice (Mandatory) *
+                        <i class="fa-solid fa-file-invoice"></i> Upload GST Invoice (Mandatory) *
                     </div>
                     <p class="text-[11px] text-emerald-700">Attach order invoice photo or PDF to prevent fake requests.</p>
                     <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition">
@@ -147,9 +136,10 @@
                     <div id="return-invoice-file-name" class="text-xs font-bold text-emerald-700 hidden text-center">✓ Invoice Attached</div>
                 </div>
 
+                <!-- Unboxing Video Attachment -->
                 <div class="bg-pink-50 border border-pink-200 rounded-xl p-3.5 space-y-2">
                     <div class="text-xs font-bold text-pink-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-video"></i> 4. Upload Unboxing / Product Video *
+                        <i class="fa-solid fa-video"></i> Upload Unboxing / Product Video *
                     </div>
                     <p class="text-[11px] text-pink-700">Record clear video showing parcel label and defect.</p>
                     <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
@@ -181,7 +171,7 @@
                 <div id="refund-details-section" class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-3">
                     <div class="space-y-1">
                         <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
-                            <i class="fa-solid fa-shield-halved"></i> 5. Refund Account Details (Same Name Policy) *
+                            <i class="fa-solid fa-shield-halved"></i> Refund Account Details (Same Name Policy) *
                         </div>
                         <p class="text-[11px] text-emerald-800 bg-emerald-100/80 px-2.5 py-1.5 rounded-lg border border-emerald-300/70">
                             <i class="fa-solid fa-circle-info mr-1"></i> Refund will ONLY be transferred to an account/UPI registered under <strong id="required-holder-name-badge" class="underline">your order name</strong>.
@@ -239,6 +229,7 @@
                     </label>
                 </div>
 
+                <!-- 4-Angle Photos -->
                 <div class="grid grid-cols-2 gap-3">
                     <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50 text-center space-y-2">
                         <div class="text-xs font-bold text-stone-700">1. Front Side (आगे)</div>
@@ -401,13 +392,14 @@
         </div>
     </div>
 
-    <!-- Custom Alert Modal -->
+    <!-- Custom Smooth Alert & Confirm Modal -->
     <div id="customPopupOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(3px); z-index:99999; justify-content:center; align-items:center; padding:16px;">
         <div style="background:#ffffff; border-radius:20px; width:100%; max-width:360px; padding:24px; box-shadow:0 20px 35px rgba(0,0,0,0.18); text-align:center; animation:popScale 0.2s ease-out;">
             <div id="customPopupIcon" style="width:48px; height:48px; margin:0 auto 14px; border-radius:50%; background:#fce7f3; color:#db2777; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:bold;">!</div>
             <h3 id="customPopupTitle" style="margin:0 0 8px; font-size:18px; font-weight:700; color:#1c1917;">Notice</h3>
             <p id="customPopupMessage" style="margin:0 0 16px; font-size:14px; color:#57534e; line-height:1.5; white-space:pre-line;"></p>
-            <div style="display:flex; gap:10px; justify-content:center;">
+            <div id="customPopupButtons" style="display:flex; gap:10px; justify-content:center;">
+                <button id="customPopupCancelBtn" style="display:none; flex:1; padding:10px 16px; border:1px solid #d6d3d1; background:#f5f5f4; color:#44403c; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer;">Cancel</button>
                 <button id="customPopupOkBtn" style="flex:1; padding:10px 16px; border:none; background:#db2777; color:#ffffff; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer;">OK</button>
             </div>
         </div>
@@ -432,9 +424,37 @@
                     icon.style.background = "#fce7f3"; icon.style.color = "#db2777"; icon.innerText = "!";
                 }
 
+                document.getElementById("customPopupCancelBtn").style.display = "none";
                 const okBtn = document.getElementById("customPopupOkBtn");
+                okBtn.innerText = "OK";
                 overlay.style.display = "flex";
 
+                okBtn.onclick = () => {
+                    overlay.style.display = "none";
+                    resolve(true);
+                };
+            });
+        };
+
+        window.showConfirm = function(message, title = "Confirm") {
+            return new Promise((resolve) => {
+                const overlay = document.getElementById("customPopupOverlay");
+                const icon = document.getElementById("customPopupIcon");
+                document.getElementById("customPopupTitle").innerText = title;
+                document.getElementById("customPopupMessage").innerText = message;
+                
+                icon.style.background = "#fce7f3"; icon.style.color = "#db2777"; icon.innerText = "?";
+
+                const cancelBtn = document.getElementById("customPopupCancelBtn");
+                const okBtn = document.getElementById("customPopupOkBtn");
+                cancelBtn.style.display = "block";
+                okBtn.innerText = "Confirm";
+                overlay.style.display = "flex";
+
+                cancelBtn.onclick = () => {
+                    overlay.style.display = "none";
+                    resolve(false);
+                };
                 okBtn.onclick = () => {
                     overlay.style.display = "none";
                     resolve(true);
@@ -530,21 +550,54 @@
 
         function toggleRequestTypeForm() {
             const reqType = document.querySelector('input[name="request-type"]:checked')?.value || "return";
+            const policyBox = document.getElementById("dynamic-policy-box");
             const refundBox = document.getElementById("refund-details-section");
             const exchangeBox = document.getElementById("exchange-details-box");
+            const returnCatSection = document.getElementById("return-category-section");
+            const returnReasonContainer = document.getElementById("return-reason-container");
             const modalTitle = document.getElementById("return-modal-title");
             const submitBtn = document.getElementById("submit-return-btn");
 
             if (reqType === "exchange") {
                 refundBox.classList.add("hidden");
                 exchangeBox.classList.remove("hidden");
-                modalTitle.innerHTML = `<i class="fa-solid fa-arrows-rotate text-purple-600 mr-2"></i>Exchange Product Details`;
+                returnCatSection.classList.add("hidden");
+                returnReasonContainer.classList.add("hidden");
+                modalTitle.innerHTML = `<i class="fa-solid fa-arrows-rotate text-purple-600 mr-2"></i>Exchange Product & Guidelines`;
                 submitBtn.innerText = "Submit Exchange";
+
+                policyBox.innerHTML = `
+                    <div class="font-bold text-purple-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-contract text-purple-600"></i> Exchange Policy & Amount Adjustment Guide *
+                    </div>
+                    <p class="text-stone-600 text-[11px] leading-relaxed">
+                        Exchanges are allowed within 7 days. No cash refund for exchanges; original Order ID amount is adjusted towards the new order after Hub QC inspection.
+                    </p>
+                    <label class="flex items-start gap-2 pt-1 cursor-pointer select-none">
+                        <input type="checkbox" id="modal-policy-agree" class="mt-0.5 rounded border-stone-400 text-purple-600 w-4 h-4">
+                        <span class="font-semibold text-stone-800">I understand and agree to all Exchange rules, Hub QC inspection and Order ID adjustment terms.</span>
+                    </label>
+                `;
             } else {
                 refundBox.classList.remove("hidden");
                 exchangeBox.classList.add("hidden");
+                returnCatSection.classList.remove("hidden");
+                returnReasonContainer.classList.remove("hidden");
                 modalTitle.innerHTML = `<i class="fa-solid fa-rotate-left text-amber-500 mr-2"></i>Return Product & Refund Details`;
                 submitBtn.innerText = "Submit Return";
+
+                policyBox.innerHTML = `
+                    <div class="font-bold text-amber-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-contract text-amber-600"></i> Return & Refund Guidelines *
+                    </div>
+                    <p class="text-stone-600 text-[11px] leading-relaxed">
+                        Returns accepted within 7 days (damage reporting within 24-48 hrs). Unboxing video, GST invoice & Same-Name bank verification are mandatory.
+                    </p>
+                    <label class="flex items-start gap-2 pt-1 cursor-pointer select-none">
+                        <input type="checkbox" id="modal-policy-agree" class="mt-0.5 rounded border-stone-400 text-amber-600 w-4 h-4">
+                        <span class="font-semibold text-stone-800">I have read and agree to all Return guidelines, Hub QC and Same-Name verification terms.</span>
+                    </label>
+                `;
             }
         }
 
@@ -920,7 +973,8 @@
         }
 
         async function cancelActiveReturn(docId) {
-            if (!confirm("Are you sure you want to cancel your request and keep the product?")) return;
+            const isConfirmed = await showConfirm("Are you sure you want to cancel your request and keep the product?", "Cancel Request");
+            if (!isConfirmed) return;
             try {
                 await db.collection("orders").doc(docId).update({
                     deliveryStatus: "delivered",
@@ -1078,7 +1132,6 @@
             window.selectedUnboxingVideoFile = null;
             window.returnInvoiceFile = null;
             
-            document.getElementById("modal-policy-agree").checked = false;
             document.getElementById("return-video-file-name").classList.add("hidden");
             document.getElementById("return-invoice-file-name").classList.add("hidden");
             document.getElementById("return-utr-input").value = "";
@@ -1126,9 +1179,9 @@
         }
 
         async function submitReturnRequest() {
-            const isAgreed = document.getElementById("modal-policy-agree").checked;
-            if (!isAgreed) {
-                await showAlert("Please read the Return/Exchange guidelines and check the agreement box before submitting.", "Agreement Required", "error");
+            const policyCheckbox = document.getElementById("modal-policy-agree");
+            if (!policyCheckbox || !policyCheckbox.checked) {
+                await showAlert("Please read the guidelines and check the agreement box before submitting.", "Agreement Required", "error");
                 return;
             }
 
