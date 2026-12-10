@@ -21,6 +21,69 @@ let selectedRating = 5;
 let currentReviewOrderId = "";
 let currentReviewProductId = "";
 
+function tRev(key, fallback = "") {
+  if (typeof window.getSiteText === "function") {
+    return window.getSiteText(key, fallback);
+  }
+  return fallback || key;
+}
+
+async function revAlert(keyOrText, title = "Pinki Latest Fashion", type = "info", fallbackText = "") {
+  if (typeof window.showSitePopup === "function") {
+    const isKey = !fallbackText && /^[a-zA-Z0-9_]+$/.test(keyOrText);
+    return window.showSitePopup(isKey ? keyOrText : (fallbackText || keyOrText), type);
+  }
+  if (typeof window.showAlert === "function") {
+    return window.showAlert(fallbackText || keyOrText, title, type);
+  }
+  alert(fallbackText || keyOrText);
+  return true;
+}
+
+function fallbackAsciiText(input, fallback = "Verified Buyer") {
+  if (!input || typeof input !== "string") return fallback;
+  const cleaned = input.replace(/[^\x20-\x7E]/g, " ").replace(/\s+/g, " ").trim();
+  return cleaned || fallback;
+}
+
+// Kisi bhi bhasha ke text ko English mein translate karne ka function
+async function translateToEnglish(text, fallbackLabel = "Verified Buyer") {
+  const trimmed = (text || "").trim();
+  if (!trimmed) return fallbackLabel;
+
+  // Agar text pehle se purely basic ASCII/English mein hai to seedha wahi return karein
+  if (/^[\x20-\x7E]+$/.test(trimmed) && !/[^\x00-\x7F]/.test(trimmed)) {
+    return trimmed;
+  }
+
+  const sourceLang = typeof window.getSiteLanguage === "function" ? window.getSiteLanguage() : "autodetect";
+  const langPair = `${sourceLang || "autodetect"}|en`;
+
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${encodeURIComponent(langPair)}`;
+    const response = await fetch(url, { signal: controller.signal });
+    clearTimeout(timeoutId);
+
+    if (response.ok) {
+      const data = await response.json();
+      const translated = data?.responseData?.translatedText;
+      if (translated && typeof translated === "string") {
+        const cleanTranslated = translated.trim();
+        if (cleanTranslated && !/^QUERY LENGTH LIMIT EXCEEDED/i.test(cleanTranslated)) {
+          return cleanTranslated;
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("Translation fallback triggered:", err);
+  }
+
+  return fallbackAsciiText(trimmed, fallbackLabel);
+}
+
 // 1. Rating Pop-up kholne ka function
 function openRatingModal(orderId, productId) {
   currentReviewOrderId = orderId;
@@ -44,7 +107,12 @@ function openRatingModal(orderId, productId) {
   }
 
   const ratingModal = document.getElementById("ratingModal");
-  if (ratingModal) ratingModal.style.display = "flex";
+  if (ratingModal) {
+    ratingModal.style.display = "flex";
+    if (typeof window.applySiteTranslations === "function") {
+      window.applySiteTranslations(ratingModal);
+    }
+  }
 }
 
 function closeRatingModal() {
@@ -65,33 +133,34 @@ function updateStarsUI(star) {
   });
 }
 
-// 3. Review ko Firebase mein save karna (Minimum 2 Photos Compulsory)
+// 3. Review ko English mein translate karke Firebase mein save karna (Minimum 2 Photos Compulsory)
 async function submitReview() {
   const commentEl = document.getElementById("reviewComment");
-  const comment = commentEl ? commentEl.value.trim() : "";
+  const rawComment = commentEl ? commentEl.value.trim() : "";
   const submitBtn = document.getElementById("submitReviewBtn");
 
   // Front, Back, Right, Left se upload ki gayi photos nikaalein
   const anglePhotosObj = window.reviewAnglePhotos || {};
   const photoBase64List = Object.values(anglePhotosObj).filter(val => val !== "");
 
-  if (!comment) {
-    if (typeof showAlert === "function") {
-      await showAlert("Please write a short review about the outfit!", "Review Required", "error");
-    }
+  if (!rawComment) {
+    await revAlert("reviewCommentRequired", "Review Required", "error", "Please write a short review about the outfit!");
     return;
   }
 
   if (photoBase64List.length < 2) {
-    if (typeof showAlert === "function") {
-      await showAlert(`Please capture or upload at least 2 photos (Front, Back, Right/Left). Currently uploaded: ${photoBase64List.length}`, "Minimum 2 Photos Required", "error");
-    }
+    await revAlert(
+      "minTwoPhotosRequired",
+      "Minimum 2 Photos Required",
+      "error",
+      `Please capture or upload at least 2 photos (Front, Back, Right/Left). Currently uploaded: ${photoBase64List.length}`
+    );
     return;
   }
 
   if (submitBtn) {
     submitBtn.disabled = true;
-    submitBtn.innerText = "Submitting...";
+    submitBtn.innerText = tRev("btn_submitting", "Submitting...");
   }
 
   try {
@@ -100,19 +169,23 @@ async function submitReview() {
     if (loggedInRaw) {
       const userObj = JSON.parse(loggedInRaw);
       if (userObj.name && userObj.name.trim()) {
-        firstName = userObj.name.trim().split(" ")[0];
+        const rawFirstName = userObj.name.trim().split(" ")[0];
+        firstName = await translateToEnglish(rawFirstName, "Verified Buyer");
       }
     }
 
+    const englishComment = await translateToEnglish(rawComment, fallbackAsciiText(rawComment, "Good product"));
     const database = window.db || firebase.firestore();
 
     await database.collection("reviews").add({
       productId: String(currentReviewProductId),
       orderId: currentReviewOrderId,
       buyerName: firstName,
-      isVerified: true, // 👈 Verified Buyer Status पक्का
+      isVerified: true,
+      language: "en",
       rating: selectedRating,
-      comment: comment,
+      comment: englishComment,
+      originalComment: rawComment,
       photos: photoBase64List,
       createdAt: new Date().toISOString()
     });
@@ -122,20 +195,16 @@ async function submitReview() {
     });
 
     closeRatingModal();
-    if (typeof showAlert === "function") {
-      await showAlert("Thank you! Your review and photos have been published.", "Review Submitted", "success");
-    }
+    await revAlert("reviewSubmittedSuccess", "Review Submitted", "success", "Thank you! Your review and photos have been published.");
     if (typeof loadUserOrders === "function") {
       loadUserOrders();
     }
   } catch (err) {
-    if (typeof showAlert === "function") {
-      await showAlert("Error submitting review: " + err.message, "Error", "error");
-    }
+    await revAlert("serverError", "Error", "error", "Error submitting review: " + err.message);
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.innerText = "Submit Review";
+      submitBtn.innerText = tRev("btn_submit_review", "Submit Review");
     }
   }
 }
@@ -166,7 +235,7 @@ async function loadPublicReviews() {
       const productReviews = groupedReviews[pid] || [];
 
       if (productReviews.length === 0) {
-        box.innerHTML = `<span style="font-size:11px; color:#a8a29e;">No reviews yet</span>`;
+        box.innerHTML = `<span style="font-size:11px; color:#a8a29e;">${tRev("no_reviews_yet", "No reviews yet")}</span>`;
       } else {
         const totalStars = productReviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0);
         const avgRating = (totalStars / productReviews.length).toFixed(1);
@@ -175,7 +244,7 @@ async function loadPublicReviews() {
           <div onclick="openPublicReviewsModal('${pid}')" style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; background:#fffbeb; border:1px solid #fde68a; padding:2px 8px; border-radius:99px;">
             <span style="color:#f59e0b; font-size:12px;">★</span>
             <span style="font-size:12px; font-weight:700; color:#78350f;">${avgRating}</span>
-            <span style="font-size:11px; color:#92400e; text-decoration:underline;">(${productReviews.length} reviews)</span>
+            <span style="font-size:11px; color:#92400e; text-decoration:underline;">(${productReviews.length} ${tRev("label_reviews", "reviews")})</span>
           </div>
         `;
       }
@@ -195,7 +264,7 @@ function openPublicReviewsModal(productId) {
   listDiv.innerHTML = "";
 
   if (reviews.length === 0) {
-    listDiv.innerHTML = `<p style="padding:16px 0; text-align:center; color:#78716c; font-size:13px;">No reviews available for this outfit yet.</p>`;
+    listDiv.innerHTML = `<p style="padding:16px 0; text-align:center; color:#78716c; font-size:13px;">${tRev("no_reviews_available", "No reviews available for this outfit yet.")}</p>`;
   } else {
     reviews.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
@@ -203,26 +272,27 @@ function openPublicReviewsModal(productId) {
       const starsStr = "★".repeat(rev.rating || 5) + "☆".repeat(5 - (rev.rating || 5));
       let photosHTML = "";
       if (rev.photos && rev.photos.length > 0) {
-        // ✨ यहाँ onclick में window.openReviewPhotoZoom जोड़ दिया गया है ताकि ग्लोबल बाइंडिंग बनी रहे
         photosHTML = `<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">` +
           rev.photos.map(src => `<img src="${src}" onclick="window.openReviewPhotoZoom('${src}')" style="width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid #e7e5e4; cursor:zoom-in;" title="Click to zoom">`).join("") +
           `</div>`;
       }
 
-      // Meta / Instagram जैसा गोल हरे रंग का टिक (Green Circle Verified Badge)
       const verifiedBadgeHTML = `
         <span style="display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; background-color:#16a34a; color:#ffffff; border-radius:50%; font-size:9px; font-weight:bold; margin-left:4px; vertical-align:middle;" title="Verified Buyer">✓</span>
       `;
+
+      const displayBuyer = rev.buyerName || "Verified Buyer";
+      const displayComment = rev.comment || "";
 
       listDiv.innerHTML += `
         <div style="padding:12px 0; border-bottom:1px solid #f5f5f4;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span style="font-weight:700; font-size:13px; color:#1c1917;">
-              ${rev.buyerName || "Verified Buyer"} ${verifiedBadgeHTML}
+              ${displayBuyer} ${verifiedBadgeHTML}
             </span>
             <span style="color:#f59e0b; font-size:13px;">${starsStr}</span>
           </div>
-          <p style="margin:6px 0 0; font-size:13px; color:#44403c; line-height:1.4;">${rev.comment || ""}</p>
+          <p style="margin:6px 0 0; font-size:13px; color:#44403c; line-height:1.4;">${displayComment}</p>
           ${photosHTML}
         </div>
       `;
@@ -232,7 +302,7 @@ function openPublicReviewsModal(productId) {
   modal.style.display = "flex";
 }
 
-// 6. ✨ Review Photo Zoom / Fullscreen Modal Handler (Global Window Scope)
+// 6. Review Photo Zoom / Fullscreen Modal Handler (Global Window Scope)
 window.openReviewPhotoZoom = function(imgSrc) {
   let zoomModal = document.getElementById("reviewPhotoZoomModal");
   if (!zoomModal) {
@@ -260,3 +330,4 @@ window.closeReviewPhotoZoom = function() {
 };
 
 window.addEventListener("DOMContentLoaded", loadPublicReviews);
+window.addEventListener("siteLanguageChanged", loadPublicReviews);
