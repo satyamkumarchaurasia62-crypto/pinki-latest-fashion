@@ -13,19 +13,160 @@ app.use(express.static(path.join(__dirname, 'Public')));
 const emailOtpStore = {};
 const phoneOtpStore = {};
 
-// 👉 स्पैम और वॉलेट बचाने के लिए लिमिट ट्रैक करने का स्टोर (Rate Limiting)
+// स्पैम और वॉलेट बचाने के लिए लिमिट ट्रैक करने का स्टोर (Rate Limiting)
 const smsTrackingStore = {};
+
+// भाषा के अनुसार Email, SMS और API रिस्पॉन्स टेम्पलेट्स
+const SERVER_TEMPLATES = {
+  hi: {
+    registerSubject: "आपका वेरिफिकेशन कोड - Pinki Latest Fashions",
+    resetSubject: "पासवर्ड रीसेट OTP - Pinki Latest Fashions",
+    registerBody: (otp) => `
+      <p style="font-size: 16px; color: #333; text-align: left;">नमस्ते,</p>
+      <p style="font-size: 16px; color: #333; text-align: left;">Pinki Latest Fashions में रजिस्टर करने के लिए धन्यवाद। अपना अकाउंट वेरीफाई करने के लिए नीचे दिया गया OTP दर्ज करें:</p>
+      <div style="text-align: center; margin: 30px 0;">
+        <span style="font-size: 32px; font-weight: bold; background: #fdf2f8; color: #db2777; padding: 12px 25px; border-radius: 6px; letter-spacing: 4px; display: inline-block;">${otp}</span>
+      </div>
+      <p style="font-size: 14px; color: #666; text-align: left;">यह OTP 5 मिनट तक मान्य है। इसे किसी के साथ साझा न करें।</p>
+    `,
+    resetBody: (otp) => `
+      <p style="font-size: 16px; color: #333; text-align: left;">नमस्ते,</p>
+      <p style="font-size: 16px; color: #333; text-align: left;">आपके Pinki Latest Fashions अकाउंट का पासवर्ड रीसेट करने का अनुरोध मिला है। नीचे दिया गया OTP उपयोग करें:</p>
+      <div style="text-align: center; margin: 30px 0;">
+        <span style="font-size: 32px; font-weight: bold; background: #fdf2f8; color: #db2777; padding: 12px 25px; border-radius: 6px; letter-spacing: 4px; display: inline-block;">${otp}</span>
+      </div>
+      <p style="font-size: 14px; color: #666; text-align: left;">यह पासवर्ड रीसेट OTP 5 मिनट तक मान्य है। इसे किसी के साथ साझा न करें।</p>
+    `,
+    smsMessage: (otp) => `Pinki Latest Fashion ke liye aapka verification OTP ${otp} hai. Yeh 5 minute tak manya hai. Kisi se share na karein.`,
+    smsLangParam: 'unicode',
+    messages: {
+      invalidEmail: 'अवैध ईमेल पता।',
+      serverConfigError: 'सर्वर कॉन्फ़िगरेशन त्रुटि।',
+      emailOtpSent: 'ईमेल पर OTP सफलतापूर्वक भेज दिया गया है।',
+      emailSendFailed: 'ईमेल भेजने में विफल।',
+      requestOtpFirst: 'कृपया पहले OTP अनुरोध करें।',
+      otpExpired: 'OTP समाप्त हो गया है।',
+      emailVerified: 'ईमेल सफलतापूर्वक वेरीफाई हो गया!',
+      invalidOtp: 'गलत OTP दर्ज किया गया है।',
+      invalidPhone: 'अमान्य मोबाइल नंबर।',
+      cooldownMsg: (sec) => `कृपया ${sec} सेकंड बाद दोबारा प्रयास करें।`,
+      dailyLimitMsg: 'इस नंबर पर आज की OTP सीमा समाप्त हो चुकी है। कृपया 24 घंटे बाद दोबारा प्रयास करें।',
+      testModeOtpSent: 'OTP भेज दिया गया है (Test Mode)।',
+      smsOtpSent: 'मोबाइल पर SMS OTP भेज दिया गया है।',
+      smsSendError: 'SMS भेजने में त्रुटि।',
+      requestSmsFirst: 'कृपया पहले SMS OTP भेजें।',
+      smsOtpExpired: 'SMS OTP समाप्त हो गया है।',
+      phoneVerified: 'मोबाइल नंबर वेरीफाई हो गया!',
+      invalidSmsOtp: 'गलत SMS OTP दर्ज किया गया है।'
+    }
+  },
+  en: {
+    registerSubject: "Your Verification Code - Pinki Latest Fashions",
+    resetSubject: "Password Reset OTP - Pinki Latest Fashions",
+    registerBody: (otp) => `
+      <p style="font-size: 16px; color: #333; text-align: left;">Hello,</p>
+      <p style="font-size: 16px; color: #333; text-align: left;">Thank you for registering with Pinki Latest Fashions. Please use the One-Time Password (OTP) below to verify your account:</p>
+      <div style="text-align: center; margin: 30px 0;">
+        <span style="font-size: 32px; font-weight: bold; background: #fdf2f8; color: #db2777; padding: 12px 25px; border-radius: 6px; letter-spacing: 4px; display: inline-block;">${otp}</span>
+      </div>
+      <p style="font-size: 14px; color: #666; text-align: left;">This OTP is valid for 5 minutes. Do not share this code with anyone.</p>
+    `,
+    resetBody: (otp) => `
+      <p style="font-size: 16px; color: #333; text-align: left;">Hello,</p>
+      <p style="font-size: 16px; color: #333; text-align: left;">We received a request to reset your password for your Pinki Latest Fashions account. Please use the One-Time Password (OTP) below:</p>
+      <div style="text-align: center; margin: 30px 0;">
+        <span style="font-size: 32px; font-weight: bold; background: #fdf2f8; color: #db2777; padding: 12px 25px; border-radius: 6px; letter-spacing: 4px; display: inline-block;">${otp}</span>
+      </div>
+      <p style="font-size: 14px; color: #666; text-align: left;">This password reset OTP is valid for 5 minutes. Do not share this code with anyone.</p>
+    `,
+    smsMessage: (otp) => `Dear Customer, your verification OTP for Pinki Latest Fashion is ${otp}. Valid for 5 mins. Do not share with anyone.`,
+    smsLangParam: 'english',
+    messages: {
+      invalidEmail: 'Invalid email address.',
+      serverConfigError: 'Server configuration error.',
+      emailOtpSent: 'OTP has been sent to your email successfully.',
+      emailSendFailed: 'Failed to send email.',
+      requestOtpFirst: 'Please request an OTP first.',
+      otpExpired: 'OTP has expired.',
+      emailVerified: 'Email verified successfully!',
+      invalidOtp: 'Invalid OTP entered.',
+      invalidPhone: 'Invalid mobile number.',
+      cooldownMsg: (sec) => `Please try again after ${sec} seconds.`,
+      dailyLimitMsg: 'Daily OTP limit reached for this number. Please try again after 24 hours.',
+      testModeOtpSent: 'OTP sent (Test Mode).',
+      smsOtpSent: 'SMS OTP sent to your mobile successfully.',
+      smsSendError: 'Error sending SMS.',
+      requestSmsFirst: 'Please request an SMS OTP first.',
+      smsOtpExpired: 'SMS OTP has expired.',
+      phoneVerified: 'Mobile number verified successfully!',
+      invalidSmsOtp: 'Invalid SMS OTP entered.'
+    }
+  }
+};
+
+function getTemplatePack(lang) {
+  const code = String(lang || 'en').trim().toLowerCase();
+  return SERVER_TEMPLATES[code] || SERVER_TEMPLATES.en;
+}
+
+function cleanAsciiFallback(text, fallback = 'Verified Buyer') {
+  if (!text || typeof text !== 'string') return fallback;
+  const cleaned = text.replace(/[^\x20-\x7E]/g, ' ').replace(/\s+/g, ' ').trim();
+  return cleaned || fallback;
+}
 
 // 2. Root Route
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'Public', 'account.html'));
 });
 
+// 2B. Translate Review Text to English Route
+app.post('/translate-review', async (req, res) => {
+  const { text, sourceLang, fallback } = req.body || {};
+  const trimmed = String(text || '').trim();
+  const safeDefault = cleanAsciiFallback(fallback || trimmed, 'Verified Buyer');
+
+  if (!trimmed) {
+    return res.json({ success: true, translatedText: safeDefault });
+  }
+
+  if (/^[\x20-\x7E]+$/.test(trimmed)) {
+    return res.json({ success: true, translatedText: trimmed });
+  }
+
+  const fromCode = String(sourceLang || 'autodetect').trim().toLowerCase() || 'autodetect';
+  const langPair = `${fromCode}|en`;
+
+  try {
+    const response = await axios.get('https://api.mymemory.translated.net/get', {
+      params: {
+        q: trimmed,
+        langpair: langPair
+      },
+      timeout: 6000
+    });
+
+    const translated = response.data?.responseData?.translatedText;
+    if (translated && typeof translated === 'string') {
+      const cleanTranslated = translated.trim();
+      if (cleanTranslated && !/^QUERY LENGTH LIMIT EXCEEDED/i.test(cleanTranslated)) {
+        return res.json({ success: true, translatedText: cleanTranslated });
+      }
+    }
+  } catch (err) {
+    console.warn('Server review translation fallback:', err.message);
+  }
+
+  return res.json({ success: true, translatedText: safeDefault });
+});
+
 // 3. Send Email OTP Route
 app.post('/send-email-otp', async (req, res) => {
-  const { email, type } = req.body;
+  const { email, type, lang } = req.body;
+  const tpl = getTemplatePack(lang);
+
   if (!email || !email.includes('@')) {
-    return res.status(400).json({ success: false, message: 'अवैध ईमेल पता।' });
+    return res.status(400).json({ success: false, message: tpl.messages.invalidEmail });
   }
 
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
@@ -34,37 +175,11 @@ app.post('/send-email-otp', async (req, res) => {
   const brevoApiKey = process.env.BREVO_API_KEY;
   if (!brevoApiKey) {
     console.error('BREVO_API_KEY is missing in environment variables!');
-    return res.status(500).json({ success: false, message: 'सर्वर कॉन्फ़िगरेशन त्रुटि।' });
+    return res.status(500).json({ success: false, message: tpl.messages.serverConfigError });
   }
 
-  let emailSubject = "";
-  let emailBodyContent = "";
-
-  if (type === "forgot") {
-    emailSubject = "Password Reset OTP - Pinki Latest Fashions";
-    emailBodyContent = `
-      <p style="font-size: 16px; color: #333; text-align: left;">Hello,</p>
-      <p style="font-size: 16px; color: #333; text-align: left;">We received a request to reset your password for your Pinki Latest Fashions account. Please use the One-Time Password (OTP) below:</p>
-      
-      <div style="text-align: center; margin: 30px 0;">
-        <span style="font-size: 32px; font-weight: bold; background: #fdf2f8; color: #db2777; padding: 12px 25px; border-radius: 6px; letter-spacing: 4px; display: inline-block;">${otp}</span>
-      </div>
-      
-      <p style="font-size: 14px; color: #666; text-align: left;">This password reset OTP is valid for 5 minutes. Do not share this with anyone.</p>
-    `;
-  } else {
-    emailSubject = "Your Verification Code - Pinki Latest Fashions";
-    emailBodyContent = `
-      <p style="font-size: 16px; color: #333; text-align: left;">Hello,</p>
-      <p style="font-size: 16px; color: #333; text-align: left;">Thank you for registering with Pinki Latest Fashions. Please use the One-Time Password (OTP) below to verify your account:</p>
-      
-      <div style="text-align: center; margin: 30px 0;">
-        <span style="font-size: 32px; font-weight: bold; background: #fdf2f8; color: #db2777; padding: 12px 25px; border-radius: 6px; letter-spacing: 4px; display: inline-block;">${otp}</span>
-      </div>
-      
-      <p style="font-size: 14px; color: #666; text-align: left;">This OTP is valid for 5 minutes. Do not share this code with anyone.</p>
-    `;
-  }
+  const emailSubject = type === "forgot" ? tpl.resetSubject : tpl.registerSubject;
+  const emailBodyContent = type === "forgot" ? tpl.resetBody(otp) : tpl.registerBody(otp);
 
   try {
     await axios.post(
@@ -95,45 +210,48 @@ app.post('/send-email-otp', async (req, res) => {
       }
     );
 
-    res.json({ success: true, message: 'ईमेल पर OTP सफलतापूर्वक भेज दिया गया है।' });
+    res.json({ success: true, message: tpl.messages.emailOtpSent });
   } catch (error) {
     console.error('Brevo API Error:', error.response?.data || error.message);
-    res.status(500).json({ success: false, message: 'ईमेल भेजने में विफल।' });
+    res.status(500).json({ success: false, message: tpl.messages.emailSendFailed });
   }
 });
 
 // 4. Verify Email OTP Route
 app.post('/verify-email-otp', (req, res) => {
-  const { email, userEnteredOtp } = req.body;
+  const { email, userEnteredOtp, lang } = req.body;
+  const tpl = getTemplatePack(lang);
   const record = emailOtpStore[email];
 
   if (!record) {
-    return res.status(400).json({ success: false, message: 'कृपया पहले OTP अनुरोध करें।' });
+    return res.status(400).json({ success: false, message: tpl.messages.requestOtpFirst });
   }
 
   if (Date.now() > record.expiresAt) {
     delete emailOtpStore[email];
-    return res.status(400).json({ success: false, message: 'OTP समाप्त हो गया है।' });
+    return res.status(400).json({ success: false, message: tpl.messages.otpExpired });
   }
 
   if (record.otp === userEnteredOtp) {
     delete emailOtpStore[email];
-    res.json({ success: true, message: 'ईमेल सफलतापूर्वक वेरीफाई हो गया!' });
+    res.json({ success: true, message: tpl.messages.emailVerified });
   } else {
-    res.status(400).json({ success: false, message: 'गलत OTP दर्ज किया गया है।' });
+    res.status(400).json({ success: false, message: tpl.messages.invalidOtp });
   }
 });
 
 // 5. Send Mobile OTP Route (Fast2SMS with Rate Limiting & Daily Quota Protection)
 app.post('/send-otp', async (req, res) => {
-  const { phoneNumber } = req.body;
+  const { phoneNumber, lang } = req.body;
+  const tpl = getTemplatePack(lang);
+
   if (!phoneNumber || phoneNumber.length !== 10) {
-    return res.status(400).json({ success: false, message: 'अमान्य मोबाइल नंबर।' });
+    return res.status(400).json({ success: false, message: tpl.messages.invalidPhone });
   }
 
   const now = Date.now();
   const oneDayMs = 24 * 60 * 60 * 1000;
-  const cooldownMs = 60 * 1000; // 1 मिनट का कूलडाउन (बार-बार क्लिक रोकने के लिए)
+  const cooldownMs = 60 * 1000; // 1 मिनट का कूलडाउन
 
   if (!smsTrackingStore[phoneNumber]) {
     smsTrackingStore[phoneNumber] = { count: 0, firstRequestTime: now, lastRequestTime: 0 };
@@ -141,81 +259,78 @@ app.post('/send-otp', async (req, res) => {
 
   const tracker = smsTrackingStore[phoneNumber];
 
-  // अगर 24 घंटे पूरे हो गए हैं तो काउंटर रीसेट कर दो
   if (now - tracker.firstRequestTime > oneDayMs) {
     tracker.count = 0;
     tracker.firstRequestTime = now;
   }
 
-  // 1. कूलडाउन चेक (60 सेकंड के अंदर दोबारा क्लिक नहीं कर सकता)
   if (now - tracker.lastRequestTime < cooldownMs) {
     const remainingSeconds = Math.ceil((cooldownMs - (now - tracker.lastRequestTime)) / 1000);
     return res.status(429).json({ 
       success: false, 
-      message: `कृपया ${remainingSeconds} सेकंड बाद दोबारा प्रयास करें।` 
+      message: tpl.messages.cooldownMsg(remainingSeconds)
     });
   }
 
-  // 2. डेली लिमिट चेक (एक दिन में अधिकतम 3 या 5 ओटीपी ही भेज सकते हैं ताकि वॉलेट खाली न हो)
   const MAX_DAILY_OTP = 3;
   if (tracker.count >= MAX_DAILY_OTP) {
     return res.status(429).json({ 
       success: false, 
-      message: 'इस नंबर पर आज की OTP सीमा समाप्त हो चुकी है। कृपया 24 घंटे बाद दोबारा प्रयास करें।' 
+      message: tpl.messages.dailyLimitMsg
     });
   }
 
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
   phoneOtpStore[phoneNumber] = { otp, expiresAt: now + 5 * 60 * 1000 };
 
-  // ट्रैकर अपडेट करो
   tracker.count += 1;
   tracker.lastRequestTime = now;
 
   const fast2smsApiKey = process.env.FAST2SMS_API_KEY; 
   if (!fast2smsApiKey) {
     console.log(`[TEST MODE] Mobile OTP for ${phoneNumber}: ${otp}`);
-    return res.json({ success: true, message: 'OTP भेज दिया गया है (Test Mode)।' });
+    return res.json({ success: true, message: tpl.messages.testModeOtpSent });
   }
 
   try {
-    const smsMessage = `Dear Customer, your verification OTP for Pinki Latest Fashion is ${otp}. Valid for 5 mins. Do not share with anyone.`;
+    const smsMessage = tpl.smsMessage(otp);
     await axios.get('https://www.fast2sms.com/dev/bulkV2', {
       params: {
         authorization: fast2smsApiKey,
         route: 'q',
         message: smsMessage,
-        language: 'english',
+        language: tpl.smsLangParam || 'english',
         flash: '0',
         numbers: phoneNumber
       }
     });
-    res.json({ success: true, message: 'मोबाइल पर SMS OTP भेज दिया गया है।' });
+    res.json({ success: true, message: tpl.messages.smsOtpSent });
   } catch (error) {
     console.error('Fast2SMS Error:', error.message);
-    res.status(500).json({ success: false, message: 'SMS भेजने में त्रुटि।' });
+    res.status(500).json({ success: false, message: tpl.messages.smsSendError });
   }
 });
 
 // 6. Verify Mobile OTP Route
 app.post('/verify-otp', (req, res) => {
-  const { phoneNumber, userEnteredOtp } = req.body;
+  const { phoneNumber, userEnteredOtp, lang } = req.body;
+  const tpl = getTemplatePack(lang);
   const record = phoneOtpStore[phoneNumber];
 
   if (!record) {
-    return res.status(400).json({ success: false, message: 'कृपया पहले SMS OTP भेजें।' });
+    return res.status(400).json({ success: false, message: tpl.messages.requestSmsFirst });
   }
 
   if (Date.now() > record.expiresAt) {
     delete phoneOtpStore[phoneNumber];
-    return res.status(400).json({ success: false, message: 'SMS OTP समाप्त हो गया है।' });
+    return res.status(400).json({ success: false, message: tpl.messages.smsOtpExpired });
   }
 
   if (record.otp === userEnteredOtp) {
     delete phoneOtpStore[phoneNumber];
-    res.json({ success: true, message: 'मोबाइल नंबर वेरीफाई हो गया!' });
+    res.json({ success: true, message: tpl.messages.phoneVerified });
   } else {
-    res.status(400).json({ success: false, message: 'गलत SMS OTP दर्ज किया गया।' });
+    res.status(400).json({ success: false, message: tpl.messages.invalidSmsOtp });
   }
 });
 
