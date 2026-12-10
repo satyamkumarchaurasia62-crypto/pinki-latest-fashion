@@ -1,5 +1,7 @@
 (function () {
   const STORAGE_KEY = "pinki_site_lang";
+  const CACHE_PREFIX = "pinki_tr_cache_v1_";
+  const TRANSLATE_API_URL = "https://pinki-latest-fashion.onrender.com";
 
   const INDIAN_LANGUAGES = [
     { code: "hi", name: "हिन्दी (Hindi)", aliases: "hindi hindhi bhasha" },
@@ -222,12 +224,96 @@
     }
   };
 
+  let isApplyingTranslations = false;
+
   function getSavedLang() {
     return localStorage.getItem(STORAGE_KEY) || null;
   }
 
   function getPack(code) {
     return SITE_DICTIONARY[code] || SITE_DICTIONARY.en;
+  }
+
+  function getLangCache(langCode) {
+    try {
+      return JSON.parse(localStorage.getItem(CACHE_PREFIX + langCode) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveLangCache(langCode, cacheObj) {
+    try {
+      localStorage.setItem(CACHE_PREFIX + langCode, JSON.stringify(cacheObj));
+    } catch (e) {}
+  }
+
+  function getLanguageNameByCode(code) {
+    const found = INDIAN_LANGUAGES.find((l) => l.code === code);
+    return found ? found.name : code;
+  }
+
+  function shouldSkipText(text) {
+    const t = String(text || "").trim();
+    if (!t || t.length < 2) return true;
+    if (/^[\d\s₹$.,:\%+\-/()#*@!^&=]+$/.test(t)) return true;
+    if (/^(ORD-|GRP-)\d+/i.test(t)) return true;
+    if (t === "Pinki Latest Fashions") return true;
+    return false;
+  }
+
+  async function requestBatchTranslations(targetLang, textsToTranslate) {
+    if (!textsToTranslate.length) return {};
+    if (!TRANSLATE_API_URL || TRANSLATE_API_URL.includes("YOUR-RENDER-SERVICE-URL")) {
+      return {};
+    }
+
+    const res = await fetch(TRANSLATE_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        targetLang,
+        languageName: getLanguageNameByCode(targetLang),
+        texts: textsToTranslate
+      })
+    });
+
+    if (!res.ok) {
+      throw new Error("Translation API failed with status " + res.status);
+    }
+
+    const data = await res.json();
+    const resultMap = {};
+    if (Array.isArray(data.translations)) {
+      textsToTranslate.forEach((srcText, idx) => {
+        if (typeof data.translations[idx] === "string" && data.translations[idx].trim()) {
+          resultMap[srcText] = data.translations[idx].trim();
+        }
+      });
+    }
+    return resultMap;
+  }
+
+  function collectVisibleTextNodes(rootNode, resultArr) {
+    const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const parent = node.parentElement;
+        if (!parent) return NodeFilter.FILTER_REJECT;
+        if (parent.closest("#lang-gate-backdrop")) return NodeFilter.FILTER_REJECT;
+        const tag = parent.tagName;
+        if (["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT", "SELECT", "OPTION"].includes(tag)) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        if (shouldSkipText(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+
+    let current;
+    while ((current = walker.nextNode())) {
+      resultArr.push(current);
+    }
   }
 
   window.getSiteLanguage = function () {
@@ -253,9 +339,7 @@
     return window.getSiteText(prefixed, fallback || statusKey);
   };
 
-  let isApplyingTranslations = false;
-
-  window.applySiteTranslations = function (rootNode = document) {
+  window.applySiteTranslations = async function (rootNode = document) {
     if (isApplyingTranslations) return;
     isApplyingTranslations = true;
 
@@ -265,6 +349,7 @@
 
       const scope = rootNode && typeof rootNode.querySelectorAll === "function" ? rootNode : document;
 
+      // 1. Apply dictionary keys first (fast & instant for hi/en)
       scope.querySelectorAll("[data-i18n]").forEach((el) => {
         const key = el.getAttribute("data-i18n");
         if (!key) return;
@@ -291,6 +376,47 @@
           el.title = translated;
         }
       });
+
+      // 2. For any language (including all 28 Indian languages), use cache + backend /translate
+      const cache = getLangCache(langCode);
+      const textNodes = [];
+      collectVisibleTextNodes(scope === document ? document.body : scope, textNodes);
+
+      const pendingSet = new Set();
+      textNodes.forEach((node) => {
+        const original = node.nodeValue.trim();
+        if (cache[original]) {
+          if (node.nodeValue !== cache[original]) {
+            node.nodeValue = node.nodeValue.replace(original, cache[original]);
+          }
+        } else if (!shouldSkipText(original)) {
+          pendingSet.add(original);
+        }
+      });
+
+      const pendingTexts = Array.from(pendingSet);
+      if (pendingTexts.length > 0) {
+        try {
+          const translatedMap = await requestBatchTranslations(langCode, pendingTexts);
+          let updatedCache = false;
+          Object.keys(translatedMap).forEach((src) => {
+            cache[src] = translatedMap[src];
+            updatedCache = true;
+          });
+          if (updatedCache) {
+            saveLangCache(langCode, cache);
+          }
+
+          textNodes.forEach((node) => {
+            const original = node.nodeValue.trim();
+            if (cache[original] && node.nodeValue !== cache[original]) {
+              node.nodeValue = node.nodeValue.replace(original, cache[original]);
+            }
+          });
+        } catch (err) {
+          console.warn("Translation sync skipped:", err.message);
+        }
+      }
     } finally {
       isApplyingTranslations = false;
     }
