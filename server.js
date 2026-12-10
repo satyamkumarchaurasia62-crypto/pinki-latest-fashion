@@ -38,7 +38,6 @@ app.post('/send-email-otp', async (req, res) => {
   }
 
   const domainUrl = "https://pinkilatestfashions.in"; 
-  const logoFileName = "logo.png";
 
   let emailSubject = "";
   let emailBodyContent = "";
@@ -79,7 +78,7 @@ app.post('/send-email-otp', async (req, res) => {
         htmlContent: `
           <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;">
             <div style="max-width: 500px; margin: 0 auto; background: #ffffff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center;">
-              <img src="${domainUrl}/${logoFileName}" alt="Pinki Latest Fashions" style="max-width: 140px; height: auto; margin-bottom: 15px; border-radius: 4px;">
+             <"alt="Pinki Latest Fashions" style="max-width: 140px; height: auto; margin-bottom: 15px; border-radius: 4px;">
               <p style="color: #666; font-size: 14px; margin-top: 0;">pinkilatestfashions.in</p>
               <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
               ${emailBodyContent}
