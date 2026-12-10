@@ -37,8 +37,6 @@ app.post('/send-email-otp', async (req, res) => {
     return res.status(500).json({ success: false, message: 'सर्वर कॉन्फ़िगरेशन त्रुटि।' });
   }
 
-  const domainUrl = "https://pinkilatestfashions.in"; 
-
   let emailSubject = "";
   let emailBodyContent = "";
 
@@ -78,7 +76,7 @@ app.post('/send-email-otp', async (req, res) => {
         htmlContent: `
           <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;">
             <div style="max-width: 500px; margin: 0 auto; background: #ffffff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center;">
-             <"alt="Pinki Latest Fashions" style="max-width: 140px; height: auto; margin-bottom: 15px; border-radius: 4px;">
+              <h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 700; color: #db2777;">Pinki Latest Fashions</h2>
               <p style="color: #666; font-size: 14px; margin-top: 0;">pinkilatestfashions.in</p>
               <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
               ${emailBodyContent}
