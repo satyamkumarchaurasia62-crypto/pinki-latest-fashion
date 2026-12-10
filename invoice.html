@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tax Invoice - Pinky Latest Fashions</title>
+    <title>Tax Invoice - Pinki Latest Fashions</title>
     
     <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
@@ -188,38 +188,38 @@
 <body>
 
 <div class="controls">
-    <button class="btn-print" onclick="window.print()">🖨️ बिल प्रिंट करें / PDF डाउनलोड करें</button>
+    <button class="btn-print" onclick="window.print()" data-i18n="inv_btn_print">🖨️ Print / Download Invoice</button>
 </div>
 
-<div id="loadingMsg">सिक्योरिटी चेक और आर्डर लोड हो रहा है, कृपया प्रतीक्षा करें...</div>
+<div id="loadingMsg" data-i18n="inv_loading">Checking security and loading order, please wait...</div>
 
 <div class="invoice-box" id="invoiceContainer" style="display: none;">
     <div class="header">
         <div class="shop-details">
-            <h1>Pinki Latest Fashions</h1>
-            <p><strong>Proprietor:</strong> Pinky Ji</p>
-            <p><strong>Address:</strong> Greater Noida, Uttar Pradesh</p>
+            <h1 data-i18n="brand_name">Pinki Latest Fashions</h1>
+            <p><strong data-i18n="inv_proprietor">Proprietor:</strong> Pinky Ji</p>
+            <p><strong data-i18n="inv_address_label">Address:</strong> Greater Noida, Uttar Pradesh</p>
             <p><strong>GSTIN:</strong> 09IPVPD7605Q1ZS</p>
             <p><strong>Udyam Reg:</strong> UDYAM-UP-28-0178340</p>
         </div>
         <div class="invoice-title">
-            <h2>TAX INVOICE</h2>
-            <p><strong>Order No:</strong> <span id="invNo">-</span></p>
-            <p><strong>Date:</strong> <span id="invDate">-</span></p>
-            <p><strong>Status:</strong> <span id="orderStatus" style="color:green; font-weight:bold;">Confirmed</span></p>
+            <h2 data-i18n="inv_heading">TAX INVOICE</h2>
+            <p><strong data-i18n="inv_order_no">Order No:</strong> <span id="invNo">-</span></p>
+            <p><strong data-i18n="inv_date">Date:</strong> <span id="invDate">-</span></p>
+            <p><strong data-i18n="inv_status">Status:</strong> <span id="orderStatus" style="color:green; font-weight:bold;">Confirmed</span></p>
         </div>
     </div>
 
     <div class="customer-box">
         <div>
-            <strong>Bill To (ग्राहक का नाम व पता):</strong><br>
+            <strong data-i18n="inv_bill_to">Bill To:</strong><br>
             <span id="custName" style="font-size:14px; font-weight:bold;">-</span><br>
             <span id="custPhone">-</span><br>
             <span id="custAddress">-</span>
         </div>
         <div style="text-align: right;">
-            <strong>Payment Mode:</strong> <span id="payMode" style="font-weight:bold; color:#c0392b;">COD</span><br>
-            <span style="font-size:12px; color:#555;">Place of Supply: Uttar Pradesh (09)</span>
+            <strong data-i18n="inv_payment_mode">Payment Mode:</strong> <span id="payMode" style="font-weight:bold; color:#c0392b;">COD</span><br>
+            <span style="font-size:12px; color:#555;" data-i18n="inv_place_of_supply">Place of Supply: Uttar Pradesh (09)</span>
         </div>
     </div>
 
@@ -227,10 +227,10 @@
         <thead>
             <tr>
                 <th style="width: 6%;">#</th>
-                <th style="width: 49%;">Item Description (सामान का विवरण)</th>
-                <th style="width: 12%;">Qty</th>
-                <th style="width: 16%;">Rate (₹)</th>
-                <th style="width: 17%;">Total Amount (₹)</th>
+                <th style="width: 49%;" data-i18n="inv_col_desc">Item Description</th>
+                <th style="width: 12%;" data-i18n="inv_col_qty">Qty</th>
+                <th style="width: 16%;" data-i18n="inv_col_rate">Rate (₹)</th>
+                <th style="width: 17%;" data-i18n="inv_col_total">Total Amount (₹)</th>
             </tr>
         </thead>
         <tbody id="itemsBody">
@@ -239,22 +239,22 @@
 
     <div class="totals-section">
         <div class="note-info">
-            <strong>Terms & Conditions:</strong><br>
-            1. सभी कीमतें GST-सहित (Inclusive of GST) हैं।<br>
-            2. यह एक कंप्यूटर जनरेटेड डिजिटल टैक्स इनवॉइस है।<br>
-            3. बिका हुआ माल नियमानुसार बदला जा सकता है।
+            <strong data-i18n="inv_terms_title">Terms & Conditions:</strong><br>
+            <span data-i18n="inv_term_1">1. All prices are inclusive of GST.</span><br>
+            <span data-i18n="inv_term_2">2. This is a computer-generated digital tax invoice.</span><br>
+            <span data-i18n="inv_term_3">3. Goods once sold are subject to store return/exchange policy.</span>
         </div>
         <table class="totals-table">
             <tr>
-                <td>Taxable Amount:</td>
+                <td data-i18n="inv_taxable_amount">Taxable Amount:</td>
                 <td id="taxableVal">₹ 0.00</td>
             </tr>
             <tr>
-                <td>Included GST (5%):</td>
+                <td data-i18n="inv_gst_5">Included GST (5%):</td>
                 <td id="gstVal">₹ 0.00</td>
             </tr>
             <tr style="font-weight:bold; font-size:16px; background:#f0f4f8;">
-                <td>Grand Total:</td>
+                <td data-i18n="inv_grand_total">Grand Total:</td>
                 <td id="grandTotal">₹ 0.00</td>
             </tr>
         </table>
@@ -262,14 +262,14 @@
 
     <div class="footer-sign">
         <div style="font-size:12px;">
-            Thank you for shopping with us!<br>
-            <strong>Pinki Latest Fashions</strong>
+            <span data-i18n="inv_thank_you">Thank you for shopping with us!</span><br>
+            <strong data-i18n="brand_name">Pinki Latest Fashions</strong>
         </div>
         <div class="stamp-sign-wrapper">
-            <div style="font-size:11px; margin-bottom:auto; z-index:3;">For <strong>Pinky Latest Fashions</strong></div>
+            <div style="font-size:11px; margin-bottom:auto; z-index:3;"><span data-i18n="inv_for">For</span> <strong>Pinki Latest Fashions</strong></div>
             <img src="./signature.png" alt="Signature" class="sign-img" onerror="this.style.display='none'">
             <img src="./stamp.png" alt="Stamp" class="stamp-img" onerror="this.style.display='none'">
-            <div class="auth-label">Authorised Signatory</div>
+            <div class="auth-label" data-i18n="inv_auth_signatory">Authorised Signatory</div>
         </div>
     </div>
 </div>
@@ -277,11 +277,14 @@
 <div id="loginPopupModal" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); justify-content: center; align-items: center; z-index: 9999; font-family: 'Segoe UI', Arial, sans-serif;">
     <div style="background: #fff; padding: 30px 25px; border-radius: 16px; max-width: 340px; width: 85%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.15);">
         <div style="width: 50px; height: 50px; background: #fdf2f6; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 15px auto; color: #e91e63; font-size: 24px; font-weight: bold;">!</div>
-        <h3 style="margin: 0 0 10px 0; color: #111; font-size: 20px;">Login Required</h3>
-        <p style="color: #666; font-size: 14px; margin: 0 0 20px 0; line-height: 1.4;">Please log in first to view your invoice!</p>
-        <a href="login.html" style="display: block; background: #e91e63; color: #fff; padding: 12px; text-decoration: none; border-radius: 25px; font-weight: bold; font-size: 15px; box-shadow: 0 4px 12px rgba(233,30,99,0.3);">OK / Login</a>
+        <h3 style="margin: 0 0 10px 0; color: #111; font-size: 20px;" data-i18n="inv_login_required_title">Login Required</h3>
+        <p style="color: #666; font-size: 14px; margin: 0 0 20px 0; line-height: 1.4;" data-i18n="inv_login_required_msg">Please log in first to view your invoice!</p>
+        <a href="account.html" style="display: block; background: #e91e63; color: #fff; padding: 12px; text-decoration: none; border-radius: 25px; font-weight: bold; font-size: 15px; box-shadow: 0 4px 12px rgba(233,30,99,0.3);" data-i18n="btn_sign_in">Sign In</a>
     </div>
 </div>
+
+<!-- Central Language Gate & Translation Script -->
+<script src="lang.js"></script>
 
 <script>
     const firebaseConfig = {
@@ -302,16 +305,39 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const orderId = urlParams.get('orderId') || urlParams.get('id');
+    let currentRawOrderStatus = 'Confirmed';
+
+    function applyInvoiceLanguage() {
+        if (typeof window.applySiteTranslations === "function") {
+            window.applySiteTranslations(document);
+        }
+        const statusEl = document.getElementById('orderStatus');
+        if (statusEl && currentRawOrderStatus) {
+            if (typeof window.getLocalizedOrderStatus === "function") {
+                const localized = window.getLocalizedOrderStatus(currentRawOrderStatus, "");
+                const keyCheck = `status_${String(currentRawOrderStatus).trim().toLowerCase().replace(/\s+/g, "_")}`;
+                statusEl.innerText = (localized && localized !== keyCheck)
+                    ? localized
+                    : String(currentRawOrderStatus).replaceAll("_", " ");
+            } else {
+                statusEl.innerText = String(currentRawOrderStatus).replaceAll("_", " ");
+            }
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", applyInvoiceLanguage);
+    window.addEventListener("siteLanguageChanged", applyInvoiceLanguage);
 
     auth.onAuthStateChanged((user) => {
         if (!user) {
             document.getElementById('loadingMsg').style.display = 'none';
             document.getElementById('loginPopupModal').style.display = 'flex';
+            applyInvoiceLanguage();
         } else {
             if (orderId) {
                 loadInvoiceData(user.email);
             } else {
-                document.getElementById('loadingMsg').innerHTML = "❌ कोई Order ID नहीं मिली!";
+                document.getElementById('loadingMsg').innerHTML = "❌ Order ID not found!";
             }
         }
     });
@@ -325,16 +351,15 @@
             const docSnap = await docRef.get();
 
             if (!docSnap.exists) {
-                loadingEl.innerHTML = `❌ ऑर्डर ID (${orderId}) डेटाबेस में नहीं मिली।`;
+                loadingEl.innerHTML = `❌ Order ID (${orderId}) not found in database.`;
                 return;
             }
 
             const data = docSnap.data();
 
-            // एडमिन (shyamk54124@gmail.com) या असली ग्राहक दोनों इसे देख सकते हैं
             const isAdmin = userEmail && userEmail.toLowerCase() === "shyamk54124@gmail.com";
             if (!isAdmin && data.userId && auth.currentUser && data.userId !== auth.currentUser.uid) {
-                loadingEl.innerHTML = "❌ आपको इस इनवॉइस को देखने की अनुमति नहीं है!";
+                loadingEl.innerHTML = "❌ You are not authorized to view this invoice!";
                 return;
             }
 
@@ -347,9 +372,8 @@
                 orderDate = data.orderDate;
             }
             document.getElementById('invDate').innerText = orderDate;
-            document.getElementById('orderStatus').innerText = data.deliveryStatus || data.status || 'Confirmed';
+            currentRawOrderStatus = data.deliveryStatus || data.status || 'Confirmed';
 
-            // सही फील्ड्स मैप किए गए हैं (userName और shippingAddress)
             document.getElementById('custName').innerText = data.userName || data.customerName || data.name || 'Valued Customer';
             document.getElementById('custPhone').innerText = data.phone || data.mobile || '';
             document.getElementById('custAddress').innerText = data.shippingAddress || data.address || '';
@@ -365,7 +389,6 @@
             itemsBody.innerHTML = '';
             let grandTotal = 0;
 
-            // अगर आर्डर में सिंगल आइटम या array items दोनों को सपोर्ट करेगा
             let items = data.items || [];
             if (items.length === 0 && data.productName) {
                 items = [{
@@ -415,10 +438,11 @@
 
             loadingEl.style.display = 'none';
             containerEl.style.display = 'block';
+            applyInvoiceLanguage();
 
         } catch (error) {
             console.error("Error fetching order:", error);
-            loadingEl.innerHTML = "❌ डेटा लोड करने में समस्या आई।";
+            loadingEl.innerHTML = "❌ Failed to load invoice data.";
         }
     }
 </script>
