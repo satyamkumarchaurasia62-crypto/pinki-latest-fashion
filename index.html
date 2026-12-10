@@ -59,13 +59,8 @@
         </span>
       </a>
 
-      <!-- Direct Actions (Language, Profile, Orders & Cart) -->
+      <!-- Direct Actions (Profile, Orders & Cart) -->
       <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="openStartupLanguagePopup()" class="inline-flex items-center px-2.5 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold rounded-full transition whitespace-nowrap">
-          <i class="fa-solid fa-language text-pink-600 mr-1"></i>
-          <span data-i18n="btn_change_lang">Change Language</span>
-        </button>
-
         <div class="live-profile-widget">
             <a href="account.html" id="home-profile-card" class="inline-flex items-center bg-[#f9fafb] hover:bg-stone-100 px-2.5 py-1.5 rounded-full border border-stone-200 shadow-sm text-stone-700 text-xs font-semibold whitespace-nowrap">
                 <div style="width: 20px; height: 20px;" class="bg-stone-600 text-white rounded-full flex items-center justify-center font-bold mr-1.5 text-[10px]" id="home-user-logo">
@@ -405,36 +400,6 @@
     </div>
   </div>
 
-  <!-- Custom Startup Language Choice Pop-up (Shows for everyone at start) -->
-  <div id="startupLanguagePopup" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:99998; justify-content:center; align-items:center; padding:16px;">
-    <div style="background:#ffffff; border-radius:22px; width:100%; max-width:380px; padding:24px; box-shadow:0 22px 40px rgba(0,0,0,0.22); text-align:center; font-family:'Plus Jakarta Sans', sans-serif; animation:popScale 0.2s ease-out;">
-      <div style="width:52px; height:52px; margin:0 auto 12px; border-radius:50%; background:#fce7f3; color:#db2777; display:flex; align-items:center; justify-content:center; font-size:22px;">
-        <i class="fa-solid fa-language"></i>
-      </div>
-      <h3 style="margin:0 0 6px; font-size:19px; font-weight:700; color:#1c1917;">Choose Language / भाषा चुनें</h3>
-      <p style="margin:0 0 18px; font-size:13px; color:#57534e; line-height:1.45;">
-        Select your preferred language to continue shopping<br>
-        <span style="color:#78716c;">आगे बढ़ने के लिए अपनी भाषा चुनें</span>
-      </p>
-
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <button type="button" onclick="selectStartupLanguage('en')" style="width:100%; padding:12px 16px; border:1px solid #e7e5e4; background:#fdf8f6; color:#1c1917; border-radius:14px; font-size:14px; font-weight:700; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
-          <span>English</span>
-          <span style="font-size:11px; color:#db2777; font-weight:700;">EN</span>
-        </button>
-
-        <button type="button" onclick="selectStartupLanguage('hi')" style="width:100%; padding:12px 16px; border:1px solid #e7e5e4; background:#fdf8f6; color:#1c1917; border-radius:14px; font-size:14px; font-weight:700; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
-          <span>हिन्दी (Hindi)</span>
-          <span style="font-size:11px; color:#db2777; font-weight:700;">HI</span>
-        </button>
-      </div>
-
-      <button type="button" onclick="closeStartupLanguagePopup()" style="margin-top:14px; background:none; border:none; color:#78716c; font-size:12px; font-weight:600; cursor:pointer; text-decoration:underline;">
-        Continue
-      </button>
-    </div>
-  </div>
-
   <!-- Custom Smooth White Alert & Confirm Modal -->
   <div id="customPopupOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(3px); z-index:99999; justify-content:center; align-items:center; padding:16px;">
     <div style="background:#ffffff; border-radius:20px; width:100%; max-width:360px; padding:24px; box-shadow:0 20px 35px rgba(0,0,0,0.18); text-align:center; font-family:'Plus Jakarta Sans', sans-serif; animation:popScale 0.2s ease-out;">
@@ -455,41 +420,19 @@
     }
   </style>
 
-  <!-- Central Language Gate & Translation Script -->
-  <script src="lang.js"></script>
+  <!-- Language Gate Script -->
+  <script src="lang-gate.js"></script>
 
   <script>
-    window.openStartupLanguagePopup = function() {
-      const popup = document.getElementById("startupLanguagePopup");
-      if (popup) popup.style.display = "flex";
-    };
-
-    window.closeStartupLanguagePopup = function() {
-      const popup = document.getElementById("startupLanguagePopup");
-      if (popup) popup.style.display = "none";
-    };
-
-    window.selectStartupLanguage = function(langCode) {
-      document.documentElement.lang = langCode;
-
-      if (typeof window.setSiteLanguage === "function") {
-        window.setSiteLanguage(langCode);
-      } else if (typeof window.changeLanguage === "function") {
-        window.changeLanguage(langCode);
+    // Har kisi ke liye starting mein language gate popup open karein (bina layout ya header button badle)
+    window.addEventListener("DOMContentLoaded", function () {
+      if (typeof window.openLanguageGate === "function") {
+        setTimeout(function () {
+          if (!document.getElementById("lang-gate-backdrop")) {
+            window.openLanguageGate();
+          }
+        }, 100);
       }
-
-      if (typeof window.applySiteTranslations === "function") {
-        window.applySiteTranslations(document);
-      }
-
-      window.dispatchEvent(new CustomEvent("siteLanguageChanged", { detail: { lang: langCode } }));
-      window.closeStartupLanguagePopup();
-    };
-
-    document.addEventListener("DOMContentLoaded", function() {
-      setTimeout(function() {
-        window.openStartupLanguagePopup();
-      }, 150);
     });
   </script>
 
