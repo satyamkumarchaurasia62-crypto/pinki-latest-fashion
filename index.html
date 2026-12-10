@@ -54,31 +54,36 @@
         <span class="font-serif text-xl sm:text-3xl font-bold tracking-tight text-stone-800 truncate">
           Pinki <span class="text-boutique-800 italic font-medium">Latest Fashions</span>
         </span>
-        <span class="text-[9px] sm:text-[10px] tracking-[0.15em] uppercase text-stone-500 font-semibold truncate">
+        <span class="text-[9px] sm:text-[10px] tracking-[0.15em] uppercase text-stone-500 font-semibold truncate" data-i18n="header_tagline">
           Ready-to-Wear Ladies Designer Clothes
         </span>
       </a>
 
-      <!-- Direct Actions (Profile, Orders & Cart) -->
+      <!-- Direct Actions (Language, Profile, Orders & Cart) -->
       <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="if (typeof window.openLanguageGate === 'function') window.openLanguageGate();" class="inline-flex items-center px-2.5 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold rounded-full transition whitespace-nowrap">
+          <i class="fa-solid fa-language text-pink-600 mr-1"></i>
+          <span data-i18n="btn_change_lang">Change Language</span>
+        </button>
+
         <div class="live-profile-widget">
             <a href="account.html" id="home-profile-card" class="inline-flex items-center bg-[#f9fafb] hover:bg-stone-100 px-2.5 py-1.5 rounded-full border border-stone-200 shadow-sm text-stone-700 text-xs font-semibold whitespace-nowrap">
                 <div style="width: 20px; height: 20px;" class="bg-stone-600 text-white rounded-full flex items-center justify-center font-bold mr-1.5 text-[10px]" id="home-user-logo">
                     <i class="fa-solid fa-user text-[10px]"></i>
                 </div>
-                <span id="home-user-text" class="max-w-[70px] sm:max-w-none truncate">Account</span>
+                <span id="home-user-text" class="max-w-[70px] sm:max-w-none truncate" data-i18n="nav_account">Account</span>
             </a>
         </div>
 
         <!-- My Orders Button -->
         <a href="orders.html" id="my-orders-btn" class="hidden inline-flex items-center px-2.5 py-1.5 bg-stone-100 text-stone-700 text-xs font-semibold rounded-full hover:bg-stone-200 transition whitespace-nowrap">
-            <i class="fa-solid fa-box mr-1"></i> <span class="hidden sm:inline">Orders</span>
+            <i class="fa-solid fa-box mr-1"></i> <span class="hidden sm:inline" data-i18n="nav_orders">Orders</span>
         </a>
 
         <!-- Floating/Header Cart Button -->
         <button onclick="openCartModal()" class="relative inline-flex items-center px-3 py-1.5 bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold rounded-full shadow-sm transition whitespace-nowrap">
             <i class="fa-solid fa-cart-shopping mr-1.5"></i>
-            <span>Cart</span>
+            <span data-i18n="nav_cart">Cart</span>
             <span id="cart-badge-count" class="ml-1.5 bg-white text-pink-700 font-extrabold px-1.5 py-0.2 rounded-full text-[11px]">0</span>
         </button>
       </div>
@@ -90,14 +95,14 @@
     <div class="max-w-5xl mx-auto px-4 text-center space-y-4">
       <div class="inline-flex items-center gap-2 bg-rose-50 border border-rose-200/60 text-boutique-800 text-xs font-semibold px-3.5 py-1.5 rounded-full uppercase tracking-wider">
         <i class="fa-solid fa-sparkles text-xs"></i>
-        New Festive & Wedding Arrivals
+        <span data-i18n="hero_badge">New Festive & Wedding Arrivals</span>
       </div>
       
-      <h1 class="font-serif text-3xl sm:text-5xl font-bold text-stone-900 tracking-tight leading-tight">
-        Handcrafted Ready Fashion Clothes & <br class="hidden sm:inline"/><span class="italic font-normal text-boutique-800">Premium Ladies Outfits</span>
+      <h1 class="font-serif text-3xl sm:text-5xl font-bold text-stone-900 tracking-tight leading-tight" data-i18n="hero_title">
+        Handcrafted Ready Fashion Clothes & Premium Ladies Outfits
       </h1>
       
-      <p class="text-stone-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+      <p class="text-stone-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed" data-i18n="hero_subtitle">
         Add single or multiple outfits to your cart, apply your promo code or exchange credit at checkout, and pay via Cash on Delivery or Instant UPI.
       </p>
     </div>
@@ -107,8 +112,8 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow w-full">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-stone-200 pb-4 mb-8 gap-2">
       <div>
-        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900">Curated Ethnic Collection</h2>
-        <p class="text-xs sm:text-sm text-stone-500 mt-1">Select your size & quantity, then add to your shopping cart</p>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900" data-i18n="catalog_heading">Curated Ethnic Collection</h2>
+        <p class="text-xs sm:text-sm text-stone-500 mt-1" data-i18n="catalog_sub">Select your size & quantity, then add to your shopping cart</p>
       </div>
       <div id="catalog-count" class="text-xs font-semibold text-stone-500">
         Exclusive Readymade Outfits
@@ -128,11 +133,11 @@
           <div class="w-10 h-10 rounded-full bg-rose-100 text-boutique-800 flex items-center justify-center">
             <i class="fa-solid fa-location-dot text-base"></i>
           </div>
-          <h3 class="font-bold text-stone-900 text-base">Pinki Latest Fashions</h3>
+          <h3 class="font-bold text-stone-900 text-base" data-i18n="brand_name">Pinki Latest Fashions</h3>
           <p class="text-stone-600 text-xs leading-relaxed">
             Omicron-1,EWS Apartment, Lal Building, Block-C 193, Gautam Buddha Nagar, Uttar Pradesh
           </p>
-          <span class="inline-block text-[11px] text-stone-500 font-semibold bg-stone-200/60 px-2 py-0.5 rounded">
+          <span class="inline-block text-[11px] text-stone-500 font-semibold bg-stone-200/60 px-2 py-0.5 rounded" data-i18n="store_hours">
             Open Monday - Sunday (10 AM - 5 PM)
           </span>
         </div>
@@ -141,13 +146,13 @@
           <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
             <i class="fa-solid fa-phone text-base"></i>
           </div>
-          <h3 class="font-bold text-stone-900 text-base">Call & WhatsApp Order</h3>
+          <h3 class="font-bold text-stone-900 text-base" data-i18n="call_whatsapp_title">Call & WhatsApp Order</h3>
           <div class="space-y-1">
             <a href="tel:8130748293" class="text-stone-900 font-bold hover:text-boutique-800 text-base block transition">
               +91 8130748293
             </a>
             <a href="https://wa.me/918130748293?text=Hello%20Pinki%20Latest%20Fashion" target="_blank" class="text-xs text-emerald-700 font-semibold hover:underline inline-flex items-center gap-1">
-              <i class="fa-brands fa-whatsapp"></i> Chat directly on WhatsApp
+              <i class="fa-brands fa-whatsapp"></i> <span data-i18n="whatsapp_chat">Chat directly on WhatsApp</span>
             </a>
           </div>
         </div>
@@ -156,11 +161,11 @@
           <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center">
             <i class="fa-solid fa-shield-halved text-base"></i>
           </div>
-          <h3 class="font-bold text-stone-900 text-base">Safe Shopping Guarantee</h3>
+          <h3 class="font-bold text-stone-900 text-base" data-i18n="safe_shopping_title">Safe Shopping Guarantee</h3>
           <ul class="text-stone-600 text-xs space-y-2">
-            <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-600 text-xs"></i><span>100% Ready-to-wear with inner lining</span></li>
-            <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-600 text-xs"></i><span>Online UPI & Cash on Delivery</span></li>
-            <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-600 text-xs"></i><span>Pan-India Doorstep Delivery</span></li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-600 text-xs"></i><span data-i18n="guarantee_1">100% Ready-to-wear with inner lining</span></li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-600 text-xs"></i><span data-i18n="guarantee_2">Online UPI & Cash on Delivery</span></li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-600 text-xs"></i><span data-i18n="guarantee_3">Pan-India Doorstep Delivery</span></li>
           </ul>
         </div>
       </div>
@@ -170,7 +175,7 @@
   <!-- Clean Footer -->
   <footer class="bg-stone-950 text-stone-400 py-8 text-xs text-center border-t border-stone-800">
     <div class="max-w-7xl mx-auto px-4 space-y-4">
-      <div class="font-serif text-lg text-white font-bold tracking-tight">Pinki Latest Fashions</div>
+      <div class="font-serif text-lg text-white font-bold tracking-tight" data-i18n="brand_name">Pinki Latest Fashions</div>
       
       <!-- Social Media Buttons -->
       <div class="flex justify-center gap-3 flex-wrap pt-1">
@@ -186,17 +191,17 @@
       </div>
 
       <p class="text-stone-500 pt-2">Omicron-1, Lal Building, Block-C 193, Gautam Buddha Nagar, Uttar Pradesh | Helpline: +91 8130748293</p>
-      <p class="text-[11px] text-stone-600 pt-1">© 2026 Pinki Latest Fashions. All rights reserved.</p>
+      <p class="text-[11px] text-stone-600 pt-1" data-i18n="footer_copyright">© 2026 Pinki Latest Fashions. All rights reserved.</p>
     </div>
     <a href="about.html" class="inline-flex items-center px-4 py-2 mt-4 bg-transparent border border-white text-white text-sm font-serif font-bold rounded-full hover:bg-white hover:text-stone-900 transition whitespace-nowrap">
-      <i class="fa-solid fa-circle-info mr-1.5 text-xs"></i> About Us / हमारे बारे में
+      <i class="fa-solid fa-circle-info mr-1.5 text-xs"></i> <span data-i18n="btn_about_us">About Us</span>
     </a>
   </footer>
 
   <!-- FULLSCREEN IMAGE PREVIEW MODAL -->
   <div id="productZoomModal" onclick="closeProductZoom()" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 cursor-zoom-out">
     <div class="relative max-w-xl w-full flex flex-col items-center">
-      <button onclick="closeProductZoom()" class="self-end mb-2 bg-white text-stone-900 px-3 py-1 rounded-full text-xs font-bold shadow">✕ Close</button>
+      <button onclick="closeProductZoom()" class="self-end mb-2 bg-white text-stone-900 px-3 py-1 rounded-full text-xs font-bold shadow" data-i18n="btn_close">✕ Close</button>
       <img id="productZoomImg" src="" alt="Outfit Preview" class="max-h-[82vh] w-auto rounded-2xl border-2 border-white shadow-2xl object-contain bg-white">
     </div>
   </div>
@@ -207,15 +212,15 @@
       
       <div class="flex justify-between items-center border-b pb-3">
         <h3 class="text-lg font-bold text-stone-800 flex items-center gap-2">
-          <i class="fa-solid fa-bag-shopping text-pink-600"></i> Your Shopping Cart
+          <i class="fa-solid fa-bag-shopping text-pink-600"></i> <span data-i18n="cart_title">Your Shopping Cart</span>
         </h3>
         <button onclick="closeCartModal()" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
       </div>
 
       <div id="empty-cart-view" class="hidden text-center py-10 space-y-3">
         <i class="fa-solid fa-cart-arrow-down text-4xl text-stone-300"></i>
-        <p class="text-sm font-semibold text-stone-600">Your cart is currently empty.</p>
-        <button onclick="closeCartModal()" class="px-5 py-2 bg-pink-600 text-white text-xs font-bold rounded-xl hover:bg-pink-700">Continue Shopping</button>
+        <p class="text-sm font-semibold text-stone-600" data-i18n="cart_empty">Your cart is currently empty.</p>
+        <button onclick="closeCartModal()" class="px-5 py-2 bg-pink-600 text-white text-xs font-bold rounded-xl hover:bg-pink-700" data-i18n="btn_continue_shopping">Continue Shopping</button>
       </div>
 
       <div id="filled-cart-view" class="space-y-4">
@@ -223,28 +228,28 @@
 
         <!-- Promo / Coupon Code Box -->
         <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-1.5">
-          <label class="block text-xs font-bold text-stone-700">Have a Promo / Coupon Code?</label>
+          <label class="block text-xs font-bold text-stone-700" data-i18n="label_coupon">Have a Promo / Coupon Code?</label>
           <div class="flex gap-2">
-            <input type="text" id="cart-coupon-input" placeholder="Enter coupon code (e.g. PINKI100)" class="w-full text-xs uppercase border border-stone-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-pink-500">
-            <button type="button" onclick="applyCartCoupon()" class="px-4 py-2 bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold rounded-lg shrink-0 transition">
+            <input type="text" id="cart-coupon-input" placeholder="Enter coupon code (e.g. PINKI100)" data-i18n-placeholder="ph_coupon" class="w-full text-xs uppercase border border-stone-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-pink-500">
+            <button type="button" onclick="applyCartCoupon()" class="px-4 py-2 bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold rounded-lg shrink-0 transition" data-i18n="btn_apply">
               Apply
             </button>
           </div>
           <div id="cart-coupon-msg" class="text-[11px] font-medium"></div>
         </div>
 
-        <!-- 👉 OPTIONAL EXCHANGE ORDER ID ADJUSTMENT BOX -->
+        <!-- OPTIONAL EXCHANGE ORDER ID ADJUSTMENT BOX -->
         <div class="bg-purple-50/80 border border-purple-200 rounded-xl p-3 space-y-2">
           <label class="flex items-center gap-2 text-xs font-bold text-purple-900 cursor-pointer select-none">
             <input type="checkbox" id="exchange-credit-checkbox" onchange="toggleExchangeCreditBox()" class="w-4 h-4 text-purple-600 rounded border-purple-300">
-            <span><i class="fa-solid fa-arrows-rotate mr-1"></i> Apply Approved Exchange Order ID (Optional)</span>
+            <span><i class="fa-solid fa-arrows-rotate mr-1"></i> <span data-i18n="label_exchange_credit">Apply Approved Exchange Order ID (Optional)</span></span>
           </label>
           
           <div id="exchange-credit-input-container" class="hidden space-y-1.5 pt-1">
-            <p class="text-[11px] text-purple-700">Enter your approved Exchange Order ID (e.g. ORD-123456) to deduct its paid amount (incl. GST). Valid for one-time use only.</p>
+            <p class="text-[11px] text-purple-700" data-i18n="hint_exchange_credit">Enter your approved Exchange Order ID (e.g. ORD-123456) to deduct its paid amount (incl. GST). Valid for one-time use only.</p>
             <div class="flex gap-2">
               <input type="text" id="cart-exchange-order-input" placeholder="Enter Exchange Order ID (ORD-XXXXXX)" class="w-full text-xs uppercase border border-purple-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-purple-600 font-mono">
-              <button type="button" onclick="applyExchangeOrderCredit()" class="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold rounded-lg shrink-0 transition">
+              <button type="button" onclick="applyExchangeOrderCredit()" class="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold rounded-lg shrink-0 transition" data-i18n="btn_verify_id">
                 Verify ID
               </button>
             </div>
@@ -255,24 +260,24 @@
         <!-- Bill Summary -->
         <div class="bg-pink-50/60 border border-pink-100 rounded-xl p-3.5 space-y-2 text-xs">
           <div class="flex justify-between text-stone-600">
-            <span>Total Outfits (<span id="bill-total-qty">0</span> pcs):</span>
+            <span><span data-i18n="bill_total_outfits">Total Outfits</span> (<span id="bill-total-qty">0</span> <span data-i18n="unit_pcs">pcs</span>):</span>
             <span id="bill-subtotal" class="font-semibold text-stone-800">₹0</span>
           </div>
           <div class="flex justify-between text-stone-600">
-            <span>Delivery Charges:</span>
+            <span data-i18n="bill_delivery">Delivery Charges:</span>
             <span id="bill-delivery" class="font-semibold text-stone-800">₹0</span>
           </div>
           <div id="delivery-free-hint" class="text-[11px] text-emerald-700 font-medium"></div>
           <div id="bill-discount-row" class="hidden flex justify-between text-emerald-700 font-bold">
-            <span>Coupon Discount (<span id="bill-coupon-name"></span>):</span>
+            <span><span data-i18n="bill_coupon_discount">Coupon Discount</span> (<span id="bill-coupon-name"></span>):</span>
             <span id="bill-discount">-₹0</span>
           </div>
           <div id="bill-exchange-row" class="hidden flex justify-between text-purple-700 font-bold">
-            <span>Exchange Credit (<span id="bill-exchange-id"></span>):</span>
+            <span><span data-i18n="bill_exchange_credit">Exchange Credit</span> (<span id="bill-exchange-id"></span>):</span>
             <span id="bill-exchange-amount">-₹0</span>
           </div>
           <div class="border-t border-pink-200 pt-2 flex justify-between text-sm font-extrabold text-stone-900">
-            <span>Grand Total Payable:</span>
+            <span data-i18n="bill_grand_total">Grand Total Payable:</span>
             <span id="bill-grand-total" class="text-pink-600 text-base">₹0</span>
           </div>
         </div>
@@ -280,39 +285,39 @@
         <!-- Return, Refund & Unboxing Policy Agreement Box -->
         <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3 text-xs">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-stone-900">📜 Return, Refund & Cancellation Policy</span>
-            <a href="privacy.html" target="_blank" class="text-pink-600 font-bold underline hover:text-pink-700">
+            <span class="font-bold text-stone-900" data-i18n="policy_box_title">📜 Return, Refund & Cancellation Policy</span>
+            <a href="privacy.html" target="_blank" class="text-pink-600 font-bold underline hover:text-pink-700" data-i18n="link_view_rules">
               View Rules ↗
             </a>
           </div>
           
           <div class="flex items-start gap-2.5">
             <input type="checkbox" id="policy-agree-checkbox" class="mt-0.5 w-4 h-4 text-pink-600 rounded border-stone-300 focus:ring-pink-500 cursor-pointer">
-            <label for="policy-agree-checkbox" class="text-stone-700 leading-relaxed cursor-pointer font-medium">
-              मैंने रिटर्न, रिफंड, कैंसिलेशन और <span class="font-bold text-stone-900">अनबॉक्सिंग वीडियो (Unboxing Video)</span> के नियम पढ़ लिए हैं और मैं इनसे सहमत हूँ। (बिना वीडियो के डैमेज/रिटर्न मान्य नहीं होगा)।
+            <label for="policy-agree-checkbox" class="text-stone-700 leading-relaxed cursor-pointer font-medium" data-i18n="policy_agree_text">
+              मैंने रिटर्न, रिफंड, कैंसिलेशन और अनबॉक्सिंग वीडियो (Unboxing Video) के नियम पढ़ लिए हैं और मैं इनसे सहमत हूँ। (बिना वीडियो के डैमेज/रिटर्न मान्य नहीं होगा)।
             </label>
           </div>
         </div>
 
         <div class="space-y-1.5 text-xs">
-          <div class="font-bold text-stone-700">Select Payment Method:</div>
+          <div class="font-bold text-stone-700" data-i18n="label_payment_method">Select Payment Method:</div>
           <div class="grid grid-cols-2 gap-2">
             <label class="flex items-center gap-2 border border-stone-200 rounded-xl p-2.5 cursor-pointer hover:bg-stone-50">
               <input type="radio" name="cart-payment-mode" value="COD" checked onchange="updateCheckoutButtonText()">
-              <span class="font-semibold text-stone-700">Cash on Delivery</span>
+              <span class="font-semibold text-stone-700" data-i18n="pay_cod">Cash on Delivery</span>
             </label>
             <label class="flex items-center gap-2 border border-stone-200 rounded-xl p-2.5 cursor-pointer hover:bg-stone-50">
               <input type="radio" name="cart-payment-mode" value="Online UPI" onchange="updateCheckoutButtonText()">
-              <span class="font-semibold text-stone-700">Online UPI</span>
+              <span class="font-semibold text-stone-700" data-i18n="pay_upi">Online UPI</span>
             </label>
           </div>
         </div>
 
         <div class="flex gap-2.5 pt-2">
-          <button onclick="closeCartModal()" class="w-1/3 py-2.5 bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold rounded-xl text-xs transition">
+          <button onclick="closeCartModal()" class="w-1/3 py-2.5 bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold rounded-xl text-xs transition" data-i18n="btn_add_more">
             + Add More
           </button>
-          <button id="checkout-submit-btn" onclick="checkoutCart()" class="w-2/3 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl text-sm shadow transition">
+          <button id="checkout-submit-btn" onclick="checkoutCart()" class="w-2/3 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl text-sm shadow transition" data-i18n="btn_place_order">
             Place Order
           </button>
         </div>
@@ -326,13 +331,13 @@
       
       <div class="flex justify-between items-center border-b pb-3">
         <h3 class="text-base sm:text-lg font-bold text-stone-900 flex items-center gap-2">
-          <i class="fa-solid fa-shield-halved text-emerald-600"></i> Complete UPI Payment
+          <i class="fa-solid fa-shield-halved text-emerald-600"></i> <span data-i18n="upi_modal_title">Complete UPI Payment</span>
         </h3>
         <button onclick="closeUpiPaymentModal()" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
       </div>
 
       <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-2.5 text-center">
-        <div class="text-xs font-bold text-emerald-900">Step 1: Pay Amount to Store UPI / QR</div>
+        <div class="text-xs font-bold text-emerald-900" data-i18n="upi_step_1">Step 1: Pay Amount to Store UPI / QR</div>
         <div class="text-2xl font-extrabold text-pink-600" id="upi-modal-amount">₹0</div>
         
         <div class="flex justify-center my-2">
@@ -341,48 +346,48 @@
 
         <div class="bg-white border border-emerald-300 rounded-lg py-1.5 px-3 inline-flex items-center gap-2">
           <span class="font-mono font-bold text-xs text-stone-800">paytm.s3e76cq@pty</span>
-          <button type="button" onclick="copyStoreUpiId()" class="text-[11px] font-bold text-emerald-700 hover:underline">Copy UPI</button>
+          <button type="button" onclick="copyStoreUpiId()" class="text-[11px] font-bold text-emerald-700 hover:underline" data-i18n="btn_copy_upi">Copy UPI</button>
         </div>
 
         <div class="bg-white p-2.5 rounded-lg border border-emerald-200 text-left text-xs space-y-1 text-stone-700">
-          <div class="font-bold text-stone-900">Direct Bank Transfer Also Available:</div>
+          <div class="font-bold text-stone-900" data-i18n="bank_transfer_title">Direct Bank Transfer Also Available:</div>
           <div><strong>A/c No:</strong> 2747311708</div>
           <div><strong>IFSC Code:</strong> KKBK0005028</div>
         </div>
 
         <div>
           <button type="button" onclick="openUpiAppForPendingOrder()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-mobile-screen-button"></i> Open UPI App (GPay / PhonePe / Paytm)
+            <i class="fa-solid fa-mobile-screen-button"></i> <span data-i18n="btn_open_upi_app">Open UPI App (GPay / PhonePe / Paytm)</span>
           </button>
         </div>
       </div>
 
       <div class="space-y-3 text-xs">
-        <div class="font-bold text-stone-800 border-b pb-1">
+        <div class="font-bold text-stone-800 border-b pb-1" data-i18n="upi_step_2">
           Step 2: Submit Payment Proof (Both Mandatory to Confirm Order)
         </div>
 
         <div>
-          <label class="block font-bold text-stone-700 mb-1">1. 12-Digit UPI Transaction ID / UTR Number *</label>
+          <label class="block font-bold text-stone-700 mb-1" data-i18n="label_utr">1. 12-Digit UPI Transaction ID / UTR Number *</label>
           <input type="text" id="upi-modal-utr" maxlength="12" oninput="this.value = this.value.replace(/\D/g, '')" placeholder="Enter 12-digit UTR No. (e.g. 412345678901)" class="w-full font-mono text-xs font-bold border border-stone-300 rounded-xl px-3 py-2.5 bg-stone-50 focus:bg-white focus:border-pink-600 outline-none">
         </div>
 
         <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-2 text-center">
-          <label class="block font-bold text-stone-700 text-left">2. Upload Payment Success Screenshot *</label>
+          <label class="block font-bold text-stone-700 text-left" data-i18n="label_screenshot">2. Upload Payment Success Screenshot *</label>
           <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold rounded-xl transition">
-            <i class="fa-solid fa-image"></i> Select Payment Screenshot
+            <i class="fa-solid fa-image"></i> <span data-i18n="btn_select_screenshot">Select Payment Screenshot</span>
             <input type="file" id="upi-screenshot-file" accept="image/*" onchange="handleUpiScreenshotUpload(event)" class="hidden">
           </label>
           <img id="upi-screenshot-preview" src="" alt="Payment Screenshot Preview" class="hidden mx-auto max-h-40 rounded-xl border border-stone-300 shadow-sm object-contain bg-white">
-          <div id="upi-screenshot-status" class="text-[11px] font-semibold text-stone-500">No screenshot selected yet</div>
+          <div id="upi-screenshot-status" class="text-[11px] font-semibold text-stone-500" data-i18n="status_no_screenshot">No screenshot selected yet</div>
         </div>
       </div>
 
       <div class="flex gap-2 pt-2 border-t">
-        <button type="button" onclick="closeUpiPaymentModal()" class="w-1/3 py-2.5 bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold rounded-xl text-xs">
+        <button type="button" onclick="closeUpiPaymentModal()" class="w-1/3 py-2.5 bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold rounded-xl text-xs" data-i18n="btn_cancel">
           Cancel
         </button>
-        <button type="button" id="upi-final-confirm-btn" onclick="confirmAndCreateUpiOrder()" class="w-2/3 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl text-xs sm:text-sm shadow transition">
+        <button type="button" id="upi-final-confirm-btn" onclick="confirmAndCreateUpiOrder()" class="w-2/3 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl text-xs sm:text-sm shadow transition" data-i18n="btn_verify_confirm_order">
           Verify & Confirm Order
         </button>
       </div>
@@ -393,7 +398,7 @@
   <div id="viewReviewsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:9999;">
     <div style="background:#fff; padding:20px; border-radius:14px; width:90%; max-width:400px; max-height:80vh; overflow-y:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding-bottom:8px;">
-        <h3 style="margin:0; font-size:16px; font-weight:bold;">Customer Reviews</h3>
+        <h3 style="margin:0; font-size:16px; font-weight:bold;" data-i18n="reviews_modal_title">Customer Reviews</h3>
         <button onclick="document.getElementById('viewReviewsModal').style.display='none'" style="border:none; background:none; font-size:18px; cursor:pointer;">✕</button>
       </div>
       <div id="publicReviewsList"></div>
@@ -407,8 +412,8 @@
       <h3 id="customPopupTitle" style="margin:0 0 8px; font-size:18px; font-weight:700; color:#1c1917;">Notice</h3>
       <p id="customPopupMessage" style="margin:0 0 20px; font-size:14px; color:#57534e; line-height:1.5; white-space:pre-line;"></p>
       <div id="customPopupButtons" style="display:flex; gap:10px; justify-content:center;">
-        <button id="customPopupCancelBtn" style="display:none; flex:1; padding:10px 16px; border:1px solid #d6d3d1; background:#f5f5f4; color:#44403c; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer;">Cancel</button>
-        <button id="customPopupOkBtn" style="flex:1; padding:10px 16px; border:none; background:#db2777; color:#ffffff; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; box-shadow:0 4px 12px rgba(219,39,119,0.25);">OK</button>
+        <button id="customPopupCancelBtn" style="display:none; flex:1; padding:10px 16px; border:1px solid #d6d3d1; background:#f5f5f4; color:#44403c; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer;" data-i18n="btn_cancel">Cancel</button>
+        <button id="customPopupOkBtn" style="flex:1; padding:10px 16px; border:none; background:#db2777; color:#ffffff; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; box-shadow:0 4px 12px rgba(219,39,119,0.25);" data-i18n="btn_ok">OK</button>
       </div>
     </div>
   </div>
@@ -419,6 +424,9 @@
       to { transform: scale(1); opacity: 1; }
     }
   </style>
+
+  <!-- Central Language Gate & Translation Script -->
+  <script src="lang.js"></script>
 
   <!-- 1. Firebase Scripts -->
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
@@ -445,12 +453,25 @@
 
   <!-- 3. UI Helpers, Stock Sync & Cart Engine -->
   <script>
-    window.showAlert = function(message, title = "Pinki Latest Fashion", type = "info") {
+    function tText(key, fallback = "") {
+      if (typeof window.getSiteText === "function") {
+        return window.getSiteText(key, fallback);
+      }
+      return fallback || key;
+    }
+
+    window.showAlert = function(messageOrKey, title = "Pinki Latest Fashion", type = "info", fallbackMessage = "") {
+      if (typeof window.showSitePopup === "function") {
+        const hasKey = !fallbackMessage && /^[a-zA-Z0-9_]+$/.test(messageOrKey);
+        const textToShow = hasKey ? messageOrKey : (fallbackMessage || messageOrKey);
+        return window.showSitePopup(textToShow, type);
+      }
+
       return new Promise((resolve) => {
         const overlay = document.getElementById("customPopupOverlay");
         const icon = document.getElementById("customPopupIcon");
         document.getElementById("customPopupTitle").innerText = title;
-        document.getElementById("customPopupMessage").innerText = message;
+        document.getElementById("customPopupMessage").innerText = fallbackMessage || messageOrKey;
         
         if (type === "error") {
           icon.style.background = "#fee2e2"; icon.style.color = "#dc2626"; icon.innerText = "✕";
@@ -462,7 +483,7 @@
 
         document.getElementById("customPopupCancelBtn").style.display = "none";
         const okBtn = document.getElementById("customPopupOkBtn");
-        okBtn.innerText = "OK";
+        okBtn.innerText = tText("btn_ok", "OK");
         overlay.style.display = "flex";
 
         okBtn.onclick = () => {
@@ -484,7 +505,8 @@
         const cancelBtn = document.getElementById("customPopupCancelBtn");
         const okBtn = document.getElementById("customPopupOkBtn");
         cancelBtn.style.display = "block";
-        okBtn.innerText = "Confirm";
+        cancelBtn.innerText = tText("btn_cancel", "Cancel");
+        okBtn.innerText = tText("btn_confirm", "Confirm");
         overlay.style.display = "flex";
 
         cancelBtn.onclick = () => {
@@ -530,19 +552,19 @@
       const avail = window.liveRemainingStock?.[String(productId)]?.[selectedSize];
 
       if (avail === undefined) {
-        badge.innerHTML = `<span class="text-emerald-600">✓ In Stock</span>`;
+        badge.innerHTML = `<span class="text-emerald-600">✓ ${tText("stock_in_stock", "In Stock")}</span>`;
         return;
       }
 
       if (avail <= 0) {
-        badge.innerHTML = `<span class="text-red-600 font-bold">✕ Out of Stock in ${selectedSize}</span>`;
+        badge.innerHTML = `<span class="text-red-600 font-bold">✕ ${tText("stock_out_of_stock", "Out of Stock")} (${selectedSize})</span>`;
         if (addCartBtn) { addCartBtn.disabled = true; addCartBtn.classList.add("opacity-50", "cursor-not-allowed"); }
         if (buyBtn) { buyBtn.disabled = true; buyBtn.classList.add("opacity-50", "cursor-not-allowed"); }
       } else {
         if (avail <= 3) {
-          badge.innerHTML = `<span class="text-amber-600 font-bold">⚡ Hurry! Only ${avail} left in ${selectedSize}</span>`;
+          badge.innerHTML = `<span class="text-amber-600 font-bold">⚡ ${tText("stock_hurry_left", "Hurry! Only")} ${avail} ${tText("stock_left", "left")} (${selectedSize})</span>`;
         } else {
-          badge.innerHTML = `<span class="text-emerald-600 font-semibold">✓ In Stock (${avail} available)</span>`;
+          badge.innerHTML = `<span class="text-emerald-600 font-semibold">✓ ${tText("stock_in_stock", "In Stock")} (${avail})</span>`;
         }
         if (addCartBtn) { addCartBtn.disabled = false; addCartBtn.classList.remove("opacity-50", "cursor-not-allowed"); }
         if (buyBtn) { buyBtn.disabled = false; buyBtn.classList.remove("opacity-50", "cursor-not-allowed"); }
@@ -551,7 +573,7 @@
 
     let shoppingCart = JSON.parse(localStorage.getItem("pinki_fashion_cart") || "[]");
     let activeCartCoupon = null;
-    let activeExchangeCredit = null; // Stores { orderId, docId, amount }
+    let activeExchangeCredit = null;
     let pendingUpiOrderPayload = null;
     let uploadedUpiScreenshotBase64 = "";
 
@@ -617,7 +639,7 @@
       if (openModalAfter) {
         openCartModal();
       } else {
-        await showAlert(`"${item.title}" (Size: ${selectedSize}) has been added to your cart!`, "Added to Cart", "success");
+        await showAlert(`"${item.title}" (${tText("label_size", "Size")}: ${selectedSize}) ${tText("msg_added_to_cart", "has been added to your cart!")}`, "Added to Cart", "success");
       }
       return true;
     }
@@ -627,6 +649,10 @@
     }
 
     document.addEventListener("DOMContentLoaded", function() { 
+      if (typeof window.applySiteTranslations === "function") {
+        window.applySiteTranslations(document);
+      }
+
       const loggedInUser = sessionStorage.getItem("currentLoggedInUser"); 
       if (loggedInUser) { 
         const user = JSON.parse(loggedInUser); 
@@ -640,7 +666,7 @@
       const gridContainer = document.getElementById("product-grid"); 
       if (gridContainer && typeof PRODUCTS !== 'undefined') { 
         const countEl = document.getElementById("catalog-count"); 
-        if (countEl) countEl.innerText = `${PRODUCTS.length} Exclusive Readymade Outfits`;
+        if (countEl) countEl.innerText = `${PRODUCTS.length} ${tText("catalog_count_suffix", "Exclusive Readymade Outfits")}`;
 
         gridContainer.innerHTML = "";
         PRODUCTS.forEach(product => {
@@ -666,25 +692,25 @@
               <div>
                 <div onclick="openProductZoom(${product.id})" class="relative pt-[125%] bg-stone-50 overflow-hidden cursor-zoom-in group">
                   <img id="main-img-${product.id}" src="${allPhotos[0]}" alt="${product.title}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                  ${discountPercent > 0 ? `<span class="absolute top-2.5 left-2.5 bg-rose-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow">${discountPercent}% OFF</span>` : ''}
+                  ${discountPercent > 0 ? `<span class="absolute top-2.5 left-2.5 bg-rose-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow">${discountPercent}% ${tText("badge_off", "OFF")}</span>` : ''}
                   ${thumbsHtml}
                 </div>
                 <div class="p-4">
                   <h3 class="font-serif font-bold text-stone-900 text-base line-clamp-1">${product.title}</h3>
-                  <p class="text-xs text-stone-500 mt-1">${product.desc || 'Premium Ready-made Collection'}</p>
+                  <p class="text-xs text-stone-500 mt-1">${product.desc || tText("default_product_desc", "Premium Ready-made Collection")}</p>
                   
                   <div class="public-rating-box mt-1.5" data-product-id="${product.id}"></div>
-                  <div id="stock-badge-${product.id}" class="mt-1.5 text-xs font-semibold text-stone-400">Checking stock...</div>
+                  <div id="stock-badge-${product.id}" class="mt-1.5 text-xs font-semibold text-stone-400">${tText("checking_stock", "Checking stock...")}</div>
 
                   <div class="flex items-start justify-between mt-3 gap-2">
                     <div class="flex flex-col">
                       <div class="flex items-baseline gap-1.5">
                         <span class="text-lg font-bold text-pink-600">₹${product.price}</span>${product.mrp && product.mrp > product.price ? `<span class="text-xs text-stone-400 line-through">₹${product.mrp}</span>` : ''}
                       </div>
-                      ${discountPercent > 0 ? `<span class="text-[11px] font-bold text-emerald-600">Save ₹${product.mrp - product.price} (${discountPercent}% OFF)</span>` : ''}
+                      ${discountPercent > 0 ? `<span class="text-[11px] font-bold text-emerald-600">${tText("label_save", "Save")} ₹${product.mrp - product.price} (${discountPercent}% ${tText("badge_off", "OFF")})</span>` : ''}
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                      <span class="text-xs text-stone-500">Size:</span>
+                      <span class="text-xs text-stone-500" data-i18n="label_size">Size</span>:
                       <select id="size-${product.id}" onchange="if(typeof refreshProductStockUI==='function') refreshProductStockUI(${product.id})" class="text-xs bg-stone-50 border border-stone-300 rounded px-2 py-1">
                         ${sizeOptions}
                       </select>
@@ -695,16 +721,16 @@
 
               <div class="p-4 pt-0 space-y-2.5">
                 <div class="flex items-center justify-between text-xs text-stone-600">
-                  <label>Quantity (Qty):</label>
+                  <label data-i18n="label_qty">Quantity (Qty):</label>
                   <input type="number" id="qty-${product.id}" value="1" min="1" max="10" class="w-16 border border-stone-300 rounded px-2 py-1 text-center bg-white">
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
                   <button type="button" id="add-cart-btn-${product.id}" onclick="addToCart(${product.id}, false)" class="w-full bg-stone-900 hover:bg-stone-800 text-white font-bold py-2.5 px-2 rounded-xl text-xs transition shadow flex items-center justify-center gap-1">
-                    <i class="fa-solid fa-cart-plus"></i> ADD TO CART
+                    <i class="fa-solid fa-cart-plus"></i> <span data-i18n="btn_add_to_cart">ADD TO CART</span>
                   </button>
                   <button type="button" id="buy-btn-${product.id}" onclick="buyNowNow(${product.id})" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-2.5 px-2 rounded-xl text-xs transition shadow flex items-center justify-center gap-1">
-                    <i class="fa-solid fa-bolt"></i> BUY NOW
+                    <i class="fa-solid fa-bolt"></i> <span data-i18n="btn_buy_now">BUY NOW</span>
                   </button>
                 </div>
               </div>
@@ -720,6 +746,32 @@
           loadPublicReviews();
         }
         updateCartBadge();
+        if (typeof window.applySiteTranslations === "function") {
+          window.applySiteTranslations(document);
+        }
+      }
+    });
+
+    window.addEventListener("siteLanguageChanged", function() {
+      if (typeof window.applySiteTranslations === "function") {
+        window.applySiteTranslations(document);
+      }
+      const countEl = document.getElementById("catalog-count");
+      if (countEl && typeof PRODUCTS !== "undefined") {
+        countEl.innerText = `${PRODUCTS.length} ${tText("catalog_count_suffix", "Exclusive Readymade Outfits")}`;
+      }
+      if (typeof PRODUCTS !== "undefined") {
+        PRODUCTS.forEach(p => {
+          if (typeof window.refreshProductStockUI === "function") {
+            window.refreshProductStockUI(p.id);
+          }
+        });
+      }
+      if (!document.getElementById("cartModal")?.classList.contains("hidden")) {
+        renderCartModal();
+      }
+      if (typeof loadPublicReviewsDirect === "function") {
+        loadPublicReviewsDirect();
       }
     });
 
@@ -741,7 +793,9 @@
         const freeLimit = 1499;
         return {
           fee: subtotal >= freeLimit ? 0 : 60,
-          hint: subtotal >= freeLimit ? "✓ Free Delivery unlocked on this order!" : `Add ₹${freeLimit - subtotal} more for FREE Delivery`
+          hint: subtotal >= freeLimit
+            ? tText("delivery_free_unlocked", "✓ Free Delivery unlocked on this order!")
+            : `${tText("delivery_add_prefix", "Add")} ₹${freeLimit - subtotal} ${tText("delivery_free_suffix", "more for FREE Delivery")}`
         };
       }
 
@@ -751,7 +805,9 @@
         const freeLimit = 999;
         return {
           fee: subtotal >= freeLimit ? 0 : 40,
-          hint: subtotal >= freeLimit ? "✓ Free Delivery unlocked on this order!" : `Add ₹${freeLimit - subtotal} more for FREE Delivery`
+          hint: subtotal >= freeLimit
+            ? tText("delivery_free_unlocked", "✓ Free Delivery unlocked on this order!")
+            : `${tText("delivery_add_prefix", "Add")} ₹${freeLimit - subtotal} ${tText("delivery_free_suffix", "more for FREE Delivery")}`
         };
       }
 
@@ -760,14 +816,18 @@
         const freeLimit = 1499;
         return {
           fee: subtotal >= freeLimit ? 0 : 60,
-          hint: subtotal >= freeLimit ? "✓ Free Delivery unlocked on this order!" : `Add ₹${freeLimit - subtotal} more for FREE Delivery`
+          hint: subtotal >= freeLimit
+            ? tText("delivery_free_unlocked", "✓ Free Delivery unlocked on this order!")
+            : `${tText("delivery_add_prefix", "Add")} ₹${freeLimit - subtotal} ${tText("delivery_free_suffix", "more for FREE Delivery")}`
         };
       }
 
       const freeLimit = 1999;
       return {
         fee: subtotal >= freeLimit ? 0 : 90,
-        hint: subtotal >= freeLimit ? "✓ Free Delivery unlocked on this order!" : `Add ₹${freeLimit - subtotal} more for FREE Delivery`
+        hint: subtotal >= freeLimit
+          ? tText("delivery_free_unlocked", "✓ Free Delivery unlocked on this order!")
+          : `${tText("delivery_add_prefix", "Add")} ₹${freeLimit - subtotal} ${tText("delivery_free_suffix", "more for FREE Delivery")}`
       };
     }
 
@@ -783,9 +843,9 @@
       if (!btn || !payElem) return;
 
       if (payElem.value === "COD") {
-        btn.innerText = "Place Order";
+        btn.innerText = tText("btn_place_order", "Place Order");
       } else {
-        btn.innerText = "Proceed to Pay & Place Order";
+        btn.innerText = tText("btn_proceed_pay", "Proceed to Pay & Place Order");
       }
     }
 
@@ -819,13 +879,15 @@
     function openCartModal() {
       renderCartModal();
       document.getElementById("cartModal").classList.remove("hidden");
+      if (typeof window.applySiteTranslations === "function") {
+        window.applySiteTranslations(document.getElementById("cartModal"));
+      }
     }
 
     function closeCartModal() {
       document.getElementById("cartModal").classList.add("hidden");
     }
 
-    // 👉 Toggle Optional Exchange Order ID Input Box
     function toggleExchangeCreditBox() {
       const isChecked = document.getElementById("exchange-credit-checkbox").checked;
       const box = document.getElementById("exchange-credit-input-container");
@@ -842,7 +904,6 @@
       }
     }
 
-    // 👉 Verify & Apply Exchange Order ID (One-time use, Exchange type only, Full amount incl. GST)
     async function applyExchangeOrderCredit() {
       const inputEl = document.getElementById("cart-exchange-order-input");
       const msgEl = document.getElementById("cart-exchange-msg");
@@ -866,7 +927,6 @@
       msgEl.innerHTML = `<span class="text-stone-500">Verifying Order ID...</span>`;
 
       try {
-        // Search by document ID or orderId field
         let targetDoc = null;
         const directDoc = await db.collection("orders").doc(orderIdInput).get();
         if (directDoc.exists) {
@@ -886,7 +946,6 @@
           return;
         }
 
-        // 1. Check Owner Match
         const dbEmail = (targetDoc.userEmail || targetDoc.email || "").trim().toLowerCase();
         if (dbEmail !== userEmail) {
           msgEl.innerHTML = `<span class="text-red-600">❌ यह Order ID आपके अकाउंट की नहीं है!</span>`;
@@ -895,7 +954,6 @@
           return;
         }
 
-        // 2. Check One-Time Usage Guard
         if (targetDoc.isExchangeCreditUsed === true) {
           msgEl.innerHTML = `<span class="text-red-600">❌ इस Order ID का एक्सचेंज बैलेंस पहले ही इस्तेमाल किया जा चुका है (एक बार ही मान्य)!</span>`;
           activeExchangeCredit = null;
@@ -903,7 +961,6 @@
           return;
         }
 
-        // 3. Check Strict Exchange Status (Must be Exchange Type & Approved/QC Passed)
         const reqType = (targetDoc.requestType || "").toLowerCase();
         const delStatus = (targetDoc.deliveryStatus || "").toLowerCase();
         const isExchangeOrder = reqType === "exchange" || delStatus.includes("exchange");
@@ -916,7 +973,6 @@
           return;
         }
 
-        // 4. Deduct Full Paid Amount (Including GST)
         const creditAmount = Number(targetDoc.totalAmount) || 0;
         if (creditAmount <= 0) {
           msgEl.innerHTML = `<span class="text-red-600">❌ इस Order ID पर कोई समायोज्य राशि नहीं है।</span>`;
@@ -969,7 +1025,7 @@
             <img src="${cItem.image}" class="w-12 h-14 object-cover rounded-lg border shrink-0">
             <div class="flex-grow min-w-0">
               <div class="text-xs font-bold text-stone-800 truncate">${cItem.title}</div>
-              <div class="text-[11px] text-stone-500">Size: <span class="font-semibold">${cItem.size}</span> | ₹${cItem.price} each</div>
+              <div class="text-[11px] text-stone-500">${tText("label_size", "Size")}: <span class="font-semibold">${cItem.size}</span> | ₹${cItem.price}</div>
               <div class="flex items-center gap-2 mt-1">
                 <button onclick="updateCartItemQty(${idx}, -1)" class="w-6 h-6 rounded bg-stone-200 hover:bg-stone-300 font-bold text-xs">-</button>
                 <span class="text-xs font-bold">${cItem.quantity}</span>
@@ -978,7 +1034,7 @@
             </div>
             <div class="text-right shrink-0 space-y-1">
               <div class="text-xs font-extrabold text-pink-600">₹${itemTotal}</div>
-              <button onclick="removeCartItem(${idx})" class="text-[11px] text-red-500 hover:underline">Remove</button>
+              <button onclick="removeCartItem(${idx})" class="text-[11px] text-red-500 hover:underline">${tText("btn_remove", "Remove")}</button>
             </div>
           </div>
         `;
@@ -1008,7 +1064,6 @@
         discountRow.classList.add("hidden");
       }
 
-      // Exchange Credit Deduction Display
       let exchangeDeduction = 0;
       const exchangeRow = document.getElementById("bill-exchange-row");
       if (activeExchangeCredit) {
@@ -1024,7 +1079,7 @@
       document.getElementById("bill-total-qty").innerText = totalQty;
       document.getElementById("bill-subtotal").innerText = `₹${subtotal}`;
       document.getElementById("bill-delivery").innerHTML = deliveryCharge === 0 
-        ? `<span class="text-emerald-600 font-bold">FREE</span>` 
+        ? `<span class="text-emerald-600 font-bold">${tText("label_free", "FREE")}</span>` 
         : `₹${deliveryCharge}`;
       document.getElementById("bill-grand-total").innerText = `₹${grandTotal}`;
       
@@ -1115,15 +1170,15 @@
 
         if (dType === "flat" || dType === "rupees") {
           finalDiscount = discountVal;
-          labelText = `₹${finalDiscount} फ्लैट छूट`;
+          labelText = `₹${finalDiscount} OFF`;
         } else {
           let rawPercentDiscount = Math.round((subtotal * discountVal) / 100);
           if (maxCapLimit > 0) {
             finalDiscount = Math.min(rawPercentDiscount, maxCapLimit);
-            labelText = `${discountVal}% छूट, अधिकतम ₹${maxCapLimit} तक`;
+            labelText = `${discountVal}% OFF (Max ₹${maxCapLimit})`;
           } else {
             finalDiscount = rawPercentDiscount;
-            labelText = `${discountVal}% छूट`;
+            labelText = `${discountVal}% OFF`;
           }
         }
 
@@ -1134,7 +1189,7 @@
           minProdPrice: minAllowedPrice
         };
 
-        msgEl.innerHTML = `<span class="text-emerald-600 font-bold">✓ कूपन '${activeCartCoupon.code}' लागू हो गया है (${labelText})!</span>`;
+        msgEl.innerHTML = `<span class="text-emerald-600 font-bold">✓ Coupon '${activeCartCoupon.code}' applied (${labelText})!</span>`;
         renderCartModal();
 
       } catch (err) {
@@ -1147,14 +1202,14 @@
 
       const isPolicyChecked = document.getElementById("policy-agree-checkbox").checked;
       if (!isPolicyChecked) {
-        await showAlert("कृपया आगे बढ़ने से पहले Return, Refund & Unboxing Video Policy के चेकबॉक्स पर टिक (Agree) करें!", "Policy Agreement Required", "error");
+        await showAlert("policyRequired", "Policy Agreement Required", "error", "कृपया आगे बढ़ने से पहले Return, Refund & Unboxing Video Policy के चेकबॉक्स पर टिक (Agree) करें!");
         return;
       }
 
       const loggedInRaw = sessionStorage.getItem("currentLoggedInUser");
       if (!loggedInRaw) {
         closeCartModal();
-        await showAlert("Please log in first to place your order!", "Login Required", "info");
+        await showAlert("loginRequired", "Login Required", "info", "Please log in first to place your order!");
         window.location.href = "account.html";
         return;
       }
@@ -1196,7 +1251,7 @@
           .get();
 
         if (!usageCheck.empty) {
-          await showAlert("❌ आप इस कूपन का इस्तेमाल पहले ही कर चुके हैं!", "Coupon Already Used", "error");
+          await showAlert("Coupon already used!", "Coupon Already Used", "error");
           activeCartCoupon = null;
           renderCartModal();
           return;
@@ -1206,14 +1261,13 @@
         appliedCode = activeCartCoupon.code;
       }
 
-      // Re-verify Exchange Order ID right before placing order to prevent double-spend
       let exchangeDeduction = 0;
       let exchangeRefInfo = null;
 
       if (activeExchangeCredit) {
         const exDocSnap = await db.collection("orders").doc(activeExchangeCredit.docId).get();
         if (!exDocSnap.exists || exDocSnap.data().isExchangeCreditUsed === true) {
-          await showAlert("❌ यह Exchange Order ID पहले ही इस्तेमाल की जा चुकी है या अमान्य है!", "Exchange Credit Invalid", "error");
+          await showAlert("Exchange Order ID already used or invalid!", "Exchange Credit Invalid", "error");
           activeExchangeCredit = null;
           renderCartModal();
           return;
@@ -1237,9 +1291,8 @@
         paymentMethod
       };
 
-      // If Grand Total is 0 after Exchange Credit adjustment, confirm directly without UPI payment popup
       if (grandTotal === 0 && exchangeDeduction > 0) {
-        const confirmZeroMsg = `Exchange Credit (${exchangeRefInfo.orderId}) applied: -₹${exchangeDeduction}\nGrand Total Payable: ₹0\n\nConfirm your exchange replacement order?`;
+        const confirmZeroMsg = `Exchange Credit (${exchangeRefInfo.orderId}): -₹${exchangeDeduction}\nGrand Total: ₹0\n\nConfirm order?`;
         const isConfirmed = await showConfirm(confirmZeroMsg, "Confirm Exchange Order");
         if (!isConfirmed) return;
         await finalizeOrderInFirestore(orderContext, "EXCHANGE-ADJUSTED", "");
@@ -1254,7 +1307,7 @@
         document.getElementById("upi-screenshot-file").value = "";
         document.getElementById("upi-screenshot-preview").classList.add("hidden");
         document.getElementById("upi-screenshot-preview").src = "";
-        document.getElementById("upi-screenshot-status").innerText = "No screenshot selected yet";
+        document.getElementById("upi-screenshot-status").innerText = tText("status_no_screenshot", "No screenshot selected yet");
         document.getElementById("upi-screenshot-status").className = "text-[11px] font-semibold text-stone-500";
 
         closeCartModal();
@@ -1264,7 +1317,7 @@
       }
 
       const summaryLines = shoppingCart.map(i => `• ${i.title} (${i.size}) x${i.quantity} = ₹${i.price * i.quantity}`).join("\n");
-      const confirmMsg = `${summaryLines}\n\nSubtotal: ₹${subtotal}\nDelivery: ${deliveryCharge === 0 ? 'FREE' : '₹' + deliveryCharge}${discountAmount > 0 ? `\nCoupon (${appliedCode}): -₹${discountAmount}` : ''}${exchangeDeduction > 0 ? `\nExchange Credit (${exchangeRefInfo.orderId}): -₹${exchangeDeduction}` : ''}\nGrand Total Payable: ₹${grandTotal}\nPayment Mode: Cash on Delivery (COD)\n\nConfirm this order?`;
+      const confirmMsg = `${summaryLines}\n\nSubtotal: ₹${subtotal}\nDelivery: ${deliveryCharge === 0 ? 'FREE' : '₹' + deliveryCharge}${discountAmount > 0 ? `\nCoupon (${appliedCode}): -₹${discountAmount}` : ''}${exchangeDeduction > 0 ? `\nExchange Credit (${exchangeRefInfo.orderId}): -₹${exchangeDeduction}` : ''}\nGrand Total: ₹${grandTotal}\nPayment Mode: Cash on Delivery (COD)`;
 
       const isConfirmed = await showConfirm(confirmMsg, "Confirm COD Order");
       if (!isConfirmed) return;
@@ -1311,7 +1364,7 @@
           preview.classList.remove("hidden");
 
           const statusEl = document.getElementById("upi-screenshot-status");
-          statusEl.innerText = "✓ Payment screenshot attached";
+          statusEl.innerText = "✓ " + tText("status_screenshot_attached", "Payment screenshot attached");
           statusEl.className = "text-[11px] font-bold text-emerald-600";
         };
         img.src = e.target.result;
@@ -1337,7 +1390,7 @@
 
       const btn = document.getElementById("upi-final-confirm-btn");
       btn.disabled = true;
-      btn.innerText = "Creating Order...";
+      btn.innerText = tText("btn_creating_order", "Creating Order...");
 
       try {
         await finalizeOrderInFirestore(pendingUpiOrderPayload, utrNumber, uploadedUpiScreenshotBase64);
@@ -1346,7 +1399,7 @@
         uploadedUpiScreenshotBase64 = "";
       } finally {
         btn.disabled = false;
-        btn.innerText = "Verify & Confirm Order";
+        btn.innerText = tText("btn_verify_confirm_order", "Verify & Confirm Order");
       }
     }
 
@@ -1354,7 +1407,7 @@
       const checkoutBtn = document.getElementById("checkout-submit-btn");
       if (checkoutBtn) {
         checkoutBtn.disabled = true;
-        checkoutBtn.innerText = "Placing Order...";
+        checkoutBtn.innerText = tText("btn_placing_order", "Placing Order...");
       }
 
       try {
@@ -1399,7 +1452,6 @@
           });
         }
 
-        // 👉 Mark Exchange Order ID as USED forever (One-time use lock)
         if (ctx.exchangeRefInfo && ctx.exchangeRefInfo.docId) {
           await db.collection("orders").doc(ctx.exchangeRefInfo.docId).update({
             isExchangeCreditUsed: true,
@@ -1427,7 +1479,7 @@
           await syncProductsAndLiveStock();
         }
 
-        await showAlert(`Order Placed Successfully!\nReference ID: ${ctx.batchOrderGroup}\nTotal Paid/Payable: ₹${ctx.grandTotal}`, "Order Confirmed", "success");
+        await showAlert(`Order Placed Successfully!\nReference ID: ${ctx.batchOrderGroup}\nTotal: ₹${ctx.grandTotal}`, "Order Confirmed", "success");
         window.location.href = "orders.html";
       } catch (err) {
         await showAlert("Error placing order: " + err.message, "Checkout Failed", "error");
@@ -1466,7 +1518,7 @@
           const productReviews = groupedReviews[pid] || [];
 
           if (productReviews.length === 0) {
-            box.innerHTML = `<span class="text-[11px] text-stone-400">No reviews yet</span>`;
+            box.innerHTML = `<span class="text-[11px] text-stone-400">${tText("no_reviews_yet", "No reviews yet")}</span>`;
           } else {
             const totalStars = productReviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0);
             const avgRating = (totalStars / productReviews.length).toFixed(1);
@@ -1475,7 +1527,7 @@
               <div onclick="openPublicReviewsModal('${pid}')" class="inline-flex items-center gap-1.5 cursor-pointer bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full hover:bg-amber-100 transition">
                 <span class="text-amber-500 text-xs">★</span>
                 <span class="text-xs font-bold text-amber-900">${avgRating}</span>
-                <span class="text-[11px] text-amber-800 underline">(${productReviews.length} reviews)</span>
+                <span class="text-[11px] text-amber-800 underline">(${productReviews.length} ${tText("label_reviews", "reviews")})</span>
               </div>
             `;
           }
@@ -1494,7 +1546,7 @@
       listDiv.innerHTML = "";
 
       if (reviews.length === 0) {
-        listDiv.innerHTML = `<p class="py-4 text-center text-stone-500 text-xs">No reviews available yet.</p>`;
+        listDiv.innerHTML = `<p class="py-4 text-center text-stone-500 text-xs">${tText("no_reviews_available", "No reviews available yet.")}</p>`;
       } else {
         reviews.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
@@ -1515,7 +1567,7 @@
             <div class="py-3 border-b border-stone-100">
               <div class="flex justify-between items-center">
                 <span class="font-bold text-xs text-stone-900">
-                  ${rev.buyerName || "Verified Buyer"} ${verifiedBadgeHTML}
+                  ${rev.buyerName || tText("verified_buyer", "Verified Buyer")} ${verifiedBadgeHTML}
                 </span>
                 <span class="text-amber-500 text-xs">${starsStr}</span>
               </div>
