@@ -17,7 +17,7 @@
 
     <main class="max-w-3xl mx-auto bg-white rounded-3xl shadow-sm border border-stone-200 p-5 sm:p-10 space-y-8">
         
-        <!-- Header & Matching Language Toggle -->
+        <!-- Header -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-stone-200 pb-5 gap-4">
             <div class="flex items-center space-x-3">
                 <a href="orders.html" class="w-10 h-10 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-700 transition">
@@ -25,14 +25,8 @@
                 </a>
                 <div>
                     <h1 class="font-serif text-xl sm:text-2xl font-bold text-stone-900">Pinki <span class="text-rose-800 italic font-medium">Latest Fashions</span></h1>
-                    <p class="text-[10px] uppercase tracking-wider text-stone-500 font-semibold">Return & Refund Guidelines</p>
+                    <p class="text-[10px] uppercase tracking-wider text-stone-500 font-semibold" data-i18n="return_guide_subtitle">Return & Refund Guidelines</p>
                 </div>
-            </div>
-            
-            <!-- Matching Pill Language Switcher -->
-            <div class="inline-flex bg-stone-100 p-1 rounded-full border border-stone-200 text-xs font-bold">
-                <button onclick="setLanguage('hi')" id="btn-hi" class="px-4 py-1.5 rounded-full transition bg-pink-600 text-white shadow-sm">हिंदी</button>
-                <button onclick="setLanguage('en')" id="btn-en" class="px-4 py-1.5 rounded-full transition text-stone-600 hover:text-stone-900">English</button>
             </div>
         </div>
 
@@ -76,32 +70,49 @@
 
         <!-- Back to Orders Button -->
         <div class="border-t border-stone-200 pt-6 flex justify-between items-center">
-            <span class="text-xs text-stone-500 font-medium">Pinki Latest Fashions Secure System</span>
-            <a href="orders.html" class="px-6 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl text-xs sm:text-sm shadow transition">
+            <span class="text-xs text-stone-500 font-medium" data-i18n="brand_name">Pinki Latest Fashions</span>
+            <a href="orders.html" class="px-6 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl text-xs sm:text-sm shadow transition" data-i18n="btn_back_to_orders">
                 ← Back to My Orders
             </a>
         </div>
     </main>
 
-    <script>
-        function setLanguage(lang) {
-            const enDiv = document.getElementById('content-en');
-            const hiDiv = document.getElementById('content-hi');
-            const btnHi = document.getElementById('btn-hi');
-            const btnEn = document.getElementById('btn-en');
+    <!-- Central Language Gate & Translation Script -->
+    <script src="lang.js"></script>
 
-            if (lang === 'hi') {
-                hiDiv.classList.remove('hidden');
-                enDiv.classList.add('hidden');
-                btnHi.className = "px-4 py-1.5 rounded-full transition bg-pink-600 text-white shadow-sm";
-                btnEn.className = "px-4 py-1.5 rounded-full transition text-stone-600 hover:text-stone-900";
+    <!-- Sync Return Policy with lang.js Selected Local Language -->
+    <script>
+        const LANG_STORAGE_KEY = "pinki_site_lang";
+
+        function applyReturnPolicyLanguage(code) {
+            const normalizedCode = (code || localStorage.getItem(LANG_STORAGE_KEY) || "en").toLowerCase();
+            const useHindi = normalizedCode === "hi";
+
+            const enDiv = document.getElementById("content-en");
+            const hiDiv = document.getElementById("content-hi");
+
+            document.documentElement.lang = normalizedCode;
+
+            if (useHindi) {
+                hiDiv?.classList.remove("hidden");
+                enDiv?.classList.add("hidden");
             } else {
-                enDiv.classList.remove('hidden');
-                hiDiv.classList.add('hidden');
-                btnEn.className = "px-4 py-1.5 rounded-full transition bg-pink-600 text-white shadow-sm";
-                btnHi.className = "px-4 py-1.5 rounded-full transition text-stone-600 hover:text-stone-900";
+                enDiv?.classList.remove("hidden");
+                hiDiv?.classList.add("hidden");
+            }
+
+            if (typeof window.applySiteTranslations === "function") {
+                window.applySiteTranslations(document);
             }
         }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            applyReturnPolicyLanguage();
+        });
+
+        window.addEventListener("siteLanguageChanged", (event) => {
+            applyReturnPolicyLanguage(event?.detail?.lang);
+        });
     </script>
 </body>
 </html>
