@@ -4,7 +4,7 @@ const cors = require('cors');
 const axios = require('axios');
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 app.use(cors());
 
 // 1. सही फोल्डर पाथ सेट करना
@@ -120,6 +120,70 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'Public', 'account.html'));
 });
 
+// 2A. All Languages Batch Translation Route (Groq)
+app.post('/translate', async (req, res) => {
+  try {
+    const groqApiKey =
+      process.env.GROQ_ALL_LANGUAGES_API_KEY ||
+      process.env.GROQ_API_KEY ||
+      process.env.GROQALL_LANGUAC;
+
+    if (!groqApiKey) {
+      return res.status(500).json({ success: false, error: 'Groq API key is not configured on server' });
+    }
+
+    const { targetLang, languageName, texts } = req.body || {};
+    if (!targetLang || !Array.isArray(texts) || texts.length === 0) {
+      return res.status(400).json({ success: false, error: 'targetLang and non-empty texts array are required' });
+    }
+
+    const prompt = [
+      `Translate the following UI strings into ${languageName || targetLang} (${targetLang}).`,
+      "Keep numbers, currency symbols like ₹, brand name 'Pinki Latest Fashions', and order IDs unchanged.",
+      "Return ONLY a valid JSON array of strings in the exact same order, with no markdown or extra text.",
+      JSON.stringify(texts)
+    ].join('\n');
+
+    const groqResponse = await axios.post(
+      'https://api.groq.com/openai/v1/chat/completions',
+      {
+        model: 'llama-3.3-70b-versatile',
+        temperature: 0.2,
+        messages: [
+          {
+            role: 'system',
+            content: 'You are a translation engine. Respond strictly with a JSON array of strings.'
+          },
+          { role: 'user', content: prompt }
+        ]
+      },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${groqApiKey}`
+        },
+        timeout: 15000
+      }
+    );
+
+    const rawContent = groqResponse.data?.choices?.[0]?.message?.content?.trim() || '[]';
+    const cleaned = rawContent
+      .replace(/^```json\s*/i, '')
+      .replace(/^```\s*/i, '')
+      .replace(/\s*```$/i, '');
+
+    const translations = JSON.parse(cleaned);
+    if (!Array.isArray(translations)) {
+      return res.status(500).json({ success: false, error: 'Invalid translation format from model' });
+    }
+
+    return res.json({ success: true, translations });
+  } catch (err) {
+    console.error('Translate Route Error:', err.response?.data || err.message);
+    return res.status(500).json({ success: false, error: err.message || 'Translation failed' });
+  }
+});
+
 // 2B. Translate Review Text to English Route
 app.post('/translate-review', async (req, res) => {
   const { text, sourceLang, fallback } = req.body || {};
@@ -138,7 +202,7 @@ app.post('/translate-review', async (req, res) => {
   const langPair = `${fromCode}|en`;
 
   try {
-    const response = await axios.get('https://api.mymemory.translated.net/get', {
+    const response = await axios.get('[https://api.mymemory.translated.net/get](https://api.mymemory.translated.net/get)', {
       params: {
         q: trimmed,
         langpair: langPair
@@ -183,7 +247,7 @@ app.post('/send-email-otp', async (req, res) => {
 
   try {
     await axios.post(
-      'https://api.brevo.com/v3/smtp/email',
+      '[https://api.brevo.com/v3/smtp/email](https://api.brevo.com/v3/smtp/email)',
       {
         sender: { name: "Pinki Latest Fashions", email: "support@pinkilatestfashions.in" },
         to: [{ email: email }],
@@ -294,7 +358,7 @@ app.post('/send-otp', async (req, res) => {
 
   try {
     const smsMessage = tpl.smsMessage(otp);
-    await axios.get('https://www.fast2sms.com/dev/bulkV2', {
+    await axios.get('[https://www.fast2sms.com/dev/bulkV2](https://www.fast2sms.com/dev/bulkV2)', {
       params: {
         authorization: fast2smsApiKey,
         route: 'q',
