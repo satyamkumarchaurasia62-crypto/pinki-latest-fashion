@@ -7,16 +7,16 @@ const app = express();
 app.use(express.json({ limit: '1mb' }));
 app.use(cors());
 
-// 1. सही फोल्डर पाथ सेट करना
+// 1. Static folder path
 app.use(express.static(path.join(__dirname, 'Public')));
 
 const emailOtpStore = {};
 const phoneOtpStore = {};
 
-// स्पैम और वॉलेट बचाने के लिए लिमिट ट्रैक करने का स्टोर (Rate Limiting)
+// Rate limiting store for SMS OTP
 const smsTrackingStore = {};
 
-// भाषा के अनुसार Email, SMS और API रिस्पॉन्स टेम्पलेट्स
+// Email, SMS aur API response templates
 const SERVER_TEMPLATES = {
   hi: {
     registerSubject: "आपका वेरिफिकेशन कोड - Pinki Latest Fashions",
@@ -315,7 +315,7 @@ app.post('/send-otp', async (req, res) => {
 
   const now = Date.now();
   const oneDayMs = 24 * 60 * 60 * 1000;
-  const cooldownMs = 60 * 1000; // 1 मिनट का कूलडाउन
+  const cooldownMs = 60 * 1000;
 
   if (!smsTrackingStore[phoneNumber]) {
     smsTrackingStore[phoneNumber] = { count: 0, firstRequestTime: now, lastRequestTime: 0 };
@@ -330,16 +330,16 @@ app.post('/send-otp', async (req, res) => {
 
   if (now - tracker.lastRequestTime < cooldownMs) {
     const remainingSeconds = Math.ceil((cooldownMs - (now - tracker.lastRequestTime)) / 1000);
-    return res.status(429).json({ 
-      success: false, 
+    return res.status(429).json({
+      success: false,
       message: tpl.messages.cooldownMsg(remainingSeconds)
     });
   }
 
   const MAX_DAILY_OTP = 3;
   if (tracker.count >= MAX_DAILY_OTP) {
-    return res.status(429).json({ 
-      success: false, 
+    return res.status(429).json({
+      success: false,
       message: tpl.messages.dailyLimitMsg
     });
   }
@@ -350,7 +350,7 @@ app.post('/send-otp', async (req, res) => {
   tracker.count += 1;
   tracker.lastRequestTime = now;
 
-  const fast2smsApiKey = process.env.FAST2SMS_API_KEY; 
+  const fast2smsApiKey = process.env.FAST2SMS_API_KEY;
   if (!fast2smsApiKey) {
     console.log(`[TEST MODE] Mobile OTP for ${phoneNumber}: ${otp}`);
     return res.json({ success: true, message: tpl.messages.testModeOtpSent });
