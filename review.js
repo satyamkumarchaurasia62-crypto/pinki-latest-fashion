@@ -1,5 +1,5 @@
 // नई Firebase Config (Pinki Latest Fashions के लिए)
-const firebaseConfig = {
+var firebaseConfig = window.firebaseConfig || {
   apiKey: "AIzaSyCZusA-DD8Tgz1Ak3GYT7zxFcqIvomDgj0",
   authDomain: "auth.pinkilatestfashions.in",
   projectId: "pinki-latest-fashions",
@@ -16,6 +16,8 @@ if (!firebase.apps.length) {
 window.db = firebase.firestore();
 
 // review.js - Public Ratings, Multi-Angle Camera Photos & Image Zoom System
+
+const REVIEW_SERVER_URL = "https://pinki-latest-fashion.onrender.com";
 
 let selectedRating = 5;
 let currentReviewOrderId = "";
@@ -40,25 +42,26 @@ async function revAlert(keyOrText, title = "Pinki Latest Fashion", type = "info"
   return true;
 }
 
-function fallbackAsciiText(input, fallback = "Verified Buyer") {
+function fallbackAsciiText(input, fallback = "Good product") {
   if (!input || typeof input !== "string") return fallback;
   const cleaned = input.replace(/[^\x20-\x7E]/g, " ").replace(/\s+/g, " ").trim();
   return cleaned || fallback;
 }
 
 // Kisi bhi bhasha ke text ko English mein translate karne ka function
-async function translateToEnglish(text, fallbackLabel = "Verified Buyer") {
+async function translateToEnglish(text, fallbackLabel = "Good product") {
   const trimmed = (text || "").trim();
   if (!trimmed) return fallbackLabel;
 
   // Agar text pehle se purely basic ASCII/English mein hai to seedha wahi return karein
-  if (/^[\x20-\x7E]+$/.test(trimmed) && !/[^\x00-\x7F]/.test(trimmed)) {
+  if (/^[\x20-\x7E]+$/.test(trimmed)) {
     return trimmed;
   }
 
   const sourceLang = typeof window.getSiteLanguage === "function" ? window.getSiteLanguage() : "autodetect";
   const langPair = `${sourceLang || "autodetect"}|en`;
 
+  // 1. Direct translation attempt
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000);
@@ -78,7 +81,34 @@ async function translateToEnglish(text, fallbackLabel = "Verified Buyer") {
       }
     }
   } catch (err) {
-    console.warn("Translation fallback triggered:", err);
+    console.warn("Direct translation fallback:", err);
+  }
+
+  // 2. Backend server (/translate-review) fallback
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
+
+    const serverRes = await fetch(`${REVIEW_SERVER_URL}/translate-review`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: trimmed,
+        sourceLang: sourceLang,
+        fallback: fallbackAsciiText(trimmed, fallbackLabel)
+      }),
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+
+    if (serverRes.ok) {
+      const serverData = await serverRes.json();
+      if (serverData && serverData.success && typeof serverData.translatedText === "string" && serverData.translatedText.trim()) {
+        return serverData.translatedText.trim();
+      }
+    }
+  } catch (err) {
+    console.warn("Server translation fallback:", err);
   }
 
   return fallbackAsciiText(trimmed, fallbackLabel);
@@ -174,7 +204,7 @@ async function submitReview() {
       }
     }
 
-    const englishComment = await translateToEnglish(rawComment, fallbackAsciiText(rawComment, "Good product"));
+    const englishComment = await translateToEnglish(rawComment, "Good product");
     const database = window.db || firebase.firestore();
 
     await database.collection("reviews").add({
