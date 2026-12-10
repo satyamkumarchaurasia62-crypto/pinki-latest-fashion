@@ -138,7 +138,7 @@
 
       <form id="signup-form">
         <div class="form-group">
-          <label><span data-i18n="label_fullname">Full Name *</span> <span class="text-[11px] font-normal text-stone-500">(Can be set only once)</span></label>
+          <label data-i18n="label_fullname">Full Name *</label>
           <input type="text" id="signup-name" placeholder="Anjali Sharma" required>
         </div>
 
@@ -181,16 +181,16 @@
         </div>
 
         <div class="form-group">
-          <label><span data-i18n="label_create_password">Create Password *</span> <span class="text-[11px] font-normal text-stone-500">(At least 8 characters)</span></label>
+          <label data-i18n="label_create_password">Create Password *</label>
           <input type="password" id="signup-password" placeholder="At least 8 characters" minlength="8" required>
         </div>
 
         <div class="form-group">
           <label data-i18n="label_security_question">Security Question *</label>
           <select id="signup-question" required>
-            <option value="pet">What was the name of your first pet?</option>
-            <option value="school">What was the name of your first school?</option>
-            <option value="city">What city were you born in?</option>
+            <option value="pet" data-i18n="opt_q_pet">What was the name of your first pet?</option>
+            <option value="school" data-i18n="opt_q_school">What was the name of your first school?</option>
+            <option value="city" data-i18n="opt_q_city">What city were you born in?</option>
           </select>
         </div>
 
@@ -199,7 +199,6 @@
           <input type="text" id="signup-answer" placeholder="Enter your secret answer" required>
         </div>
 
-        <!-- Address Fields with State & Auto Pincode/District -->
         <div class="form-group">
           <label data-i18n="label_address">House No. / Flat / Street / Landmark *</label>
           <input type="text" id="signup-address" placeholder="e.g. Flat 204, Main Market Road" required>
@@ -211,7 +210,7 @@
             <input type="text" id="signup-pincode" maxlength="6" oninput="fetchDistrictByPincode(this.value)" placeholder="6-digit Pincode" required>
           </div>
           <div class="form-group">
-            <label>District / City * <span class="text-[10px] text-pink-600">(Auto)</span></label>
+            <label>District / City *</label>
             <input type="text" id="signup-city" placeholder="Auto-filled" readonly required class="bg-stone-200 text-stone-600 cursor-not-allowed">
           </div>
         </div>
@@ -219,7 +218,7 @@
         <div class="form-group">
           <label data-i18n="label_state">State *</label>
           <select id="signup-state" required>
-            <option value="">Select State</option>
+            <option value="" data-i18n="opt_select_state">Select State</option>
             <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
             <option value="Andhra Pradesh">Andhra Pradesh</option>
             <option value="Arunachal Pradesh">Arunachal Pradesh</option>
@@ -283,8 +282,8 @@
         <div class="form-group">
           <label data-i18n="label_reset_method">Reset Method *</label>
           <select id="forgot-method" onchange="toggleForgotMethod()" required>
-            <option value="question">Security Question</option>
-            <option value="email-otp">Email OTP</option>
+            <option value="question" data-i18n="opt_method_question">Security Question</option>
+            <option value="email-otp" data-i18n="opt_method_otp">Email OTP</option>
           </select>
         </div>
 
@@ -292,9 +291,9 @@
           <div class="form-group">
             <label data-i18n="label_select_question">Select Your Security Question</label>
             <select id="forgot-question">
-              <option value="pet">What was the name of your first pet?</option>
-              <option value="school">What was the name of your first school?</option>
-              <option value="city">What city were you born in?</option>
+              <option value="pet" data-i18n="opt_q_pet">What was the name of your first pet?</option>
+              <option value="school" data-i18n="opt_q_school">What was the name of your first school?</option>
+              <option value="city" data-i18n="opt_q_city">What city were you born in?</option>
             </select>
           </div>
           <div class="form-group">
@@ -337,7 +336,6 @@
       </div>
       <p class="subtitle" data-i18n="subtitle_dashboard">Welcome back! Manage your account & orders</p>
 
-      <!-- Profile View Mode -->
       <div id="profile-view-view" class="bg-stone-50 p-4 rounded-xl border border-stone-200 mb-4 space-y-2 text-sm text-stone-700">
         <p><strong><span data-i18n="label_name_short">Name</span>:</strong> <span id="prof-name"></span> <span class="text-[10px] bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded font-semibold ml-1">Locked</span></p>
         <p><strong><span data-i18n="label_email_short">Email</span>:</strong> <span id="prof-email"></span></p>
@@ -346,10 +344,9 @@
         <p><strong><span data-i18n="label_district_state">District / State</span>:</strong> <span id="prof-city"></span>, <span id="prof-state"></span> - <span id="prof-pincode"></span></p>
       </div>
 
-      <!-- Profile Edit Mode (Address & State editable, Name locked) -->
       <form id="profile-edit-form" class="hidden bg-stone-50 p-4 rounded-xl border border-stone-200 mb-4 space-y-3">
         <div>
-          <label class="text-xs">Full Name (Cannot be changed)</label>
+          <label class="text-xs" data-i18n="label_fullname">Full Name *</label>
           <input type="text" id="edit-name" readonly class="bg-stone-200 text-stone-500 cursor-not-allowed">
         </div>
         <div>
@@ -362,7 +359,7 @@
             <input type="text" id="edit-pincode" maxlength="6" oninput="fetchDistrictForEdit(this.value)" required>
           </div>
           <div>
-            <label class="text-xs">District (Auto) *</label>
+            <label class="text-xs">District *</label>
             <input type="text" id="edit-city" readonly required class="bg-stone-200 text-stone-600 cursor-not-allowed">
           </div>
         </div>
@@ -386,7 +383,6 @@
         </div>
       </form>
 
-      <!-- Action Navigation Buttons -->
       <div class="space-y-2 mb-2">
         <button onclick="window.location.href='index.html'" class="w-full py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-lg text-sm transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-house"></i> <span data-i18n="btn_go_home">Go to Homepage / Shop</span>
@@ -415,11 +411,9 @@
     </div>
   </div>
 
-  <!-- Master Language Gate & Translation File -->
-  <script src="lang-gate.js"></script>
+  <script src="lang.js"></script>
 
   <script>
-    // PWA Install Prompt Handler
     let deferredPrompt;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -438,7 +432,6 @@
       }
     });
 
-    // Helper: key mile to lang-gate.js se language-aware popup dikhaye, warna fallback text/alert use kare
     window.showAlert = function(messageOrKey, title = "Pinki Latest Fashion", type = "info", fallbackMessage = "") {
       if (typeof window.showSitePopup === "function") {
         const hasKey = !fallbackMessage && /^[a-zA-Z0-9_]+$/.test(messageOrKey);
@@ -488,7 +481,6 @@
     let isPhoneVerified = false;
     const BACKEND_URL = "https://pinki-latest-fashion.onrender.com";
 
-    // --- AUTO PINCODE TO DISTRICT FETCHER ---
     async function fetchDistrictByPincode(pincode) {
       if (pincode.length === 6) {
         try {
@@ -525,7 +517,6 @@
       }
     }
 
-    // --- SESSION & AUTO LOGOUT TIMER (15 Minutes Inactivity Limit) ---
     let logoutTimer;
     function resetLogoutTimer() {
       clearTimeout(logoutTimer);
@@ -533,7 +524,7 @@
         if (sessionStorage.getItem("currentLoggedInUser")) {
           sessionStorage.removeItem("currentLoggedInUser");
           sessionStorage.removeItem("loginTimestamp");
-          showAlert("sessionExpired", "Session Expired", "info", "Inactivity ke karan aapko automatically log out kar diya gaya hai.").then(() => {
+          showAlert("sessionExpired", "Session Expired", "info").then(() => {
             window.location.reload();
           });
         }
@@ -546,7 +537,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       if (typeof window.applySiteTranslations === "function") {
-        window.applySiteTranslations();
+        window.applySiteTranslations(document);
       }
 
       const loggedUser = sessionStorage.getItem("currentLoggedInUser");
@@ -570,7 +561,7 @@
 
     window.addEventListener("siteLanguageChanged", () => {
       if (typeof window.applySiteTranslations === "function") {
-        window.applySiteTranslations();
+        window.applySiteTranslations(document);
       }
     });
 
@@ -639,9 +630,9 @@
 
           showProfileBox(loggedUser);
           toggleEditMode();
-          await showAlert("profileUpdated", "Success", "success", "Details successfully updated!");
+          await showAlert("profileUpdated", "Success", "success");
         } catch (err) {
-          await showAlert("serverError", "Error", "error", "Failed to update details.");
+          await showAlert("serverError", "Error", "error");
         }
       });
     }
@@ -666,18 +657,17 @@
       }
     }
 
-    // --- DUPLICATE CHECKED EMAIL OTP REQUEST ---
     async function requestEmailOtp() {
       const email = document.getElementById("signup-email").value.trim().toLowerCase();
       if (!email || !email.includes('@')) {
-        await showAlert("invalidEmail", "Error", "error", "कृपया वैध ईमेल पता दर्ज करें।");
+        await showAlert("invalidEmail", "Error", "error");
         return;
       }
 
       try {
         const userDoc = await db.collection("users").doc(email).get();
         if (userDoc.exists) {
-          await showAlert("emailExists", "Already Exists", "error", "यह ईमेल पहले से रजिस्टर्ड है! कृपया सीधे लॉगिन करें।");
+          await showAlert("emailExists", "Already Exists", "error");
           return;
         }
       } catch (err) {
@@ -685,7 +675,6 @@
       }
 
       const btn = document.getElementById("send-email-otp-btn");
-      btn.innerText = "Sending...";
       btn.disabled = true;
 
       try {
@@ -697,15 +686,15 @@
         const data = await res.json();
         if (data.success) {
           document.getElementById("email-otp-box").classList.remove("hidden");
-          await showAlert("otpSent", "OTP Sent", "success", "ईमेल पर OTP भेज दिया गया है!");
+          await showAlert("otpSent", "OTP Sent", "success");
         } else {
-          await showAlert(data.message || "serverError", "Notice", "error", data.message || "OTP भेजने में विफल।");
+          await showAlert(data.message || "serverError", "Notice", "error");
         }
       } catch (err) {
-        await showAlert("serverError", "Error", "error", "सर्वर से कनेक्ट करने में त्रुटि आई।");
+        await showAlert("serverError", "Error", "error");
       } finally {
-        btn.innerText = typeof window.getSiteText === "function" ? window.getSiteText("btn_send_otp", "Send OTP") : "Send OTP";
         btn.disabled = false;
+        if (typeof window.applySiteTranslations === "function") window.applySiteTranslations(document);
       }
     }
 
@@ -713,7 +702,7 @@
       const email = document.getElementById("signup-email").value.trim().toLowerCase();
       const otp = document.getElementById("email-otp-input").value.trim();
       if (otp.length !== 6) {
-        await showAlert("invalidOtp", "Error", "error", "कृपया 6-अंकों का पूरा ईमेल OTP दर्ज करें।");
+        await showAlert("invalidOtp", "Error", "error");
         return;
       }
       try {
@@ -729,19 +718,19 @@
           document.getElementById("send-email-otp-btn").style.display = "none";
           document.getElementById("signup-email").readOnly = true;
           document.getElementById("email-otp-status").innerHTML = '<span class="text-emerald-600 font-bold">✓ Verified</span>';
-          await showAlert("otpVerified", "Success", "success", "ईमेल सफलतापूर्वक वेरीफाई हो गया!");
+          await showAlert("otpVerified", "Success", "success");
         } else {
-          await showAlert(data.message || "invalidOtp", "Error", "error", data.message || "गलत ईमेल OTP दर्ज किया गया।");
+          await showAlert(data.message || "invalidOtp", "Error", "error");
         }
       } catch (err) {
-        await showAlert("serverError", "Error", "error", "वेरिफिकेशन के दौरान त्रुटि आई।");
+        await showAlert("serverError", "Error", "error");
       }
     }
 
     async function requestForgotEmailOtp() {
       const email = document.getElementById("forgot-email").value.trim().toLowerCase();
       if (!email || !email.includes('@')) {
-        await showAlert("invalidEmail", "Error", "error", "कृपया पहले अपना रजिस्टर्ड ईमेल दर्ज करें।");
+        await showAlert("invalidEmail", "Error", "error");
         return;
       }
       try {
@@ -752,27 +741,26 @@
         });
         const data = await res.json();
         if (data.success) {
-          await showAlert("otpSent", "OTP Sent", "success", "पासवर्ड रीसेट करने के लिए ईमेल पर OTP भेज दिया गया है!");
+          await showAlert("otpSent", "OTP Sent", "success");
         } else {
-          await showAlert(data.message || "serverError", "Notice", "error", data.message || "OTP भेजने में विफल।");
+          await showAlert(data.message || "serverError", "Notice", "error");
         }
       } catch (err) {
-        await showAlert("serverError", "Error", "error", "सर्वर त्रुटि।");
+        await showAlert("serverError", "Error", "error");
       }
     }
 
-    // --- DUPLICATE CHECKED PHONE OTP REQUEST ---
     async function requestFast2SmsOtp() {
       const phone = document.getElementById("signup-phone").value.trim();
       if (phone.length !== 10) {
-        await showAlert("invalidPhone", "Error", "error", "कृपया सही 10-अंकों का मोबाइल नंबर दर्ज करें।");
+        await showAlert("invalidPhone", "Error", "error");
         return;
       }
 
       try {
         const querySnapshot = await db.collection("users").where("phone", "==", phone).get();
         if (!querySnapshot.empty) {
-          await showAlert("phoneExists", "Already Exists", "error", "यह मोबाइल नंबर पहले से किसी अन्य अकाउंट से रजिस्टर्ड है!");
+          await showAlert("phoneExists", "Already Exists", "error");
           return;
         }
       } catch (err) {
@@ -780,7 +768,6 @@
       }
 
       const btn = document.getElementById("send-mobile-otp-btn");
-      btn.innerText = "Sending...";
       btn.disabled = true;
 
       try {
@@ -792,15 +779,15 @@
         const data = await res.json();
         if (data.success) {
           document.getElementById("mobile-otp-box").classList.remove("hidden");
-          await showAlert("otpSent", "OTP Sent", "success", "OTP सफलतापूर्वक भेज दिया गया है!");
+          await showAlert("otpSent", "OTP Sent", "success");
         } else {
-          await showAlert(data.message || "serverError", "Notice", "error", data.message || "OTP भेजने में विफल।");
+          await showAlert(data.message || "serverError", "Notice", "error");
         }
       } catch (err) {
-        await showAlert("serverError", "Error", "error", "सर्वर से कनेक्ट करने में त्रुटि आई।");
+        await showAlert("serverError", "Error", "error");
       } finally {
-        btn.innerText = typeof window.getSiteText === "function" ? window.getSiteText("btn_send_otp", "Send OTP") : "Send OTP";
         btn.disabled = false;
+        if (typeof window.applySiteTranslations === "function") window.applySiteTranslations(document);
       }
     }
 
@@ -808,7 +795,7 @@
       const phone = document.getElementById("signup-phone").value.trim();
       const otp = document.getElementById("mobile-otp-input").value.trim();
       if (otp.length !== 6) {
-        await showAlert("invalidOtp", "Error", "error", "कृपया 6-अंकों का पूरा OTP दर्ज करें।");
+        await showAlert("invalidOtp", "Error", "error");
         return;
       }
       try {
@@ -824,12 +811,12 @@
           document.getElementById("send-mobile-otp-btn").style.display = "none";
           document.getElementById("signup-phone").readOnly = true;
           document.getElementById("mobile-otp-status").innerHTML = '<span class="text-emerald-600 font-bold">✓ Verified</span>';
-          await showAlert("otpVerified", "Success", "success", "मोबाइल नंबर सफलतापूर्वक वेरीफाई हो गया!");
+          await showAlert("otpVerified", "Success", "success");
         } else {
-          await showAlert(data.message || "invalidOtp", "Error", "error", data.message || "गलत OTP दर्ज किया गया।");
+          await showAlert(data.message || "invalidOtp", "Error", "error");
         }
       } catch (err) {
-        await showAlert("serverError", "Error", "error", "वेरिफिकेशन के दौरान त्रुटि आई।");
+        await showAlert("serverError", "Error", "error");
       }
     }
 
@@ -855,7 +842,7 @@
           document.getElementById("signup-email").readOnly = true;
         }
       } catch (error) {
-        await showAlert("googleAuthFailed", "Error", "error", "Google Sign-In could not be completed.");
+        await showAlert("googleAuthFailed", "Error", "error");
       }
     }
 
@@ -866,17 +853,16 @@
       document.getElementById("profile-box").style.display = 'none';
     }
 
-    // Sign-up form submit
     const signupForm = document.getElementById("signup-form");
     if (signupForm) {
       signupForm.addEventListener("submit", async function(e) {
         e.preventDefault();
         if (!isEmailVerified) {
-          await showAlert("verifyEmailFirst", "Error", "error", "कृपया पहले अपने ईमेल को OTP से वेरीफाई करें।");
+          await showAlert("verifyEmailFirst", "Error", "error");
           return;
         }
         if (!isPhoneVerified) {
-          await showAlert("verifyPhoneFirst", "Error", "error", "कृपया पहले SMS OTP से अपना मोबाइल नंबर वेरीफाई करें।");
+          await showAlert("verifyPhoneFirst", "Error", "error");
           return;
         }
 
@@ -906,12 +892,11 @@
           showProfileBox(newUserData);
           resetLogoutTimer();
         } catch (err) {
-          await showAlert("serverError", "Error", "error", "अकाउंट बनाने में विफल।");
+          await showAlert("serverError", "Error", "error");
         }
       });
     }
 
-    // Login form submit
     const loginForm = document.getElementById("login-form");
     if (loginForm) {
       loginForm.addEventListener("submit", async function(e) {
@@ -922,13 +907,13 @@
         try {
           const userDoc = await db.collection("users").doc(email).get();
           if (!userDoc.exists) {
-            await showAlert("accountNotFound", "Notice", "info", "Account not found in database.");
+            await showAlert("accountNotFound", "Notice", "info");
             return;
           }
           const userData = userDoc.data();
 
           if (userData.password && userData.password !== password) {
-            await showAlert("wrongPassword", "Error", "error", "गलत पासवर्ड दर्ज किया गया है।");
+            await showAlert("wrongPassword", "Error", "error");
             return;
           }
 
@@ -937,12 +922,11 @@
           showProfileBox(userData);
           resetLogoutTimer();
         } catch (err) {
-          await showAlert("serverError", "Error", "error", "Sign in failed. Check email or password.");
+          await showAlert("serverError", "Error", "error");
         }
       });
     }
 
-    // Forgot Password form submit (Updates Auth first, then Firestore Database)
     const forgotForm = document.getElementById("forgot-form");
     if (forgotForm) {
       forgotForm.addEventListener("submit", async function(e) {
@@ -954,7 +938,7 @@
         try {
           const userDoc = await db.collection("users").doc(email).get();
           if (!userDoc.exists) {
-            await showAlert("accountNotFound", "Error", "error", "इस ईमेल से कोई अकाउंट रजिस्टर्ड नहीं है।");
+            await showAlert("accountNotFound", "Error", "error");
             return;
           }
           const userData = userDoc.data();
@@ -962,13 +946,13 @@
           if (method === "question") {
             const userAns = document.getElementById("forgot-answer").value.trim();
             if (userAns.toLowerCase() !== (userData.answer || "").toLowerCase()) {
-              await showAlert("wrongSecurityAnswer", "Error", "error", "सुरक्षा प्रश्न का उत्तर गलत है।");
+              await showAlert("wrongSecurityAnswer", "Error", "error");
               return;
             }
           } else {
             const otpInput = document.getElementById("forgot-otp-input").value.trim();
             if (otpInput.length !== 6) {
-              await showAlert("invalidOtp", "Error", "error", "कृपया सही 6-अंकों का ईमेल OTP दर्ज करें।");
+              await showAlert("invalidOtp", "Error", "error");
               return;
             }
             const res = await fetch(`${BACKEND_URL}/verify-email-otp`, {
@@ -978,27 +962,25 @@
             });
             const data = await res.json();
             if (!data.success) {
-              await showAlert(data.message || "invalidOtp", "Error", "error", data.message || "गलत OTP दर्ज किया गया।");
+              await showAlert(data.message || "invalidOtp", "Error", "error");
               return;
             }
           }
 
-          // 1. FIRST: Trigger Firebase Auth Password Reset / Update flow so Auth is prioritized
           try {
             await firebase.auth().sendPasswordResetEmail(email);
           } catch (authErr) {
             console.log("Auth notice:", authErr.message);
           }
 
-          // 2. SECOND: Update password in Firestore Database
           await db.collection("users").doc(email).update({
             password: newPassword
           });
 
-          await showAlert("passwordUpdated", "Success", "success", "पासवर्ड सफलतापूर्वक अपडेट कर दिया गया है!");
+          await showAlert("passwordUpdated", "Success", "success");
           showBox('login');
         } catch (err) {
-          await showAlert("serverError", "Error", "error", "पासवर्ड अपडेट करने में त्रुटि आई।");
+          await showAlert("serverError", "Error", "error");
         }
       });
     }
