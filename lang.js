@@ -346,6 +346,35 @@
     return activeTranslationPromise;
   };
 
+  async function waitForLayoutAndDomTextUpdate(langCode) {
+    const cache = getLangCache(langCode);
+
+    await window.applySiteTranslations(document);
+
+    window.dispatchEvent(new CustomEvent("siteLanguageChanged", { detail: { lang: langCode } }));
+    await new Promise((r) => setTimeout(r, 400));
+
+    const rootEl = document.body;
+    if (rootEl) {
+      const leftoverNodes = [];
+      collectVisibleTextNodes(rootEl, leftoverNodes);
+      const needsSecondPass = leftoverNodes.some((node) => {
+        const orig = node.nodeValue.trim();
+        return cache[orig] && node.nodeValue.trim() !== cache[orig];
+      });
+
+      if (needsSecondPass) {
+        await window.applySiteTranslations(document);
+      }
+    }
+
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(resolve);
+      });
+    });
+  }
+
   async function setSavedLangWithBlockingPopup(code, onProceed) {
     const langCode = String(code || "en").trim().toLowerCase();
     localStorage.setItem(STORAGE_KEY, langCode);
@@ -366,9 +395,7 @@
     modal.style.display = "flex";
 
     try {
-      await window.applySiteTranslations(document);
-      await new Promise((r) => setTimeout(r, 250));
-      window.dispatchEvent(new CustomEvent("siteLanguageChanged", { detail: { lang: langCode } }));
+      await waitForLayoutAndDomTextUpdate(langCode);
     } catch (err) {
       console.error("Language apply error:", err);
     } finally {
