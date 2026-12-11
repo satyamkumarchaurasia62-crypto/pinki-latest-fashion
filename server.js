@@ -124,25 +124,39 @@ app.get('/', (req, res) => {
 app.post('/translate', async (req, res) => {
   try {
     const { targetLang, languageName, texts } = req.body || {};
-    console.log('[TRANSLATE] targetLang:', targetLang, 'count:', Array.isArray(texts) ? texts.length : 0);
 
-    const groqApiKey =
-      process.env.GROQ_ALL_LANGUAGES_API_KEY ||
-      process.env.GROQ_API_KEY ||
-      process.env.GROQALL_LANGUAC;
+    const matchedEnvName = [
+      'GROQ_ALL_LANGUAGES_API_KEY',
+      'GROQ_API_KEY',
+      'GROQALL_LANGUAC'
+    ].find((k) => Boolean(process.env[k]));
+
+    const groqApiKey = matchedEnvName ? process.env[matchedEnvName] : null;
+    console.log('[TRANSLATE DEBUG]', {
+      targetLang,
+      count: Array.isArray(texts) ? texts.length : 0,
+      hasKey: Boolean(groqApiKey),
+      keyName: matchedEnvName || 'NONE'
+    });
 
     if (!groqApiKey) {
-      return res.status(500).json({ success: false, error: 'Groq API key is not configured on server' });
+      return res.status(500).json({
+        success: false,
+        error: 'No Groq API key found in process.env'
+      });
     }
 
     if (!targetLang || !Array.isArray(texts) || texts.length === 0) {
-      return res.status(400).json({ success: false, error: 'targetLang and non-empty texts array are required' });
+      return res.status(400).json({
+        success: false,
+        error: 'targetLang and non-empty texts array are required'
+      });
     }
 
     const prompt = [
-      `Translate the following UI strings into ${languageName || targetLang} (${targetLang}).`,
+      `Translate every string in this JSON array into ${languageName || targetLang} (${targetLang}).`,
       "Keep numbers, currency symbols like ₹, brand name 'Pinki Latest Fashions', and order IDs unchanged.",
-      "Return ONLY a valid JSON array of strings in the exact same order, with no markdown or extra text.",
+      'Return ONLY a valid JSON array of strings in the exact same order. No markdown, no extra text.',
       JSON.stringify(texts)
     ].join('\n');
 
@@ -154,7 +168,7 @@ app.post('/translate', async (req, res) => {
         messages: [
           {
             role: 'system',
-            content: 'You are a translation engine. Respond strictly with a JSON array of strings.'
+            content: 'You are a translation engine. Return ONLY a raw JSON array of strings.'
           },
           { role: 'user', content: prompt }
         ]
@@ -168,21 +182,51 @@ app.post('/translate', async (req, res) => {
       }
     );
 
-    const rawContent = groqResponse.data?.choices?.[0]?.message?.content?.trim() || '[]';
+    const rawContent = groqResponse.data?.choices?.[0]?.message?.content?.trim() || '';
+    console.log('[GROQ RAW PREVIEW]:', rawContent.slice(0, 200));
+
     const cleaned = rawContent
       .replace(/^```json\s*/i, '')
       .replace(/^```\s*/i, '')
-      .replace(/\s*```$/i, '');
+      .replace(/\s*```$/i, '')
+      .trim();
 
-    const translations = JSON.parse(cleaned);
-    if (!Array.isArray(translations)) {
-      return res.status(500).json({ success: false, error: 'Invalid response format from model' });
+    const startIdx = cleaned.indexOf('[');
+    const endIdx = cleaned.lastIndexOf(']');
+    if (startIdx === -1 || endIdx === -1) {
+      console.error('[JSON ARRAY MISSING]:', rawContent);
+      return res.status(502).json({
+        success: false,
+        error: 'Model did not return a JSON array',
+        rawPreview: rawContent.slice(0, 200)
+      });
     }
 
-    return res.json({ success: true, translations });
+    const jsonSlice = cleaned.slice(startIdx, endIdx + 1);
+    const translations = JSON.parse(jsonSlice);
+
+    if (!Array.isArray(translations)) {
+      return res.status(502).json({
+        success: false,
+        error: 'Parsed value is not an array'
+      });
+    }
+
+    return res.json({
+      success: true,
+      translations,
+      receivedCount: texts.length,
+      translatedCount: translations.length
+    });
   } catch (err) {
-    console.error('Translate Route Error:', err.response?.data || err.message);
-    return res.status(500).json({ success: false, error: err.message || 'Translation failed' });
+    const status = err.response?.status || 500;
+    const groqErr = err.response?.data || err.message;
+    console.error('[TRANSLATE CATCH ERROR]:', status, groqErr);
+    return res.status(status).json({
+      success: false,
+      error: err.message || 'Translation failed',
+      groqError: err.response?.data || null
+    });
   }
 });
 
