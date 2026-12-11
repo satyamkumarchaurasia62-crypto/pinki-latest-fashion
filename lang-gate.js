@@ -119,7 +119,7 @@
   async function requestBatchTranslations(targetLang, textsToTranslate) {
     if (!Array.isArray(textsToTranslate) || textsToTranslate.length === 0) return {};
 
-    const chunkSize = 40;
+    const chunkSize = 15;
     const mergedMap = {};
 
     for (let i = 0; i < textsToTranslate.length; i += chunkSize) {
@@ -134,12 +134,13 @@
         })
       });
 
-      if (!res.ok) {
-        const errBody = await res.text();
-        throw new Error(`Translate API status ${res.status}: ${errBody}`);
+      const data = await res.json().catch(() => ({}));
+      console.log("[LANG.JS /translate RESPONSE]:", res.status, data);
+
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || `Translate API status ${res.status}`);
       }
 
-      const data = await res.json();
       if (Array.isArray(data.translations)) {
         chunk.forEach((srcText, idx) => {
           const out = data.translations[idx];
