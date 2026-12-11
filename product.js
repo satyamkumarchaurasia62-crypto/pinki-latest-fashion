@@ -1,4 +1,3 @@
-
 const PRODUCTS = [
   {
     id: 1,
@@ -58,8 +57,15 @@ async function syncProductsAndLiveStock() {
       const ord = doc.data();
       const status = String(ord.deliveryStatus || ord.status || "").toLowerCase();
 
-      const isCancelled = status.includes("cancel") || ord.deliveryStatus === "कैंसिल किया गया";
-      const isReturned = status.includes("return_received") || status.includes("returned") || status === "return received";
+      const isCancelled =
+        status.includes("cancel") ||
+        ord.deliveryStatus === "कैंसिल किया गया" ||
+        Boolean(ord.cancelledAt);
+
+      const isReturned =
+        status.includes("return_received") ||
+        status.includes("returned") ||
+        status === "return received";
 
       if (!isCancelled && !isReturned) {
         const pid = String(ord.productId || "");
@@ -85,6 +91,12 @@ async function syncProductsAndLiveStock() {
         refreshProductStockUI(pid);
       }
     });
+
+    if (typeof window.applySiteTranslations === "function") {
+      setTimeout(() => {
+        window.applySiteTranslations(document);
+      }, 150);
+    }
   } catch (err) {
     console.error("Error syncing stock:", err);
   }
