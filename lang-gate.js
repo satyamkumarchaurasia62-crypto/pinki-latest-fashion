@@ -135,7 +135,8 @@
       });
 
       if (!res.ok) {
-        throw new Error("Translate API status " + res.status);
+        const errBody = await res.text();
+        throw new Error(`Translate API status ${res.status}: ${errBody}`);
       }
 
       const data = await res.json();
@@ -225,33 +226,31 @@
 
       const pendingTexts = Array.from(pendingSet);
       if (pendingTexts.length > 0) {
-        try {
-          const translatedMap = await requestBatchTranslations(langCode, pendingTexts);
-          let updated = false;
-          Object.keys(translatedMap).forEach((src) => {
-            cache[src] = translatedMap[src];
-            updated = true;
-          });
-          if (updated) {
-            saveLangCache(langCode, cache);
-          }
-
-          textNodes.forEach((node) => {
-            const original = node.nodeValue.trim();
-            if (cache[original] && node.nodeValue.trim() !== cache[original]) {
-              node.nodeValue = node.nodeValue.replace(original, cache[original]);
-            }
-          });
-
-          attrTargets.forEach((item) => {
-            if (cache[item.val]) {
-              item.el[item.attr] = cache[item.val];
-            }
-          });
-        } catch (err) {
-          console.warn("Translation request failed:", err.message);
+        const translatedMap = await requestBatchTranslations(langCode, pendingTexts);
+        let updated = false;
+        Object.keys(translatedMap).forEach((src) => {
+          cache[src] = translatedMap[src];
+          updated = true;
+        });
+        if (updated) {
+          saveLangCache(langCode, cache);
         }
+
+        textNodes.forEach((node) => {
+          const original = node.nodeValue.trim();
+          if (cache[original] && node.nodeValue.trim() !== cache[original]) {
+            node.nodeValue = node.nodeValue.replace(original, cache[original]);
+          }
+        });
+
+        attrTargets.forEach((item) => {
+          if (cache[item.val]) {
+            item.el[item.attr] = cache[item.val];
+          }
+        });
       }
+    } catch (err) {
+      console.error("applySiteTranslations error:", err);
     } finally {
       isApplyingTranslations = false;
     }
