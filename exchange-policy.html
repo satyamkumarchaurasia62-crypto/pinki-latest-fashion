@@ -28,23 +28,28 @@
                     <p class="text-[10px] uppercase tracking-wider text-stone-500 font-semibold" data-i18n="exchange_guide_subtitle">Exchange & Amount Adjustment Guide</p>
                 </div>
             </div>
+
+            <button type="button" onclick="if (typeof window.openLanguageGate === 'function') window.openLanguageGate();" class="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
+                <i class="fa-solid fa-language text-pink-600"></i>
+                <span>Change Language</span>
+            </button>
         </div>
 
-        <!-- ENGLISH CONTENT -->
+        <!-- ENGLISH / AUTO-TRANSLATED CONTENT -->
         <div id="content-en" class="space-y-6 text-stone-700 text-sm leading-relaxed">
             <div class="bg-purple-50/80 border border-purple-200 p-5 rounded-2xl space-y-2">
                 <h2 class="font-serif font-bold text-purple-900 text-lg flex items-center gap-2">
                     <i class="fa-solid fa-arrows-rotate text-purple-600"></i> <span>Exchange & Amount Adjustment Process</span>
                 </h2>
-                <p>Exchanges are available within <strong>7 days</strong> for size issues or variant changes. <strong>No cash refund is provided for exchanges</strong>. Instead, once physical QC passes at our hub, your original Order ID amount is automatically adjusted towards your new size or item order.</p>
+                <p>Exchanges are available within 7 days for size issues or variant changes. No cash refund is provided for exchanges. Instead, once physical QC passes at our hub, your original Order ID amount is automatically adjusted towards your new size or item order.</p>
             </div>
 
             <div class="space-y-3">
                 <h3 class="font-bold text-stone-900 text-base">Key Rules & Order ID Adjustment:</h3>
                 <ul class="space-y-2.5 text-xs sm:text-sm text-stone-600">
-                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-purple-600 mt-1"></i><span><strong>No Separate Coupons:</strong> Your previous order amount (incl. GST) acts as direct credit against your new order ID.</span></li>
-                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-purple-600 mt-1"></i><span><strong>Hub QC Verification:</strong> Replacement orders are shipped only after successful physical inspection at our hub.</span></li>
-                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-purple-600 mt-1"></i><span><strong>One-Time Use:</strong> Each approved Exchange Order ID credit can be used strictly once to prevent misuse.</span></li>
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-purple-600 mt-1"></i><span>No Separate Coupons: Your previous order amount (incl. GST) acts as direct credit against your new order ID.</span></li>
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-purple-600 mt-1"></i><span>Hub QC Verification: Replacement orders are shipped only after successful physical inspection at our hub.</span></li>
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-purple-600 mt-1"></i><span>One-Time Use: Each approved Exchange Order ID credit can be used strictly once to prevent misuse.</span></li>
                 </ul>
             </div>
         </div>
@@ -102,7 +107,9 @@
             }
 
             if (typeof window.applySiteTranslations === "function") {
-                window.applySiteTranslations(document);
+                setTimeout(() => {
+                    window.applySiteTranslations(document);
+                }, 100);
             }
         }
 
