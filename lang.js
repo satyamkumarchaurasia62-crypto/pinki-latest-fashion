@@ -77,6 +77,10 @@
   let activeTranslationPromise = null;
   window.__translationInProgress = false;
 
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
   // Jab tak text translate/update ho raha ho, tab tak link navigation aur window.open block
   document.addEventListener(
     "click",
@@ -199,7 +203,7 @@
   async function requestBatchTranslationsWithProgress(targetLang, textsToTranslate, onProgress) {
     if (!Array.isArray(textsToTranslate) || textsToTranslate.length === 0) return {};
 
-    const chunkSize = 15;
+    const chunkSize = 12;
     const mergedMap = {};
     const totalChunks = Math.ceil(textsToTranslate.length / chunkSize);
 
@@ -210,30 +214,51 @@
       }
 
       const chunk = textsToTranslate.slice(i, i + chunkSize);
-      const res = await fetch(TRANSLATE_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          targetLang,
-          languageName: getLanguageNameByCode(targetLang),
-          texts: chunk
-        })
-      });
+      let attempt = 0;
+      const maxRetries = 3;
 
-      const data = await res.json().catch(() => ({}));
-      console.log("[LANG.JS /translate RESPONSE]:", res.status, data);
+      while (attempt <= maxRetries) {
+        const res = await fetch(TRANSLATE_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            targetLang,
+            languageName: getLanguageNameByCode(targetLang),
+            texts: chunk
+          })
+        });
 
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || `Translate API status ${res.status}`);
+        const data = await res.json().catch(() => ({}));
+        console.log("[LANG.JS /translate RESPONSE]:", res.status, data);
+
+        if (res.status === 429 && attempt < maxRetries) {
+          attempt += 1;
+          const waitMs = 2000 * attempt;
+          const descEl = document.getElementById("blk-tr-desc");
+          if (descEl && window.__translationInProgress) {
+            descEl.innerText = `Rate limit pause (${attempt}/${maxRetries})... Waiting ${waitMs / 1000}s.`;
+          }
+          await sleep(waitMs);
+          continue;
+        }
+
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || `Translate API status ${res.status}`);
+        }
+
+        if (Array.isArray(data.translations)) {
+          chunk.forEach((srcText, idx) => {
+            const out = data.translations[idx];
+            if (typeof out === "string" && out.trim()) {
+              mergedMap[srcText] = out.trim();
+            }
+          });
+        }
+        break;
       }
 
-      if (Array.isArray(data.translations)) {
-        chunk.forEach((srcText, idx) => {
-          const out = data.translations[idx];
-          if (typeof out === "string" && out.trim()) {
-            mergedMap[srcText] = out.trim();
-          }
-        });
+      if (i + chunkSize < textsToTranslate.length) {
+        await sleep(1000);
       }
     }
 
