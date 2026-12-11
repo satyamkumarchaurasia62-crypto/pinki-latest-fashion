@@ -28,23 +28,28 @@
                     <p class="text-[10px] uppercase tracking-wider text-stone-500 font-semibold" data-i18n="return_guide_subtitle">Return & Refund Guidelines</p>
                 </div>
             </div>
+
+            <button type="button" onclick="if (typeof window.openLanguageGate === 'function') window.openLanguageGate();" class="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
+                <i class="fa-solid fa-language text-pink-600"></i>
+                <span>Change Language</span>
+            </button>
         </div>
 
-        <!-- ENGLISH CONTENT -->
+        <!-- ENGLISH / AUTO-TRANSLATED CONTENT -->
         <div id="content-en" class="space-y-6 text-stone-700 text-sm leading-relaxed">
             <div class="bg-amber-50/80 border border-amber-200 p-5 rounded-2xl space-y-2">
                 <h2 class="font-serif font-bold text-amber-900 text-lg flex items-center gap-2">
-                    <i class="fa-solid fa-shield-halved text-amber-600"></i> Return & Refund Policy Overview
+                    <i class="fa-solid fa-shield-halved text-amber-600"></i> <span>Return & Refund Policy Overview</span>
                 </h2>
-                <p>Returns are accepted within <strong>7 days</strong> of delivery. For damaged or defective items, reporting is mandatory within <strong>24 to 48 hours</strong>. Unboxing video, GST invoice, and 4-angle outfit photos are strictly required for validation.</p>
+                <p>Returns are accepted within 7 days of delivery. For damaged or defective items, reporting is mandatory within 24 to 48 hours. Unboxing video, GST invoice, and 4-angle outfit photos are strictly required for validation.</p>
             </div>
 
             <div class="space-y-3">
                 <h3 class="font-bold text-stone-900 text-base">Key Rules & Verification Process:</h3>
                 <ul class="space-y-2.5 text-xs sm:text-sm text-stone-600">
-                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i><span><strong>Hub-First QC:</strong> Returned parcels undergo strict physical inspection at our central hub before approval.</span></li>
-                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i><span><strong>Same Name Policy:</strong> Refunds are transferred strictly to a Bank Account or UPI ID matching the registered order name.</span></li>
-                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i><span><strong>Fraud Prevention:</strong> Sending fake, used, or wrong items results in inspection failure and zero refund.</span></li>
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i><span>Hub-First QC: Returned parcels undergo strict physical inspection at our central hub before approval.</span></li>
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i><span>Same Name Policy: Refunds are transferred strictly to a Bank Account or UPI ID matching the registered order name.</span></li>
+                    <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i><span>Fraud Prevention: Sending fake, used, or wrong items results in inspection failure and zero refund.</span></li>
                 </ul>
             </div>
         </div>
@@ -53,7 +58,7 @@
         <div id="content-hi" class="hidden space-y-6 text-stone-700 text-sm leading-relaxed">
             <div class="bg-amber-50/80 border border-amber-200 p-5 rounded-2xl space-y-2">
                 <h2 class="font-serif font-bold text-amber-900 text-lg flex items-center gap-2">
-                    <i class="fa-solid fa-shield-halved text-amber-600"></i> रिटर्न और रिफंड नीति और गाइडलाइंस
+                    <i class="fa-solid fa-shield-halved text-amber-600"></i> <span>रिटर्न और रिफंड नीति और गाइडलाइंस</span>
                 </h2>
                 <p>डिलीवरी के <strong>7 दिनों</strong> के भीतर रिटर्न स्वीकार किया जाता है। डैमेज या डिफेक्टिव सामान की रिपोर्ट <strong>24 से 48 घंटे</strong> के भीतर करनी अनिवार्य है। सत्यापन के लिए अनबॉक्सिंग वीडियो, जीएसटी इनवॉइस और 4-एंगल फोटो देना सख्त जरूरी है।</p>
             </div>
@@ -102,7 +107,9 @@
             }
 
             if (typeof window.applySiteTranslations === "function") {
-                window.applySiteTranslations(document);
+                setTimeout(() => {
+                    window.applySiteTranslations(document);
+                }, 100);
             }
         }
 
