@@ -23,6 +23,14 @@ let selectedRating = 5;
 let currentReviewOrderId = "";
 let currentReviewProductId = "";
 
+function triggerReviewTranslations(scopeNode = document) {
+  if (typeof window.applySiteTranslations === "function") {
+    setTimeout(() => {
+      window.applySiteTranslations(scopeNode);
+    }, 100);
+  }
+}
+
 function tRev(key, fallback = "") {
   if (typeof window.getSiteText === "function") {
     return window.getSiteText(key, fallback);
@@ -139,9 +147,7 @@ function openRatingModal(orderId, productId) {
   const ratingModal = document.getElementById("ratingModal");
   if (ratingModal) {
     ratingModal.style.display = "flex";
-    if (typeof window.applySiteTranslations === "function") {
-      window.applySiteTranslations(ratingModal);
-    }
+    triggerReviewTranslations(ratingModal);
   }
 }
 
@@ -279,6 +285,8 @@ async function loadPublicReviews() {
         `;
       }
     });
+
+    triggerReviewTranslations(document);
   } catch (err) {
     console.error("Error loading public reviews:", err);
   }
@@ -330,6 +338,7 @@ function openPublicReviewsModal(productId) {
   }
 
   modal.style.display = "flex";
+  triggerReviewTranslations(modal);
 }
 
 // 6. Review Photo Zoom / Fullscreen Modal Handler (Global Window Scope)
