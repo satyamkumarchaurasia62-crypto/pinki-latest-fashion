@@ -8,12 +8,19 @@
     <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; margin: 0; padding: 20px; color: #333; background: #f9f9f9; }
         .container { max-width: 800px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .top-bar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+        .lang-btn { padding: 6px 12px; border: 1px solid #d1d5db; background: #f9fafb; color: #1f2937; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .lang-btn:hover { background: #f3f4f6; }
         h1, h2 { color: #222; }
         h1 { border-bottom: 2px solid #eee; padding-bottom: 10px; }
     </style>
 </head>
 <body>
     <div class="container">
+        <div class="top-bar">
+            <button type="button" class="lang-btn" onclick="if (typeof window.openLanguageGate === 'function') window.openLanguageGate();">Change Language</button>
+        </div>
+
         <h1 data-i18n="pp_title">Privacy Policy</h1>
         <p data-i18n="pp_updated">Last updated: November 16, 2026</p>
         
@@ -34,24 +41,24 @@
 
     <script src="lang.js"></script>
     <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const savedLang = localStorage.getItem("pinki_site_lang");
-            if (savedLang) {
-                document.documentElement.lang = savedLang;
-            }
-            if (typeof window.applySiteTranslations === "function") {
-                window.applySiteTranslations(document);
-            }
-        });
-
-        window.addEventListener("siteLanguageChanged", (event) => {
-            const nextLang = event?.detail?.lang || localStorage.getItem("pinki_site_lang");
+        function applyPrivacyPolicyLang(explicitLang) {
+            const nextLang = explicitLang || localStorage.getItem("pinki_site_lang");
             if (nextLang) {
                 document.documentElement.lang = nextLang;
             }
             if (typeof window.applySiteTranslations === "function") {
-                window.applySiteTranslations(document);
+                setTimeout(() => {
+                    window.applySiteTranslations(document);
+                }, 100);
             }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            applyPrivacyPolicyLang();
+        });
+
+        window.addEventListener("siteLanguageChanged", (event) => {
+            applyPrivacyPolicyLang(event?.detail?.lang);
         });
     </script>
 </body>
