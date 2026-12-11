@@ -45,45 +45,80 @@
 <div class="bg-stone-900 text-stone-200 text-xs py-1.5 px-4 text-center font-medium tracking-wide">
 </div>
 
-  <!-- Minimalist Sticky Header -->
+  <!-- Minimalist Sticky Header (Left: Three-Lines + Brand Name | Right: Cart Only) -->
   <header class="bg-white/95 backdrop-blur-md sticky top-0 z-40 border-b border-stone-200/80 shadow-sm py-3">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
       
-      <!-- Brand Logo / Typography -->
-      <a href="#" class="flex flex-col min-w-0">
-        <span class="font-serif text-xl sm:text-3xl font-bold tracking-tight text-stone-800 truncate">
-          Pinki <span class="text-boutique-800 italic font-medium">Latest Fashions</span>
-        </span>
-        <span class="text-[9px] sm:text-[10px] tracking-[0.15em] uppercase text-stone-500 font-semibold truncate" data-i18n="header_tagline">
-          Ready-to-Wear Ladies Designer Clothes
-        </span>
-      </a>
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Three-Lines Menu Button -->
+        <button type="button" onclick="toggleNavDrawer(true)" aria-label="Open Menu" class="p-2 rounded-lg hover:bg-stone-100 text-stone-800 transition shrink-0">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
 
-      <!-- Direct Actions (Profile, Orders & Cart) -->
-      <div class="flex items-center gap-2 shrink-0">
-        <div class="live-profile-widget">
-            <a href="account.html" id="home-profile-card" class="inline-flex items-center bg-[#f9fafb] hover:bg-stone-100 px-2.5 py-1.5 rounded-full border border-stone-200 shadow-sm text-stone-700 text-xs font-semibold whitespace-nowrap">
-                <div style="width: 20px; height: 20px;" class="bg-stone-600 text-white rounded-full flex items-center justify-center font-bold mr-1.5 text-[10px]" id="home-user-logo">
-                    <i class="fa-solid fa-user text-[10px]"></i>
-                </div>
-                <span id="home-user-text" class="max-w-[70px] sm:max-w-none truncate" data-i18n="nav_account">Account</span>
-            </a>
-        </div>
-
-        <!-- My Orders Button -->
-        <a href="orders.html" id="my-orders-btn" class="hidden inline-flex items-center px-2.5 py-1.5 bg-stone-100 text-stone-700 text-xs font-semibold rounded-full hover:bg-stone-200 transition whitespace-nowrap">
-            <i class="fa-solid fa-box mr-1"></i> <span class="hidden sm:inline" data-i18n="nav_orders">Orders</span>
+        <!-- Brand Logo / Typography -->
+        <a href="#" class="flex flex-col min-w-0">
+          <span class="font-serif text-lg sm:text-3xl font-bold tracking-tight text-stone-800 truncate">
+            Pinki <span class="text-boutique-800 italic font-medium">Latest Fashions</span>
+          </span>
+          <span class="text-[9px] sm:text-[10px] tracking-[0.15em] uppercase text-stone-500 font-semibold truncate" data-i18n="header_tagline">
+            Ready-to-Wear Ladies Designer Clothes
+          </span>
         </a>
+      </div>
 
-        <!-- Floating/Header Cart Button -->
-        <button onclick="openCartModal()" class="relative inline-flex items-center px-3 py-1.5 bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold rounded-full shadow-sm transition whitespace-nowrap">
-            <i class="fa-solid fa-cart-shopping mr-1.5"></i>
-            <span data-i18n="nav_cart">Cart</span>
-            <span id="cart-badge-count" class="ml-1.5 bg-white text-pink-700 font-extrabold px-1.5 py-0.2 rounded-full text-[11px]">0</span>
+      <!-- Right Side: Only Cart Button -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openCartModal()" class="relative inline-flex items-center px-3 py-1.5 bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold rounded-full shadow-sm transition whitespace-nowrap">
+          <i class="fa-solid fa-cart-shopping mr-1.5"></i>
+          <span data-i18n="nav_cart">Cart</span>
+          <span id="cart-badge-count" class="ml-1.5 bg-white text-pink-700 font-extrabold px-1.5 py-0.2 rounded-full text-[11px]">0</span>
         </button>
       </div>
     </div>
   </header>
+
+  <!-- Three-Lines Slide-Out Drawer -->
+  <div id="navDrawerBackdrop" onclick="toggleNavDrawer(false)" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50"></div>
+  <aside id="navDrawer" class="hidden fixed top-0 left-0 h-full w-72 max-w-[85vw] bg-white z-50 shadow-2xl p-5 flex flex-col justify-between overflow-y-auto">
+    <div class="space-y-5">
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+        <div>
+          <div class="font-serif font-bold text-stone-900 text-base">Pinki Latest Fashions</div>
+          <div id="drawer-user-status" class="text-[11px] text-stone-500 font-medium">Guest Visitor</div>
+        </div>
+        <button type="button" onclick="toggleNavDrawer(false)" class="text-stone-400 hover:text-stone-800 text-2xl leading-none">&times;</button>
+      </div>
+
+      <nav class="space-y-1.5 text-sm font-medium text-stone-700">
+        <a href="account.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-pink-50 hover:text-pink-700 transition">
+          <i class="fa-solid fa-user w-4 text-center text-pink-600"></i>
+          <span id="drawer-account-label" data-i18n="nav_account">Account / Sign In</span>
+        </a>
+        <a href="orders.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-pink-50 hover:text-pink-700 transition">
+          <i class="fa-solid fa-box w-4 text-center text-pink-600"></i>
+          <span data-i18n="btn_my_orders">My Orders</span>
+        </a>
+        <a href="account.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-pink-50 hover:text-pink-700 transition">
+          <i class="fa-solid fa-gear w-4 text-center text-pink-600"></i>
+          <span data-i18n="menu_account_settings">Account Settings</span>
+        </a>
+        <a href="about.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-pink-50 hover:text-pink-700 transition">
+          <i class="fa-solid fa-circle-info w-4 text-center text-pink-600"></i>
+          <span data-i18n="btn_about_us">About Us</span>
+        </a>
+        <button type="button" onclick="openLanguageGateFromDrawer()" class="w-full flex items-center gap-2.5 text-left px-3 py-2.5 rounded-xl hover:bg-pink-50 hover:text-pink-700 transition">
+          <i class="fa-solid fa-language w-4 text-center text-pink-600"></i>
+          <span data-i18n="btn_change_lang">Change Language / Translate</span>
+        </button>
+      </nav>
+
+      <div class="border-t border-stone-200 pt-3 space-y-1 text-xs text-stone-500">
+        <a href="return-policy.html" class="block px-3 py-2 rounded-lg hover:bg-stone-100 hover:text-stone-800" data-i18n="link_return_policy">Return Policy</a>
+        <a href="exchange-policy.html" class="block px-3 py-2 rounded-lg hover:bg-stone-100 hover:text-stone-800" data-i18n="link_exchange_policy">Exchange Policy</a>
+        <a href="privacy-policy.html" class="block px-3 py-2 rounded-lg hover:bg-stone-100 hover:text-stone-800" data-i18n="link_privacy">Privacy Policy</a>
+      </div>
+    </div>
+  </aside>
 
   <!-- Hero Section -->
   <section class="relative bg-gradient-to-b from-stone-100 via-[#fbf7f5] to-[#fcfaf9] py-12 sm:py-16 border-b border-stone-200/70">
@@ -420,20 +455,32 @@
     }
   </style>
 
-  <!-- Language Gate Script -->
-  <script src="lang-gate.js"></script>
+  <!-- Central Language Script -->
+  <script src="lang.js"></script>
 
   <script>
-    // Har kisi ke liye starting mein language gate popup open karein (bina layout ya header button badle)
-    window.addEventListener("DOMContentLoaded", function () {
-      if (typeof window.openLanguageGate === "function") {
-        setTimeout(function () {
-          if (!document.getElementById("lang-gate-backdrop")) {
-            window.openLanguageGate();
-          }
-        }, 100);
+    function toggleNavDrawer(show) {
+      const drawer = document.getElementById("navDrawer");
+      const backdrop = document.getElementById("navDrawerBackdrop");
+      if (!drawer || !backdrop) return;
+      if (show) {
+        drawer.classList.remove("hidden");
+        backdrop.classList.remove("hidden");
+        if (typeof window.applySiteTranslations === "function") {
+          setTimeout(() => window.applySiteTranslations(drawer), 80);
+        }
+      } else {
+        drawer.classList.add("hidden");
+        backdrop.classList.add("hidden");
       }
-    });
+    }
+
+    function openLanguageGateFromDrawer() {
+      toggleNavDrawer(false);
+      if (typeof window.openLanguageGate === "function") {
+        window.openLanguageGate();
+      }
+    }
   </script>
 
   <!-- 1. Firebase Scripts -->
@@ -657,19 +704,14 @@
     }
 
     document.addEventListener("DOMContentLoaded", function() { 
-      if (typeof window.applySiteTranslations === "function") {
-        window.applySiteTranslations(document);
-      }
-
       const loggedInUser = sessionStorage.getItem("currentLoggedInUser"); 
+      const drawerStatusEl = document.getElementById("drawer-user-status");
+      const drawerAccountLabel = document.getElementById("drawer-account-label");
       if (loggedInUser) { 
         const user = JSON.parse(loggedInUser); 
-        document.getElementById("home-user-text").innerText = "Hi, " + user.name; 
-        document.getElementById("home-user-logo").innerText = user.name.charAt(0).toUpperCase(); 
-        document.getElementById("home-user-logo").style.background = "#10b981"; 
+        if (drawerStatusEl) drawerStatusEl.innerText = "Hi, " + user.name;
+        if (drawerAccountLabel) drawerAccountLabel.innerText = user.name;
       } 
-      const ordersBtn = document.getElementById("my-orders-btn"); 
-      if (ordersBtn) ordersBtn.classList.remove("hidden");  
 
       const gridContainer = document.getElementById("product-grid"); 
       if (gridContainer && typeof PRODUCTS !== 'undefined') { 
@@ -754,16 +796,10 @@
           loadPublicReviews();
         }
         updateCartBadge();
-        if (typeof window.applySiteTranslations === "function") {
-          window.applySiteTranslations(document);
-        }
       }
     });
 
     window.addEventListener("siteLanguageChanged", function() {
-      if (typeof window.applySiteTranslations === "function") {
-        window.applySiteTranslations(document);
-      }
       const countEl = document.getElementById("catalog-count");
       if (countEl && typeof PRODUCTS !== "undefined") {
         countEl.innerText = `${PRODUCTS.length} ${tText("catalog_count_suffix", "Exclusive Readymade Outfits")}`;
