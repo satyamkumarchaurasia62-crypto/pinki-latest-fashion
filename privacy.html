@@ -12,19 +12,23 @@
   <div class="max-w-3xl mx-auto bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-stone-200 space-y-6">
     
     <!-- Top Bar -->
-    <div class="flex justify-between items-center border-b pb-4">
+    <div class="flex justify-between items-center border-b pb-4 gap-3">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-stone-900" data-i18n="policy_page_title">Pinki Latest Fashion Policy</h1>
         <p class="text-xs text-stone-500 mt-0.5" data-i18n="policy_page_subtitle">Return, Refund & Cancellation Rules</p>
       </div>
+
+      <button type="button" onclick="if (typeof window.openLanguageGate === 'function') window.openLanguageGate();" class="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shrink-0">
+        <span>Change Language</span>
+      </button>
     </div>
 
-    <!-- ENGLISH CONTENT SECTION -->
+    <!-- ENGLISH / AUTO-TRANSLATED CONTENT SECTION -->
     <div id="content-en" class="space-y-6">
       <div class="bg-pink-50 border border-pink-200 rounded-xl p-4 space-y-2">
         <h2 class="text-sm font-bold text-pink-800">1. Mandatory Unboxing Video</h2>
         <p class="text-xs text-stone-700 leading-relaxed">
-          If you receive a damaged, defective, wrong, or missing product, a continuous <strong>Unboxing Video</strong> starting from an unopened package is strictly mandatory. Without a proper unboxing video showing the shipping label and product, no return or refund claims will be accepted.
+          If you receive a damaged, defective, wrong, or missing product, a continuous Unboxing Video starting from an unopened package is strictly mandatory. Without a proper unboxing video showing the shipping label and product, no return or refund claims will be accepted.
         </p>
       </div>
 
@@ -38,7 +42,7 @@
       <div class="space-y-2">
         <h3 class="text-sm font-bold text-stone-900">3. Time Limit for Claims</h3>
         <p class="text-xs text-stone-600 leading-relaxed">
-          Any issue regarding damaged or defective products must be reported within <strong>24 to 48 hours</strong> of delivery along with the unboxing video proof. Requests made after this window will not be entertained.
+          Any issue regarding damaged or defective products must be reported within 24 to 48 hours of delivery along with the unboxing video proof. Requests made after this window will not be entertained.
         </p>
       </div>
     </div>
@@ -101,7 +105,9 @@
       }
 
       if (typeof window.applySiteTranslations === "function") {
-        window.applySiteTranslations(document);
+        setTimeout(() => {
+          window.applySiteTranslations(document);
+        }, 100);
       }
     }
 
