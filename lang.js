@@ -3,6 +3,16 @@
   const CACHE_PREFIX = "pinki_tr_cache_v2_";
   const TRANSLATE_API_URL = "https://pinki-latest-fashion.onrender.com/translate";
 
+  const SITE_PAGE_FILES = [
+    "account.html",
+    "orders.html",
+    "about.html",
+    "privacy.html",
+    "privacy-policy.html",
+    "return-policy.html",
+    "exchange-policy.html"
+  ];
+
   const INDIAN_LANGUAGES = [
     { code: "hi", name: "हिन्दी (Hindi)", aliases: "hindi hindhi bhasha" },
     { code: "en", name: "English (अंग्रेज़ी)", aliases: "english angrezi" },
@@ -131,7 +141,7 @@
     return false;
   }
 
-  function collectVisibleTextNodes(rootNode, resultArr) {
+  function collectVisibleTextNodesFromRoot(rootNode, resultArr) {
     const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
@@ -158,13 +168,47 @@
     }
   }
 
-  async function requestBatchTranslations(targetLang, textsToTranslate) {
+  function extractTextsFromHtmlString(htmlText) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(htmlText, "text/html");
+    const found = new Set();
+
+    if (doc.body) {
+      const textNodes = [];
+      collectVisibleTextNodesFromRoot(doc.body, textNodes);
+      textNodes.forEach((node) => {
+        const val = node.nodeValue.trim();
+        if (val && !shouldSkipText(val)) {
+          found.add(val);
+        }
+      });
+
+      doc.body.querySelectorAll("[placeholder], [title]").forEach((el) => {
+        if (el.placeholder && !shouldSkipText(el.placeholder)) {
+          found.add(el.placeholder.trim());
+        }
+        if (el.title && !shouldSkipText(el.title)) {
+          found.add(el.title.trim());
+        }
+      });
+    }
+
+    return Array.from(found);
+  }
+
+  async function requestBatchTranslationsWithProgress(targetLang, textsToTranslate, onProgress) {
     if (!Array.isArray(textsToTranslate) || textsToTranslate.length === 0) return {};
 
     const chunkSize = 15;
     const mergedMap = {};
+    const totalChunks = Math.ceil(textsToTranslate.length / chunkSize);
 
     for (let i = 0; i < textsToTranslate.length; i += chunkSize) {
+      const batchIndex = Math.floor(i / chunkSize) + 1;
+      if (typeof onProgress === "function") {
+        onProgress(batchIndex, totalChunks);
+      }
+
       const chunk = textsToTranslate.slice(i, i + chunkSize);
       const res = await fetch(TRANSLATE_API_URL, {
         method: "POST",
@@ -194,6 +238,55 @@
     }
 
     return mergedMap;
+  }
+
+  async function preTranslateAllSiteFiles(langCode, onFileProgress) {
+    const cache = getLangCache(langCode);
+    const allMissingTexts = new Set();
+
+    for (let i = 0; i < SITE_PAGE_FILES.length; i++) {
+      const fileUrl = SITE_PAGE_FILES[i];
+      if (typeof onFileProgress === "function") {
+        onFileProgress(i + 1, SITE_PAGE_FILES.length, fileUrl);
+      }
+
+      try {
+        const res = await fetch(fileUrl, { cache: "no-cache" });
+        if (!res.ok) continue;
+        const htmlText = await res.text();
+        const texts = extractTextsFromHtmlString(htmlText);
+        texts.forEach((t) => {
+          if (!cache[t] && !shouldSkipText(t)) {
+            allMissingTexts.add(t);
+          }
+        });
+      } catch (e) {
+        // Agar koi file maujood na ho to skip karke aage badhein
+      }
+    }
+
+    const missingArr = Array.from(allMissingTexts);
+    if (missingArr.length > 0) {
+      const translatedMap = await requestBatchTranslationsWithProgress(
+        langCode,
+        missingArr,
+        (batchIdx, totalBatches) => {
+          const descEl = document.getElementById("blk-tr-desc");
+          if (descEl && window.__translationInProgress) {
+            descEl.innerText = `Updating all site files (${batchIdx}/${totalBatches})... Please wait.`;
+          }
+        }
+      );
+
+      let updated = false;
+      Object.keys(translatedMap).forEach((src) => {
+        cache[src] = translatedMap[src];
+        updated = true;
+      });
+      if (updated) {
+        saveLangCache(langCode, cache);
+      }
+    }
   }
 
   function ensureBlockingUpdatePopup() {
@@ -271,7 +364,7 @@
 
         const cache = getLangCache(langCode);
         const textNodes = [];
-        collectVisibleTextNodes(rootEl, textNodes);
+        collectVisibleTextNodesFromRoot(rootEl, textNodes);
 
         const attrTargets = [];
         rootEl.querySelectorAll("[placeholder], [title]").forEach((el) => {
@@ -312,7 +405,16 @@
 
         const pendingTexts = Array.from(pendingSet);
         if (pendingTexts.length > 0) {
-          const translatedMap = await requestBatchTranslations(langCode, pendingTexts);
+          const translatedMap = await requestBatchTranslationsWithProgress(
+            langCode,
+            pendingTexts,
+            (currentBatch, totalBatches) => {
+              const descEl = document.getElementById("blk-tr-desc");
+              if (descEl && window.__translationInProgress) {
+                descEl.innerText = `Updating text (${currentBatch}/${totalBatches})... Please wait.`;
+              }
+            }
+          );
           let updated = false;
           Object.keys(translatedMap).forEach((src) => {
             cache[src] = translatedMap[src];
@@ -346,7 +448,7 @@
     return activeTranslationPromise;
   };
 
-  async function waitForLayoutAndDomTextUpdate(langCode) {
+  async function waitForLayoutAndDomTextUpdate(langCode, descEl) {
     const cache = getLangCache(langCode);
 
     await window.applySiteTranslations(document);
@@ -357,7 +459,7 @@
     const rootEl = document.body;
     if (rootEl) {
       const leftoverNodes = [];
-      collectVisibleTextNodes(rootEl, leftoverNodes);
+      collectVisibleTextNodesFromRoot(rootEl, leftoverNodes);
       const needsSecondPass = leftoverNodes.some((node) => {
         const orig = node.nodeValue.trim();
         return cache[orig] && node.nodeValue.trim() !== cache[orig];
@@ -367,6 +469,12 @@
         await window.applySiteTranslations(document);
       }
     }
+
+    await preTranslateAllSiteFiles(langCode, (idx, total, fileName) => {
+      if (descEl && window.__translationInProgress) {
+        descEl.innerText = `Scanning & translating site files (${idx}/${total}): ${fileName}...`;
+      }
+    });
 
     await new Promise((resolve) => {
       requestAnimationFrame(() => {
@@ -395,7 +503,7 @@
     modal.style.display = "flex";
 
     try {
-      await waitForLayoutAndDomTextUpdate(langCode);
+      await waitForLayoutAndDomTextUpdate(langCode, descEl);
     } catch (err) {
       console.error("Language apply error:", err);
     } finally {
