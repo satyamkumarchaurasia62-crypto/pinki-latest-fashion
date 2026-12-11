@@ -8,6 +8,9 @@ const app = express();
 app.use(express.json({ limit: '1mb' }));
 app.use(cors());
 
+// Render server base URL (used by static site to reach this backend)
+const RENDER_SERVER_URL = new URL('/', 'https://pinki-latest-fashion.onrender.com').href.replace(/\/$/, '');
+
 // 1. Static folder path
 const publicDirPath = path.join(__dirname, 'Public');
 app.use(express.static(publicDirPath));
@@ -21,7 +24,12 @@ const smsTrackingStore = {};
 // In-memory translation cache: key = `${targetLang}::${sourceText}`
 const translationCache = new Map();
 
-const BRAND_LOGO_URL = 'https://pinkilatestfashions.in/p-logo.png';
+// Clean URLs constructed via URL API so markdown formatting never breaks them
+const GROQ_ENDPOINT = new URL('/openai/v1/chat/completions', 'https://api.groq.com').href;
+const BREVO_ENDPOINT = new URL('/v3/smtp/email', 'https://api.brevo.com').href;
+const FAST2SMS_ENDPOINT = new URL('/dev/bulkV2', 'https://www.fast2sms.com').href;
+const MYMEMORY_ENDPOINT = new URL('/get', 'https://api.mymemory.translated.net').href;
+const BRAND_LOGO_URL = new URL('/p-logo.png', RENDER_SERVER_URL).href;
 
 // Email, SMS aur API response templates
 const SERVER_TEMPLATES = {
@@ -132,7 +140,23 @@ app.get('/', (req, res) => {
   if (fs.existsSync(indexFile)) {
     return res.sendFile(indexFile);
   }
-  return res.status(200).send('Pinki Latest Fashions Server Running');
+  return res.status(200).send(`Pinki Latest Fashions Server Running at ${RENDER_SERVER_URL}`);
+});
+
+// Helper route so static site can check active Render server URL & routes
+app.get('/server-config', (req, res) => {
+  return res.json({
+    success: true,
+    serverUrl: RENDER_SERVER_URL,
+    endpoints: {
+      translate: `${RENDER_SERVER_URL}/translate`,
+      translateReview: `${RENDER_SERVER_URL}/translate-review`,
+      sendEmailOtp: `${RENDER_SERVER_URL}/send-email-otp`,
+      verifyEmailOtp: `${RENDER_SERVER_URL}/verify-email-otp`,
+      sendOtp: `${RENDER_SERVER_URL}/send-otp`,
+      verifyOtp: `${RENDER_SERVER_URL}/verify-otp`
+    }
+  });
 });
 
 // 2A. All Languages Batch Translation Route (Groq + Server Cache)
@@ -180,6 +204,7 @@ app.post('/translate', async (req, res) => {
 
     const groqApiKey = matchedEnvName ? process.env[matchedEnvName] : null;
     console.log('[TRANSLATE DEBUG]', {
+      serverUrl: RENDER_SERVER_URL,
       targetLang: langCode,
       count: missingTexts.length,
       totalRequested: texts.length,
@@ -202,7 +227,7 @@ app.post('/translate', async (req, res) => {
     ].join('\n');
 
     const groqResponse = await axios.post(
-      'https://api.groq.com/openai/v1/chat/completions',
+      GROQ_ENDPOINT,
       {
         model: 'openai/gpt-oss-120b',
         temperature: 0.2,
@@ -299,7 +324,7 @@ app.post('/translate-review', async (req, res) => {
   const langPair = `${fromCode}|en`;
 
   try {
-    const response = await axios.get('[https://api.mymemory.translated.net/get](https://api.mymemory.translated.net/get)', {
+    const response = await axios.get(MYMEMORY_ENDPOINT, {
       params: {
         q: trimmed,
         langpair: langPair
@@ -347,7 +372,7 @@ app.post('/send-email-otp', async (req, res) => {
 
   try {
     await axios.post(
-      '[https://api.brevo.com/v3/smtp/email](https://api.brevo.com/v3/smtp/email)',
+      BREVO_ENDPOINT,
       {
         sender: { name: senderName, email: senderEmail },
         to: [{ email: normalizedEmail }],
@@ -462,7 +487,7 @@ app.post('/send-otp', async (req, res) => {
 
   try {
     const smsMessage = tpl.smsMessage(otp);
-    await axios.get('[https://www.fast2sms.com/dev/bulkV2](https://www.fast2sms.com/dev/bulkV2)', {
+    await axios.get(FAST2SMS_ENDPOINT, {
       params: {
         authorization: fast2smsApiKey,
         route: 'q',
@@ -513,5 +538,5 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 10000;
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`Server running on port ${PORT} (${RENDER_SERVER_URL})`);
 });
