@@ -414,11 +414,22 @@
   <script src="lang.js"></script>
 
   <script>
+    function triggerPageTranslate() {
+      if (typeof window.applySiteTranslations === "function") {
+        window.applySiteTranslations(document);
+      }
+    }
+
+    function getCurrentLangCode() {
+      return typeof window.getSiteLanguage === "function" ? window.getSiteLanguage() : "en";
+    }
+
     let deferredPrompt;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
       document.getElementById('pwa-install-banner').classList.remove('hidden');
+      triggerPageTranslate();
     });
 
     document.getElementById('install-btn')?.addEventListener('click', async () => {
@@ -433,9 +444,8 @@
     });
 
     window.showAlert = function(messageOrKey, title = "Pinki Latest Fashion", type = "info", fallbackMessage = "") {
+      const textToShow = fallbackMessage || messageOrKey;
       if (typeof window.showSitePopup === "function") {
-        const hasKey = !fallbackMessage && /^[a-zA-Z0-9_]+$/.test(messageOrKey);
-        const textToShow = hasKey ? messageOrKey : (fallbackMessage || messageOrKey);
         return window.showSitePopup(textToShow, type);
       }
 
@@ -443,7 +453,7 @@
         const overlay = document.getElementById("customPopupOverlay");
         const icon = document.getElementById("customPopupIcon");
         document.getElementById("customPopupTitle").innerText = title;
-        document.getElementById("customPopupMessage").innerText = fallbackMessage || messageOrKey;
+        document.getElementById("customPopupMessage").innerText = textToShow;
 
         if (type === "error") {
           icon.style.background = "#fee2e2"; icon.style.color = "#dc2626"; icon.innerText = "✕";
@@ -490,6 +500,7 @@
             const postOffice = data[0].PostOffice[0];
             document.getElementById("signup-city").value = postOffice.District;
             document.getElementById("signup-state").value = postOffice.State;
+            triggerPageTranslate();
           } else {
             document.getElementById("signup-city").value = "Invalid Pincode";
           }
@@ -510,6 +521,7 @@
             const postOffice = data[0].PostOffice[0];
             document.getElementById("edit-city").value = postOffice.District;
             document.getElementById("edit-state").value = postOffice.State;
+            triggerPageTranslate();
           }
         } catch (err) {
           console.error("Pincode API error", err);
@@ -524,7 +536,7 @@
         if (sessionStorage.getItem("currentLoggedInUser")) {
           sessionStorage.removeItem("currentLoggedInUser");
           sessionStorage.removeItem("loginTimestamp");
-          showAlert("sessionExpired", "Session Expired", "info").then(() => {
+          showAlert("Your session has expired. Please sign in again.", "Session Expired", "info").then(() => {
             window.location.reload();
           });
         }
@@ -536,9 +548,7 @@
     });
 
     window.addEventListener("DOMContentLoaded", () => {
-      if (typeof window.applySiteTranslations === "function") {
-        window.applySiteTranslations(document);
-      }
+      triggerPageTranslate();
 
       const loggedUser = sessionStorage.getItem("currentLoggedInUser");
       const loginTime = sessionStorage.getItem("loginTimestamp");
@@ -560,9 +570,7 @@
     });
 
     window.addEventListener("siteLanguageChanged", () => {
-      if (typeof window.applySiteTranslations === "function") {
-        window.applySiteTranslations(document);
-      }
+      triggerPageTranslate();
     });
 
     function showProfileBox(userData) {
@@ -584,6 +592,8 @@
       document.getElementById("edit-city").value = userData.city || "";
       document.getElementById("edit-state").value = userData.state || "Delhi";
       document.getElementById("edit-pincode").value = userData.pincode || "";
+
+      triggerPageTranslate();
     }
 
     function toggleEditMode() {
@@ -600,6 +610,7 @@
         viewDiv.style.display = "block";
         toggleBtn.style.display = "inline-block";
       }
+      triggerPageTranslate();
     }
 
     const profileEditForm = document.getElementById("profile-edit-form");
@@ -630,9 +641,9 @@
 
           showProfileBox(loggedUser);
           toggleEditMode();
-          await showAlert("profileUpdated", "Success", "success");
+          await showAlert("Profile updated successfully!", "Success", "success");
         } catch (err) {
-          await showAlert("serverError", "Error", "error");
+          await showAlert("Something went wrong. Please try again.", "Error", "error");
         }
       });
     }
@@ -655,19 +666,20 @@
         qSection.style.display = "none";
         otpSection.style.display = "block";
       }
+      triggerPageTranslate();
     }
 
     async function requestEmailOtp() {
       const email = document.getElementById("signup-email").value.trim().toLowerCase();
       if (!email || !email.includes('@')) {
-        await showAlert("invalidEmail", "Error", "error");
+        await showAlert("Please enter a valid email address.", "Error", "error");
         return;
       }
 
       try {
         const userDoc = await db.collection("users").doc(email).get();
         if (userDoc.exists) {
-          await showAlert("emailExists", "Already Exists", "error");
+          await showAlert("An account with this email already exists.", "Already Exists", "error");
           return;
         }
       } catch (err) {
@@ -681,20 +693,20 @@
         const res = await fetch(`${BACKEND_URL}/send-email-otp`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: email, type: "register" })
+          body: JSON.stringify({ email: email, type: "register", lang: getCurrentLangCode() })
         });
         const data = await res.json();
         if (data.success) {
           document.getElementById("email-otp-box").classList.remove("hidden");
-          await showAlert("otpSent", "OTP Sent", "success");
+          await showAlert(data.message || "OTP sent to your email.", "OTP Sent", "success");
         } else {
-          await showAlert(data.message || "serverError", "Notice", "error");
+          await showAlert(data.message || "Could not send OTP.", "Notice", "error");
         }
       } catch (err) {
-        await showAlert("serverError", "Error", "error");
+        await showAlert("Something went wrong. Please try again.", "Error", "error");
       } finally {
         btn.disabled = false;
-        if (typeof window.applySiteTranslations === "function") window.applySiteTranslations(document);
+        triggerPageTranslate();
       }
     }
 
@@ -702,14 +714,14 @@
       const email = document.getElementById("signup-email").value.trim().toLowerCase();
       const otp = document.getElementById("email-otp-input").value.trim();
       if (otp.length !== 6) {
-        await showAlert("invalidOtp", "Error", "error");
+        await showAlert("Please enter a valid 6-digit OTP.", "Error", "error");
         return;
       }
       try {
         const res = await fetch(`${BACKEND_URL}/verify-email-otp`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: email, userEnteredOtp: otp })
+          body: JSON.stringify({ email: email, userEnteredOtp: otp, lang: getCurrentLangCode() })
         });
         const data = await res.json();
         if (data.success) {
@@ -718,49 +730,50 @@
           document.getElementById("send-email-otp-btn").style.display = "none";
           document.getElementById("signup-email").readOnly = true;
           document.getElementById("email-otp-status").innerHTML = '<span class="text-emerald-600 font-bold">✓ Verified</span>';
-          await showAlert("otpVerified", "Success", "success");
+          await showAlert(data.message || "Email verified successfully!", "Success", "success");
+          triggerPageTranslate();
         } else {
-          await showAlert(data.message || "invalidOtp", "Error", "error");
+          await showAlert(data.message || "Invalid OTP entered.", "Error", "error");
         }
       } catch (err) {
-        await showAlert("serverError", "Error", "error");
+        await showAlert("Something went wrong. Please try again.", "Error", "error");
       }
     }
 
     async function requestForgotEmailOtp() {
       const email = document.getElementById("forgot-email").value.trim().toLowerCase();
       if (!email || !email.includes('@')) {
-        await showAlert("invalidEmail", "Error", "error");
+        await showAlert("Please enter a valid email address.", "Error", "error");
         return;
       }
       try {
         const res = await fetch(`${BACKEND_URL}/send-email-otp`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: email, type: "forgot" })
+          body: JSON.stringify({ email: email, type: "forgot", lang: getCurrentLangCode() })
         });
         const data = await res.json();
         if (data.success) {
-          await showAlert("otpSent", "OTP Sent", "success");
+          await showAlert(data.message || "OTP sent to your email.", "OTP Sent", "success");
         } else {
-          await showAlert(data.message || "serverError", "Notice", "error");
+          await showAlert(data.message || "Could not send OTP.", "Notice", "error");
         }
       } catch (err) {
-        await showAlert("serverError", "Error", "error");
+        await showAlert("Something went wrong. Please try again.", "Error", "error");
       }
     }
 
     async function requestFast2SmsOtp() {
       const phone = document.getElementById("signup-phone").value.trim();
       if (phone.length !== 10) {
-        await showAlert("invalidPhone", "Error", "error");
+        await showAlert("Please enter a valid 10-digit mobile number.", "Error", "error");
         return;
       }
 
       try {
         const querySnapshot = await db.collection("users").where("phone", "==", phone).get();
         if (!querySnapshot.empty) {
-          await showAlert("phoneExists", "Already Exists", "error");
+          await showAlert("An account with this mobile number already exists.", "Already Exists", "error");
           return;
         }
       } catch (err) {
@@ -774,20 +787,20 @@
         const res = await fetch(`${BACKEND_URL}/send-otp`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phoneNumber: phone })
+          body: JSON.stringify({ phoneNumber: phone, lang: getCurrentLangCode() })
         });
         const data = await res.json();
         if (data.success) {
           document.getElementById("mobile-otp-box").classList.remove("hidden");
-          await showAlert("otpSent", "OTP Sent", "success");
+          await showAlert(data.message || "OTP sent to your mobile.", "OTP Sent", "success");
         } else {
-          await showAlert(data.message || "serverError", "Notice", "error");
+          await showAlert(data.message || "Could not send OTP.", "Notice", "error");
         }
       } catch (err) {
-        await showAlert("serverError", "Error", "error");
+        await showAlert("Something went wrong. Please try again.", "Error", "error");
       } finally {
         btn.disabled = false;
-        if (typeof window.applySiteTranslations === "function") window.applySiteTranslations(document);
+        triggerPageTranslate();
       }
     }
 
@@ -795,14 +808,14 @@
       const phone = document.getElementById("signup-phone").value.trim();
       const otp = document.getElementById("mobile-otp-input").value.trim();
       if (otp.length !== 6) {
-        await showAlert("invalidOtp", "Error", "error");
+        await showAlert("Please enter a valid 6-digit OTP.", "Error", "error");
         return;
       }
       try {
         const res = await fetch(`${BACKEND_URL}/verify-otp`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phoneNumber: phone, userEnteredOtp: otp })
+          body: JSON.stringify({ phoneNumber: phone, userEnteredOtp: otp, lang: getCurrentLangCode() })
         });
         const data = await res.json();
         if (data.success) {
@@ -811,12 +824,13 @@
           document.getElementById("send-mobile-otp-btn").style.display = "none";
           document.getElementById("signup-phone").readOnly = true;
           document.getElementById("mobile-otp-status").innerHTML = '<span class="text-emerald-600 font-bold">✓ Verified</span>';
-          await showAlert("otpVerified", "Success", "success");
+          await showAlert(data.message || "Mobile number verified!", "Success", "success");
+          triggerPageTranslate();
         } else {
-          await showAlert(data.message || "invalidOtp", "Error", "error");
+          await showAlert(data.message || "Invalid OTP entered.", "Error", "error");
         }
       } catch (err) {
-        await showAlert("serverError", "Error", "error");
+        await showAlert("Something went wrong. Please try again.", "Error", "error");
       }
     }
 
@@ -840,9 +854,10 @@
           document.getElementById("signup-name").value = displayName;
           document.getElementById("signup-email").value = email;
           document.getElementById("signup-email").readOnly = true;
+          triggerPageTranslate();
         }
       } catch (error) {
-        await showAlert("googleAuthFailed", "Error", "error");
+        await showAlert("Google sign-in failed. Please try again.", "Error", "error");
       }
     }
 
@@ -851,6 +866,7 @@
       document.getElementById("signup-box").style.display = (type === 'signup') ? 'block' : 'none';
       document.getElementById("forgot-box").style.display = (type === 'forgot') ? 'block' : 'none';
       document.getElementById("profile-box").style.display = 'none';
+      triggerPageTranslate();
     }
 
     const signupForm = document.getElementById("signup-form");
@@ -858,11 +874,11 @@
       signupForm.addEventListener("submit", async function(e) {
         e.preventDefault();
         if (!isEmailVerified) {
-          await showAlert("verifyEmailFirst", "Error", "error");
+          await showAlert("Please verify your email address first.", "Error", "error");
           return;
         }
         if (!isPhoneVerified) {
-          await showAlert("verifyPhoneFirst", "Error", "error");
+          await showAlert("Please verify your mobile number first.", "Error", "error");
           return;
         }
 
@@ -892,7 +908,7 @@
           showProfileBox(newUserData);
           resetLogoutTimer();
         } catch (err) {
-          await showAlert("serverError", "Error", "error");
+          await showAlert("Something went wrong. Please try again.", "Error", "error");
         }
       });
     }
@@ -907,13 +923,13 @@
         try {
           const userDoc = await db.collection("users").doc(email).get();
           if (!userDoc.exists) {
-            await showAlert("accountNotFound", "Notice", "info");
+            await showAlert("Account not found. Please sign up first.", "Notice", "info");
             return;
           }
           const userData = userDoc.data();
 
           if (userData.password && userData.password !== password) {
-            await showAlert("wrongPassword", "Error", "error");
+            await showAlert("Incorrect password. Please try again.", "Error", "error");
             return;
           }
 
@@ -922,7 +938,7 @@
           showProfileBox(userData);
           resetLogoutTimer();
         } catch (err) {
-          await showAlert("serverError", "Error", "error");
+          await showAlert("Something went wrong. Please try again.", "Error", "error");
         }
       });
     }
@@ -938,7 +954,7 @@
         try {
           const userDoc = await db.collection("users").doc(email).get();
           if (!userDoc.exists) {
-            await showAlert("accountNotFound", "Error", "error");
+            await showAlert("Account not found.", "Error", "error");
             return;
           }
           const userData = userDoc.data();
@@ -946,23 +962,23 @@
           if (method === "question") {
             const userAns = document.getElementById("forgot-answer").value.trim();
             if (userAns.toLowerCase() !== (userData.answer || "").toLowerCase()) {
-              await showAlert("wrongSecurityAnswer", "Error", "error");
+              await showAlert("Security answer does not match.", "Error", "error");
               return;
             }
           } else {
             const otpInput = document.getElementById("forgot-otp-input").value.trim();
             if (otpInput.length !== 6) {
-              await showAlert("invalidOtp", "Error", "error");
+              await showAlert("Please enter a valid 6-digit OTP.", "Error", "error");
               return;
             }
             const res = await fetch(`${BACKEND_URL}/verify-email-otp`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email: email, userEnteredOtp: otpInput })
+              body: JSON.stringify({ email: email, userEnteredOtp: otpInput, lang: getCurrentLangCode() })
             });
             const data = await res.json();
             if (!data.success) {
-              await showAlert(data.message || "invalidOtp", "Error", "error");
+              await showAlert(data.message || "Invalid OTP entered.", "Error", "error");
               return;
             }
           }
@@ -977,10 +993,10 @@
             password: newPassword
           });
 
-          await showAlert("passwordUpdated", "Success", "success");
+          await showAlert("Password updated successfully!", "Success", "success");
           showBox('login');
         } catch (err) {
-          await showAlert("serverError", "Error", "error");
+          await showAlert("Something went wrong. Please try again.", "Error", "error");
         }
       });
     }
