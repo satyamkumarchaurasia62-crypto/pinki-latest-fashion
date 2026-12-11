@@ -123,6 +123,9 @@ app.get('/', (req, res) => {
 // 2A. All Languages Batch Translation Route (Groq)
 app.post('/translate', async (req, res) => {
   try {
+    const { targetLang, languageName, texts } = req.body || {};
+    console.log('[TRANSLATE] targetLang:', targetLang, 'count:', Array.isArray(texts) ? texts.length : 0);
+
     const groqApiKey =
       process.env.GROQ_ALL_LANGUAGES_API_KEY ||
       process.env.GROQ_API_KEY ||
@@ -132,7 +135,6 @@ app.post('/translate', async (req, res) => {
       return res.status(500).json({ success: false, error: 'Groq API key is not configured on server' });
     }
 
-    const { targetLang, languageName, texts } = req.body || {};
     if (!targetLang || !Array.isArray(texts) || texts.length === 0) {
       return res.status(400).json({ success: false, error: 'targetLang and non-empty texts array are required' });
     }
@@ -162,7 +164,7 @@ app.post('/translate', async (req, res) => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${groqApiKey}`
         },
-        timeout: 15000
+        timeout: 20000
       }
     );
 
@@ -174,7 +176,7 @@ app.post('/translate', async (req, res) => {
 
     const translations = JSON.parse(cleaned);
     if (!Array.isArray(translations)) {
-      return res.status(500).json({ success: false, error: 'Invalid translation format from model' });
+      return res.status(500).json({ success: false, error: 'Invalid response format from model' });
     }
 
     return res.json({ success: true, translations });
