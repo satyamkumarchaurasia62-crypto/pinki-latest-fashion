@@ -1,4 +1,5 @@
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 const cors = require('cors');
 const axios = require('axios');
@@ -8,7 +9,8 @@ app.use(express.json({ limit: '1mb' }));
 app.use(cors());
 
 // 1. Static folder path
-app.use(express.static(path.join(__dirname, 'Public')));
+const publicDirPath = path.join(__dirname, 'Public');
+app.use(express.static(publicDirPath));
 
 const emailOtpStore = {};
 const phoneOtpStore = {};
@@ -16,11 +18,16 @@ const phoneOtpStore = {};
 // Rate limiting store for SMS OTP
 const smsTrackingStore = {};
 
+// In-memory translation cache: key = `${targetLang}::${sourceText}`
+const translationCache = new Map();
+
+const BRAND_LOGO_URL = 'https://pinkilatestfashions.in/p-logo.png';
+
 // Email, SMS aur API response templates
 const SERVER_TEMPLATES = {
   hi: {
-    registerSubject: "आपका वेरिफिकेशन कोड - Pinki Latest Fashions",
-    resetSubject: "पासवर्ड रीसेट OTP - Pinki Latest Fashions",
+    registerSubject: 'आपका वेरिफिकेशन कोड - Pinki Latest Fashions',
+    resetSubject: 'पासवर्ड रीसेट OTP - Pinki Latest Fashions',
     registerBody: (otp) => `
       <p style="font-size: 16px; color: #333; text-align: left;">नमस्ते,</p>
       <p style="font-size: 16px; color: #333; text-align: left;">Pinki Latest Fashions में रजिस्टर करने के लिए धन्यवाद। अपना अकाउंट वेरीफाई करने के लिए नीचे दिया गया OTP दर्ज करें:</p>
@@ -61,8 +68,8 @@ const SERVER_TEMPLATES = {
     }
   },
   en: {
-    registerSubject: "Your Verification Code - Pinki Latest Fashions",
-    resetSubject: "Password Reset OTP - Pinki Latest Fashions",
+    registerSubject: 'Your Verification Code - Pinki Latest Fashions',
+    resetSubject: 'Password Reset OTP - Pinki Latest Fashions',
     registerBody: (otp) => `
       <p style="font-size: 16px; color: #333; text-align: left;">Hello,</p>
       <p style="font-size: 16px; color: #333; text-align: left;">Thank you for registering with Pinki Latest Fashions. Please use the One-Time Password (OTP) below to verify your account:</p>
@@ -115,15 +122,55 @@ function cleanAsciiFallback(text, fallback = 'Verified Buyer') {
   return cleaned || fallback;
 }
 
-// 2. Root Route
+// 2. Root Route (safe check so ENOENT never crashes server)
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'Public', 'account.html'));
+  const accountFile = path.join(publicDirPath, 'account.html');
+  if (fs.existsSync(accountFile)) {
+    return res.sendFile(accountFile);
+  }
+  const indexFile = path.join(publicDirPath, 'index.html');
+  if (fs.existsSync(indexFile)) {
+    return res.sendFile(indexFile);
+  }
+  return res.status(200).send('Pinki Latest Fashions Server Running');
 });
 
-// 2A. All Languages Batch Translation Route (Groq)
+// 2A. All Languages Batch Translation Route (Groq + Server Cache)
 app.post('/translate', async (req, res) => {
   try {
     const { targetLang, languageName, texts } = req.body || {};
+
+    if (!targetLang || !Array.isArray(texts) || texts.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'targetLang and non-empty texts array are required'
+      });
+    }
+
+    const langCode = String(targetLang).trim().toLowerCase();
+    const translations = new Array(texts.length);
+    const missingIndices = [];
+    const missingTexts = [];
+
+    texts.forEach((item, idx) => {
+      const key = `${langCode}::${String(item || '')}`;
+      if (translationCache.has(key)) {
+        translations[idx] = translationCache.get(key);
+      } else {
+        missingIndices.push(idx);
+        missingTexts.push(item);
+      }
+    });
+
+    if (missingTexts.length === 0) {
+      return res.json({
+        success: true,
+        cached: true,
+        translations,
+        receivedCount: texts.length,
+        translatedCount: translations.length
+      });
+    }
 
     const matchedEnvName = [
       'GROQ_ALL_LANGUAGES_API_KEY',
@@ -133,8 +180,9 @@ app.post('/translate', async (req, res) => {
 
     const groqApiKey = matchedEnvName ? process.env[matchedEnvName] : null;
     console.log('[TRANSLATE DEBUG]', {
-      targetLang,
-      count: Array.isArray(texts) ? texts.length : 0,
+      targetLang: langCode,
+      count: missingTexts.length,
+      totalRequested: texts.length,
       hasKey: Boolean(groqApiKey),
       keyName: matchedEnvName || 'NONE'
     });
@@ -146,25 +194,17 @@ app.post('/translate', async (req, res) => {
       });
     }
 
-    if (!targetLang || !Array.isArray(texts) || texts.length === 0) {
-      return res.status(400).json({
-        success: false,
-        error: 'targetLang and non-empty texts array are required'
-      });
-    }
-
     const prompt = [
-      `Translate every string in this JSON array into ${languageName || targetLang} (${targetLang}).`,
+      `Translate every string in this JSON array into ${languageName || langCode} (${langCode}).`,
       "Keep numbers, currency symbols like ₹, brand name 'Pinki Latest Fashions', and order IDs unchanged.",
       'Return ONLY a valid JSON array of strings in the exact same order. No markdown, no extra text.',
-      JSON.stringify(texts)
+      JSON.stringify(missingTexts)
     ].join('\n');
 
     const groqResponse = await axios.post(
       'https://api.groq.com/openai/v1/chat/completions',
       {
         model: 'openai/gpt-oss-120b',
-
         temperature: 0.2,
         messages: [
           {
@@ -204,20 +244,30 @@ app.post('/translate', async (req, res) => {
     }
 
     const jsonSlice = cleaned.slice(startIdx, endIdx + 1);
-    const translations = JSON.parse(jsonSlice);
+    const parsedBatch = JSON.parse(jsonSlice);
 
-    if (!Array.isArray(translations)) {
+    if (!Array.isArray(parsedBatch)) {
       return res.status(502).json({
         success: false,
         error: 'Parsed value is not an array'
       });
     }
 
+    missingIndices.forEach((originalIdx, batchIdx) => {
+      const translatedVal =
+        typeof parsedBatch[batchIdx] === 'string' && parsedBatch[batchIdx].trim()
+          ? parsedBatch[batchIdx].trim()
+          : missingTexts[batchIdx];
+
+      translations[originalIdx] = translatedVal;
+      translationCache.set(`${langCode}::${String(missingTexts[batchIdx] || '')}`, translatedVal);
+    });
+
     return res.json({
       success: true,
       translations,
       receivedCount: texts.length,
-      translatedCount: translations.length
+      translatedCount: translations.filter(Boolean).length
     });
   } catch (err) {
     const status = err.response?.status || 500;
@@ -271,17 +321,18 @@ app.post('/translate-review', async (req, res) => {
   return res.json({ success: true, translatedText: safeDefault });
 });
 
-// 3. Send Email OTP Route
+// 3. Send Email OTP Route (Brevo)
 app.post('/send-email-otp', async (req, res) => {
-  const { email, type, lang } = req.body;
+  const { email, type, lang } = req.body || {};
   const tpl = getTemplatePack(lang);
 
-  if (!email || !email.includes('@')) {
+  if (!email || !String(email).includes('@')) {
     return res.status(400).json({ success: false, message: tpl.messages.invalidEmail });
   }
 
+  const normalizedEmail = String(email).trim().toLowerCase();
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
-  emailOtpStore[email] = { otp, expiresAt: Date.now() + 5 * 60 * 1000 };
+  emailOtpStore[normalizedEmail] = { otp, expiresAt: Date.now() + 5 * 60 * 1000 };
 
   const brevoApiKey = process.env.BREVO_API_KEY;
   if (!brevoApiKey) {
@@ -289,19 +340,22 @@ app.post('/send-email-otp', async (req, res) => {
     return res.status(500).json({ success: false, message: tpl.messages.serverConfigError });
   }
 
-  const emailSubject = type === "forgot" ? tpl.resetSubject : tpl.registerSubject;
-  const emailBodyContent = type === "forgot" ? tpl.resetBody(otp) : tpl.registerBody(otp);
+  const senderEmail = process.env.BREVO_SENDER_EMAIL || 'support@pinkilatestfashions.in';
+  const senderName = process.env.BREVO_SENDER_NAME || 'Pinki Latest Fashions';
+  const emailSubject = type === 'forgot' ? tpl.resetSubject : tpl.registerSubject;
+  const emailBodyContent = type === 'forgot' ? tpl.resetBody(otp) : tpl.registerBody(otp);
 
   try {
     await axios.post(
       '[https://api.brevo.com/v3/smtp/email](https://api.brevo.com/v3/smtp/email)',
       {
-        sender: { name: "Pinki Latest Fashions", email: "support@pinkilatestfashions.in" },
-        to: [{ email: email }],
+        sender: { name: senderName, email: senderEmail },
+        to: [{ email: normalizedEmail }],
         subject: emailSubject,
         htmlContent: `
           <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;">
             <div style="max-width: 500px; margin: 0 auto; background: #ffffff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center;">
+              <img src="${BRAND_LOGO_URL}" alt="P" width="52" height="52" style="border-radius: 50%; margin: 0 auto 10px; display: block;" />
               <h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 700; color: #db2777;">Pinki Latest Fashions</h2>
               <p style="color: #666; font-size: 14px; margin-top: 0;">pinkilatestfashions.in</p>
               <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
@@ -316,47 +370,50 @@ app.post('/send-email-otp', async (req, res) => {
         headers: {
           'api-key': brevoApiKey,
           'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        }
+          Accept: 'application/json'
+        },
+        timeout: 15000
       }
     );
 
-    res.json({ success: true, message: tpl.messages.emailOtpSent });
+    return res.json({ success: true, message: tpl.messages.emailOtpSent });
   } catch (error) {
     console.error('Brevo API Error:', error.response?.data || error.message);
-    res.status(500).json({ success: false, message: tpl.messages.emailSendFailed });
+    return res.status(500).json({ success: false, message: tpl.messages.emailSendFailed });
   }
 });
 
 // 4. Verify Email OTP Route
 app.post('/verify-email-otp', (req, res) => {
-  const { email, userEnteredOtp, lang } = req.body;
+  const { email, userEnteredOtp, lang } = req.body || {};
   const tpl = getTemplatePack(lang);
-  const record = emailOtpStore[email];
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const record = emailOtpStore[normalizedEmail];
 
   if (!record) {
     return res.status(400).json({ success: false, message: tpl.messages.requestOtpFirst });
   }
 
   if (Date.now() > record.expiresAt) {
-    delete emailOtpStore[email];
+    delete emailOtpStore[normalizedEmail];
     return res.status(400).json({ success: false, message: tpl.messages.otpExpired });
   }
 
-  if (record.otp === userEnteredOtp) {
-    delete emailOtpStore[email];
-    res.json({ success: true, message: tpl.messages.emailVerified });
-  } else {
-    res.status(400).json({ success: false, message: tpl.messages.invalidOtp });
+  if (record.otp === String(userEnteredOtp || '').trim()) {
+    delete emailOtpStore[normalizedEmail];
+    return res.json({ success: true, message: tpl.messages.emailVerified });
   }
+
+  return res.status(400).json({ success: false, message: tpl.messages.invalidOtp });
 });
 
 // 5. Send Mobile OTP Route (Fast2SMS with Rate Limiting & Daily Quota Protection)
 app.post('/send-otp', async (req, res) => {
-  const { phoneNumber, lang } = req.body;
+  const { phoneNumber, lang } = req.body || {};
   const tpl = getTemplatePack(lang);
+  const cleanPhone = String(phoneNumber || '').replace(/\D/g, '').slice(-10);
 
-  if (!phoneNumber || phoneNumber.length !== 10) {
+  if (!cleanPhone || cleanPhone.length !== 10) {
     return res.status(400).json({ success: false, message: tpl.messages.invalidPhone });
   }
 
@@ -364,11 +421,11 @@ app.post('/send-otp', async (req, res) => {
   const oneDayMs = 24 * 60 * 60 * 1000;
   const cooldownMs = 60 * 1000;
 
-  if (!smsTrackingStore[phoneNumber]) {
-    smsTrackingStore[phoneNumber] = { count: 0, firstRequestTime: now, lastRequestTime: 0 };
+  if (!smsTrackingStore[cleanPhone]) {
+    smsTrackingStore[cleanPhone] = { count: 0, firstRequestTime: now, lastRequestTime: 0 };
   }
 
-  const tracker = smsTrackingStore[phoneNumber];
+  const tracker = smsTrackingStore[cleanPhone];
 
   if (now - tracker.firstRequestTime > oneDayMs) {
     tracker.count = 0;
@@ -392,14 +449,14 @@ app.post('/send-otp', async (req, res) => {
   }
 
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
-  phoneOtpStore[phoneNumber] = { otp, expiresAt: now + 5 * 60 * 1000 };
+  phoneOtpStore[cleanPhone] = { otp, expiresAt: now + 5 * 60 * 1000 };
 
   tracker.count += 1;
   tracker.lastRequestTime = now;
 
   const fast2smsApiKey = process.env.FAST2SMS_API_KEY;
   if (!fast2smsApiKey) {
-    console.log(`[TEST MODE] Mobile OTP for ${phoneNumber}: ${otp}`);
+    console.log(`[TEST MODE] Mobile OTP for ${cleanPhone}: ${otp}`);
     return res.json({ success: true, message: tpl.messages.testModeOtpSent });
   }
 
@@ -412,37 +469,46 @@ app.post('/send-otp', async (req, res) => {
         message: smsMessage,
         language: tpl.smsLangParam || 'english',
         flash: '0',
-        numbers: phoneNumber
-      }
+        numbers: cleanPhone
+      },
+      timeout: 15000
     });
-    res.json({ success: true, message: tpl.messages.smsOtpSent });
+    return res.json({ success: true, message: tpl.messages.smsOtpSent });
   } catch (error) {
-    console.error('Fast2SMS Error:', error.message);
-    res.status(500).json({ success: false, message: tpl.messages.smsSendError });
+    console.error('Fast2SMS Error:', error.response?.data || error.message);
+    return res.status(500).json({ success: false, message: tpl.messages.smsSendError });
   }
 });
 
 // 6. Verify Mobile OTP Route
 app.post('/verify-otp', (req, res) => {
-  const { phoneNumber, userEnteredOtp, lang } = req.body;
+  const { phoneNumber, userEnteredOtp, lang } = req.body || {};
   const tpl = getTemplatePack(lang);
-  const record = phoneOtpStore[phoneNumber];
+  const cleanPhone = String(phoneNumber || '').replace(/\D/g, '').slice(-10);
+  const record = phoneOtpStore[cleanPhone];
 
   if (!record) {
     return res.status(400).json({ success: false, message: tpl.messages.requestSmsFirst });
   }
 
   if (Date.now() > record.expiresAt) {
-    delete phoneOtpStore[phoneNumber];
+    delete phoneOtpStore[cleanPhone];
     return res.status(400).json({ success: false, message: tpl.messages.smsOtpExpired });
   }
 
-  if (record.otp === userEnteredOtp) {
-    delete phoneOtpStore[phoneNumber];
-    res.json({ success: true, message: tpl.messages.phoneVerified });
-  } else {
-    res.status(400).json({ success: false, message: tpl.messages.invalidSmsOtp });
+  if (record.otp === String(userEnteredOtp || '').trim()) {
+    delete phoneOtpStore[cleanPhone];
+    return res.json({ success: true, message: tpl.messages.phoneVerified });
   }
+
+  return res.status(400).json({ success: false, message: tpl.messages.invalidSmsOtp });
+});
+
+// Global error guard so unhandled route errors don't crash the process
+app.use((err, req, res, next) => {
+  console.error('[UNHANDLED EXPRESS ERROR]:', err);
+  if (res.headersSent) return next(err);
+  return res.status(500).json({ success: false, message: 'Internal server error.' });
 });
 
 const PORT = process.env.PORT || 10000;
