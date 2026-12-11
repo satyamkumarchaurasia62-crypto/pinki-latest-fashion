@@ -41,7 +41,12 @@
       searchPlaceholder: "भाषा खोजें (जैसे Hindi, Tamil, Marathi, Bhojpuri)...",
       noLangFound: "कोई भाषा नहीं मिली।",
       continueBtn: "आगे बढ़ें",
-      popupTitle: "Pinki Latest Fashions"
+      popupTitle: "Pinki Latest Fashions",
+      translatingTitle: "Translating text...",
+      translatingDesc: "Updating text for your chosen language. Please wait...",
+      doneTitle: "Text Updated",
+      doneDesc: "All visible text has been updated.",
+      okayProceed: "Okay, आगे बढ़ें"
     },
     en: {
       gateTitle: "Choose Your Language",
@@ -49,12 +54,44 @@
       searchPlaceholder: "Search language (e.g. Hindi, Tamil, Marathi, Punjabi)...",
       noLangFound: "No matching language found.",
       continueBtn: "Continue",
-      popupTitle: "Pinki Latest Fashions"
+      popupTitle: "Pinki Latest Fashions",
+      translatingTitle: "Translating text...",
+      translatingDesc: "Updating text for your chosen language. Please wait...",
+      doneTitle: "Text Updated",
+      doneDesc: "All visible text has been updated.",
+      okayProceed: "Okay, आगे बढ़ें"
     }
   };
 
   let isApplyingTranslations = false;
-  let observerTimer = null;
+  let activeTranslationPromise = null;
+  window.__translationInProgress = false;
+
+  // Jab tak text translate/update ho raha ho, tab tak link navigation aur window.open block
+  document.addEventListener(
+    "click",
+    function (e) {
+      if (!window.__translationInProgress) return;
+      const target = e.target;
+      if (target && target.closest && target.closest("#blocking-text-update-popup")) return;
+      const link = target && target.closest ? target.closest("a") : null;
+      if (link) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    true
+  );
+
+  (function lockWindowOpenDuringTranslation() {
+    if (window.__pinkiWindowOpenLocked) return;
+    window.__pinkiWindowOpenLocked = true;
+    const origOpen = window.open.bind(window);
+    window.open = function (...args) {
+      if (window.__translationInProgress) return null;
+      return origOpen(...args);
+    };
+  })();
 
   function getSavedLang() {
     return localStorage.getItem(STORAGE_KEY) || null;
@@ -100,7 +137,12 @@
         if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
         const parent = node.parentElement;
         if (!parent) return NodeFilter.FILTER_REJECT;
-        if (parent.closest("#lang-gate-backdrop")) return NodeFilter.FILTER_REJECT;
+        if (
+          parent.closest("#lang-gate-backdrop") ||
+          parent.closest("#blocking-text-update-popup")
+        ) {
+          return NodeFilter.FILTER_REJECT;
+        }
         const tag = parent.tagName;
         if (["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT", "SELECT", "OPTION"].includes(tag)) {
           return NodeFilter.FILTER_REJECT;
@@ -154,6 +196,41 @@
     return mergedMap;
   }
 
+  function ensureBlockingUpdatePopup() {
+    let modal = document.getElementById("blocking-text-update-popup");
+    if (modal) return modal;
+
+    modal = document.createElement("div");
+    modal.id = "blocking-text-update-popup";
+    modal.style.cssText = `
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 2147483647;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    `;
+
+    modal.innerHTML = `
+      <div style="background:#ffffff; border-radius:20px; width:100%; max-width:360px; padding:24px; box-shadow:0 20px 45px rgba(0,0,0,0.3); text-align:center; box-sizing:border-box;">
+        <div id="blk-tr-spinner" style="width:46px; height:46px; margin:0 auto 14px; border:4px solid #fce7f3; border-top-color:#db2777; border-radius:50%; animation:blkTrSpin 0.8s linear infinite;"></div>
+        <h3 id="blk-tr-title" style="margin:0 0 8px; font-size:18px; font-weight:700; color:#1c1917;">Translating text...</h3>
+        <p id="blk-tr-desc" style="margin:0 0 20px; font-size:13px; color:#57534e; line-height:1.5;">Updating text for your chosen language. Please wait...</p>
+        <button id="blk-tr-ok-btn" type="button" style="display:none; width:100%; padding:11px 16px; border:none; background:#db2777; color:#ffffff; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer;">Okay, आगे बढ़ें</button>
+      </div>
+      <style>
+        @keyframes blkTrSpin { to { transform: rotate(360deg); } }
+      </style>
+    `;
+
+    document.body.appendChild(modal);
+    return modal;
+  }
+
   window.getSiteLanguage = function () {
     return getSavedLang() || "en";
   };
@@ -178,89 +255,138 @@
   };
 
   window.applySiteTranslations = async function (rootNode = document) {
-    if (isApplyingTranslations) return;
-    isApplyingTranslations = true;
+    if (activeTranslationPromise) {
+      return activeTranslationPromise;
+    }
 
-    try {
-      const langCode = getSavedLang() || "en";
-      document.documentElement.lang = langCode;
+    activeTranslationPromise = (async () => {
+      isApplyingTranslations = true;
+      try {
+        const langCode = getSavedLang() || "en";
+        document.documentElement.lang = langCode;
 
-      const scope = rootNode && typeof rootNode.querySelectorAll === "function" ? rootNode : document;
-      const rootEl = scope === document ? document.body : scope;
-      if (!rootEl) return;
+        const scope = rootNode && typeof rootNode.querySelectorAll === "function" ? rootNode : document;
+        const rootEl = scope === document ? document.body : scope;
+        if (!rootEl) return;
 
-      const cache = getLangCache(langCode);
-      const textNodes = [];
-      collectVisibleTextNodes(rootEl, textNodes);
+        const cache = getLangCache(langCode);
+        const textNodes = [];
+        collectVisibleTextNodes(rootEl, textNodes);
 
-      const attrTargets = [];
-      rootEl.querySelectorAll("[placeholder], [title]").forEach((el) => {
-        if (el.closest("#lang-gate-backdrop")) return;
-        if (el.placeholder && !shouldSkipText(el.placeholder)) {
-          attrTargets.push({ el, attr: "placeholder", val: el.placeholder.trim() });
-        }
-        if (el.title && !shouldSkipText(el.title)) {
-          attrTargets.push({ el, attr: "title", val: el.title.trim() });
-        }
-      });
-
-      const pendingSet = new Set();
-
-      textNodes.forEach((node) => {
-        const original = node.nodeValue.trim();
-        if (cache[original]) {
-          if (node.nodeValue.trim() !== cache[original]) {
-            node.nodeValue = node.nodeValue.replace(original, cache[original]);
+        const attrTargets = [];
+        rootEl.querySelectorAll("[placeholder], [title]").forEach((el) => {
+          if (
+            el.closest("#lang-gate-backdrop") ||
+            el.closest("#blocking-text-update-popup")
+          ) {
+            return;
           }
-        } else if (!shouldSkipText(original)) {
-          pendingSet.add(original);
-        }
-      });
-
-      attrTargets.forEach((item) => {
-        if (cache[item.val]) {
-          item.el[item.attr] = cache[item.val];
-        } else {
-          pendingSet.add(item.val);
-        }
-      });
-
-      const pendingTexts = Array.from(pendingSet);
-      if (pendingTexts.length > 0) {
-        const translatedMap = await requestBatchTranslations(langCode, pendingTexts);
-        let updated = false;
-        Object.keys(translatedMap).forEach((src) => {
-          cache[src] = translatedMap[src];
-          updated = true;
+          if (el.placeholder && !shouldSkipText(el.placeholder)) {
+            attrTargets.push({ el, attr: "placeholder", val: el.placeholder.trim() });
+          }
+          if (el.title && !shouldSkipText(el.title)) {
+            attrTargets.push({ el, attr: "title", val: el.title.trim() });
+          }
         });
-        if (updated) {
-          saveLangCache(langCode, cache);
-        }
+
+        const pendingSet = new Set();
 
         textNodes.forEach((node) => {
           const original = node.nodeValue.trim();
-          if (cache[original] && node.nodeValue.trim() !== cache[original]) {
-            node.nodeValue = node.nodeValue.replace(original, cache[original]);
+          if (cache[original]) {
+            if (node.nodeValue.trim() !== cache[original]) {
+              node.nodeValue = node.nodeValue.replace(original, cache[original]);
+            }
+          } else if (!shouldSkipText(original)) {
+            pendingSet.add(original);
           }
         });
 
         attrTargets.forEach((item) => {
           if (cache[item.val]) {
             item.el[item.attr] = cache[item.val];
+          } else {
+            pendingSet.add(item.val);
           }
         });
+
+        const pendingTexts = Array.from(pendingSet);
+        if (pendingTexts.length > 0) {
+          const translatedMap = await requestBatchTranslations(langCode, pendingTexts);
+          let updated = false;
+          Object.keys(translatedMap).forEach((src) => {
+            cache[src] = translatedMap[src];
+            updated = true;
+          });
+          if (updated) {
+            saveLangCache(langCode, cache);
+          }
+
+          textNodes.forEach((node) => {
+            const original = node.nodeValue.trim();
+            if (cache[original] && node.nodeValue.trim() !== cache[original]) {
+              node.nodeValue = node.nodeValue.replace(original, cache[original]);
+            }
+          });
+
+          attrTargets.forEach((item) => {
+            if (cache[item.val]) {
+              item.el[item.attr] = cache[item.val];
+            }
+          });
+        }
+      } catch (err) {
+        console.error("applySiteTranslations error:", err);
+      } finally {
+        isApplyingTranslations = false;
+        activeTranslationPromise = null;
       }
-    } catch (err) {
-      console.error("applySiteTranslations error:", err);
-    } finally {
-      isApplyingTranslations = false;
-    }
+    })();
+
+    return activeTranslationPromise;
   };
 
-  function setSavedLang(code) {
-    localStorage.setItem(STORAGE_KEY, code);
-    window.applySiteTranslations(document);
-    window.dispatchEvent(new CustomEvent("siteLanguageChanged", { detail: { lang: code } }));
+  async function setSavedLangWithBlockingPopup(code, onProceed) {
+    const langCode = String(code || "en").trim().toLowerCase();
+    localStorage.setItem(STORAGE_KEY, langCode);
+    document.documentElement.lang = langCode;
+
+    const modal = ensureBlockingUpdatePopup();
+    const spinner = document.getElementById("blk-tr-spinner");
+    const titleEl = document.getElementById("blk-tr-title");
+    const descEl = document.getElementById("blk-tr-desc");
+    const okBtn = document.getElementById("blk-tr-ok-btn");
+    const pack = getChromePack(langCode);
+
+    window.__translationInProgress = true;
+    spinner.style.display = "block";
+    okBtn.style.display = "none";
+    titleEl.innerText = pack.translatingTitle;
+    descEl.innerText = pack.translatingDesc;
+    modal.style.display = "flex";
+
+    try {
+      await window.applySiteTranslations(document);
+      await new Promise((r) => setTimeout(r, 250));
+      window.dispatchEvent(new CustomEvent("siteLanguageChanged", { detail: { lang: langCode } }));
+    } catch (err) {
+      console.error("Language apply error:", err);
+    } finally {
+      window.__translationInProgress = false;
+      const cache = getLangCache(langCode);
+      spinner.style.display = "none";
+      titleEl.innerText = cache[pack.doneTitle] || pack.doneTitle;
+      descEl.innerText = cache[pack.doneDesc] || pack.doneDesc;
+      okBtn.innerText = cache[pack.okayProceed] || pack.okayProceed;
+      okBtn.style.display = "block";
+
+      okBtn.onclick = () => {
+        modal.style.display = "none";
+        if (typeof onProceed === "function") {
+          onProceed();
+        }
+      };
+    }
   }
 
   window.showSitePopup = function (keyOrText, type = "info") {
@@ -311,7 +437,7 @@
     return Promise.resolve(true);
   };
 
-  window.openLanguageGate = function () {
+  window.openLanguageGate = function (onProceedCallback) {
     if (document.getElementById("lang-gate-backdrop")) return;
 
     let selectedCode = getSavedLang() || "hi";
@@ -465,9 +591,9 @@
 
     searchInput.oninput = renderFilteredList;
 
-    continueBtn.onclick = () => {
-      setSavedLang(selectedCode);
+    continueBtn.onclick = async () => {
       backdrop.remove();
+      await setSavedLangWithBlockingPopup(selectedCode, onProceedCallback);
     };
 
     applyPackTexts();
@@ -482,29 +608,14 @@
     document.body.appendChild(backdrop);
   };
 
+  // Refresh par automatic translation/popup nahi chalega; sirf first-time user par gate khulega
   window.addEventListener("DOMContentLoaded", () => {
     const existingLang = getSavedLang();
-    window.applySiteTranslations(document);
-
-    const observer = new MutationObserver((mutations) => {
-      if (isApplyingTranslations) return;
-      for (const m of mutations) {
-        if (m.addedNodes && m.addedNodes.length > 0) {
-          clearTimeout(observerTimer);
-          observerTimer = setTimeout(() => {
-            window.applySiteTranslations(document);
-          }, 250);
-          break;
-        }
-      }
-    });
-
-    if (document.body) {
-      observer.observe(document.body, { childList: true, subtree: true });
+    if (existingLang) {
+      document.documentElement.lang = existingLang;
+      return;
     }
 
-    if (!existingLang) {
-      window.openLanguageGate();
-    }
+    window.openLanguageGate();
   });
 })();
