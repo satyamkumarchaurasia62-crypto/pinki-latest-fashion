@@ -4,8 +4,8 @@
 
   // भाषा के अनुसार उसकी फ़ाइल का रास्ता
   const LOCALE_FILES = {
-    hi: "locales/hi.js",
-    en: "locales/en.js"
+    hi: "locales(hi).js",
+    en: "locales(en).js"
   };
 
   function getSelectedLanguage() {
