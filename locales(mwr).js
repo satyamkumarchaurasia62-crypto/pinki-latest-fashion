@@ -361,7 +361,7 @@ window.PINKI_LOCALE_MWR = {
   reviewCommentRequired: "कृपया पहनावा रै बारै में एक छोटो रिव्यू लिखो!",
   minTwoPhotosRequired: "कृपया कम सूं कम 2 फोटो खींचो या अपलोड करो (आगलो, पिछलो, जीवणो/डावो)।",
   reviewSubmittedSuccess: "घणो धन्यवाद! आपरो रिव्यू अर फोटो प्रकाशित हो गया है।",
-  serverError: "रिव्यू जमा करतां टेम गलती हुई। कृपया पाछो प्रयास करो।"
+  serverError: "रिव्यू जमा करतां टेम गलती हुई। कृपया पाछो प्रयास करो।",
 //=====account.html=====
   account_page_title: "पिंकी लेटेस्ट फैशन - खातो अर सुरक्षा",
   btn_change_lang: "भासा बदलो",
