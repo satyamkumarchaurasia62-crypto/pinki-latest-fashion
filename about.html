@@ -517,25 +517,12 @@
     <p data-i18n="footer_about_copyright">© 2026 Pinki Latest Fashions (UDYAM-UP-28-0178340 | GST: 09IPVPD7605Q1ZS). All rights reserved.</p>
   </footer>
 
-  <!-- Central Language Gate & Translation Script (langs) -->
+  <!-- Central Language Gate Script -->
   <script src="lang.js"></script>
   <script>
-    // Default English fallback + safe sync with langs / chosen language
     (function () {
       const DEFAULT_LANG = "en";
-      const DEFAULT_DICT = {
-        about_page_title: "About Us & Store Policies | Pinki Latest Fashions",
-        brand_name: "Pinki Latest Fashions",
-        header_tagline: "Ready-to-Wear Ladies Designer Clothes",
-        nav_shop: "Shop",
-        store_address: "Omicron-1, EWS Apartment, Lal Building, Block-C 193, Gautam Buddha Nagar, Uttar Pradesh",
-        label_store_address: "Store Address:",
-        social_instagram: "Instagram",
-        social_facebook: "Facebook",
-        social_youtube: "YouTube",
-        social_whatsapp: "WhatsApp",
-        footer_about_copyright: "© 2026 Pinki Latest Fashions (UDYAM-UP-28-0178340 | GST: 09IPVPD7605Q1ZS). All rights reserved."
-      };
+      const DEFAULT_DICT = {};
 
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         const key = el.getAttribute("data-i18n");
@@ -544,88 +531,44 @@
         }
       });
 
-      function readChosenLanguage() {
+      function getChosenLanguage() {
         try {
-          const fromSite = localStorage.getItem("pinki_site_lang");
-          if (fromSite && fromSite.trim()) return fromSite.trim().toLowerCase();
-          const fromSelected = localStorage.getItem("pinki_selected_lang");
-          if (fromSelected && fromSelected.trim()) return fromSelected.trim().toLowerCase();
+          const s1 = localStorage.getItem("pinki_site_lang");
+          if (s1 && s1.trim()) return s1.trim().toLowerCase();
+          const s2 = localStorage.getItem("pinki_selected_lang");
+          if (s2 && s2.trim()) return s2.trim().toLowerCase();
         } catch (e) {}
         return DEFAULT_LANG;
       }
 
-      function resolveLocaleDict(langCode) {
-        const code = (langCode || readChosenLanguage() || DEFAULT_LANG).toLowerCase();
-        if (code === DEFAULT_LANG) return DEFAULT_DICT;
-        const globalLocale = window["PINKI_LOCALE_" + code.toUpperCase()];
-        if (globalLocale && typeof globalLocale === "object") {
-          return { ...DEFAULT_DICT, ...globalLocale };
+      function applyAboutView(code) {
+        const lang = (code || getChosenLanguage() || DEFAULT_LANG).toLowerCase();
+        const contentHi = document.getElementById("content-hi");
+        const contentEn = document.getElementById("content-en");
+
+        document.documentElement.lang = lang;
+
+        if (lang === "hi") {
+          contentHi?.classList.remove("hidden");
+          contentEn?.classList.add("hidden");
+        } else {
+          contentEn?.classList.remove("hidden");
+          contentHi?.classList.add("hidden");
         }
-        return DEFAULT_DICT;
+
+        if (lang !== DEFAULT_LANG && typeof window.applySiteTranslations === "function") {
+          window.applySiteTranslations(document);
+        }
       }
 
-      if (typeof window.getSiteText !== "function") {
-        window.getSiteText = function (key, fallback = "") {
-          const dict = resolveLocaleDict();
-          if (dict[key] !== undefined && dict[key] !== "") return dict[key];
-          return fallback || DEFAULT_DICT[key] || key;
-        };
-      }
+      document.addEventListener("DOMContentLoaded", () => {
+        applyAboutView();
+      });
 
-      if (typeof window.applySiteTranslations !== "function") {
-        window.applySiteTranslations = function (root = document) {
-          const code = readChosenLanguage();
-          if (code === DEFAULT_LANG) return;
-          const dict = resolveLocaleDict(code);
-          const scope = root && typeof root.querySelectorAll === "function" ? root : document;
-          scope.querySelectorAll("[data-i18n]").forEach((el) => {
-            const key = el.getAttribute("data-i18n");
-            const val = dict[key] !== undefined && dict[key] !== "" ? dict[key] : DEFAULT_DICT[key];
-            if (val !== undefined) {
-              el.textContent = val;
-            }
-          });
-        };
-      }
-
-      window.readChosenAboutLang = readChosenLanguage;
+      window.addEventListener("siteLanguageChanged", (event) => {
+        applyAboutView(event?.detail?.lang);
+      });
     })();
-  </script>
-
-  <!-- Sync About Section Automatically with Chosen Language -->
-  <script>
-    function applyAboutLanguageFromStore(code) {
-      const normalizedCode = (
-        code ||
-        (typeof window.readChosenAboutLang === "function" ? window.readChosenAboutLang() : "en")
-      ).toLowerCase();
-
-      const useHindi = normalizedCode === "hi";
-      const contentHi = document.getElementById("content-hi");
-      const contentEn = document.getElementById("content-en");
-
-      document.documentElement.lang = normalizedCode;
-
-      if (useHindi) {
-        contentHi?.classList.remove("hidden");
-        contentEn?.classList.add("hidden");
-      } else {
-        contentEn?.classList.remove("hidden");
-        contentHi?.classList.add("hidden");
-      }
-
-      if (normalizedCode !== "en" && typeof window.applySiteTranslations === "function") {
-        window.applySiteTranslations(document);
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      applyAboutLanguageFromStore();
-    });
-
-    window.addEventListener("siteLanguageChanged", (event) => {
-      applyAboutLanguageFromStore(event?.detail?.lang);
-    });
   </script>
 
 </body>
