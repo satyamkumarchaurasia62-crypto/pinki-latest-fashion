@@ -361,7 +361,7 @@ window.PINKI_LOCALE_BGC = {
   reviewCommentRequired: "कृपया पहनावे के बारे में एक छोटा रिव्यू लिखो!",
   minTwoPhotosRequired: "कृपया कम तैं कम 2 फोटो खींचो या अपलोड करो (आगला, पिछला, सज्जा/खब्बा)।",
   reviewSubmittedSuccess: "घणा धन्यवाद! थारा रिव्यू अर फोटो प्रकाशित हो गे सैं।",
-  serverError: "रिव्यू जमा करते टैम गलती हुई। कृपया दोबारा कोशिश करो।"
+  serverError: "रिव्यू जमा करते टैम गलती हुई। कृपया दोबारा कोशिश करो।",
 //====account.html=====
   account_page_title: "पिंकी लेटेस्ट फैशन - खाता अर सुरक्षा",
   btn_change_lang: "बोली बदलो",
