@@ -1,20 +1,62 @@
 (function () {
   const STORAGE_KEY = "pinki_site_lang";
   const MODAL_ID = "pinki-lang-chooser-modal";
+  const LEFT_BTN_ID = "pinki-left-lang-btn";
 
   const LANGUAGES = [
     { code: "hi", label: "हिंदी (Hindi)", badge: "HI" },
-    { code: "en", label: "English", badge: "EN" }
+    { code: "bn", label: "বাংলা (Bengali)", badge: "BN" },
+    { code: "te", label: "తెలుగు (Telugu)", badge: "TE" },
+    { code: "mr", label: "मराठी (Marathi)", badge: "MR" },
+    { code: "ta", label: "தமிழ் (Tamil)", badge: "TA" },
+    { code: "ur", label: "اردو (Urdu)", badge: "UR" },
+    { code: "gu", label: "ગુજરાતી (Gujarati)", badge: "GU" },
+    { code: "kn", label: "ಕನ್ನಡ (Kannada)", badge: "KN" },
+    { code: "ml", label: "മലയാളം (Malayalam)", badge: "ML" },
+    { code: "or", label: "ଓଡ଼ିଆ (Odia)", badge: "OR" },
+    { code: "pa", label: "ਪੰਜਾਬੀ (Punjabi)", badge: "PA" },
+    { code: "as", label: "অসমীয়া (Assamese)", badge: "AS" },
+    { code: "mai", label: "मैथिली (Maithili)", badge: "MAI" },
+    { code: "sat", label: "ᱥᱟᱱᱛᱟᱲᱤ (Santali)", badge: "SAT" },
+    { code: "ks", label: "कॉशुर / كٲشُر (Kashmiri)", badge: "KS" },
+    { code: "ne", label: "नेपाली (Nepali)", badge: "NE" },
+    { code: "kok", label: "कोंकणी (Konkani)", badge: "KOK" },
+    { code: "sd", label: "सिन्धी / سنڌي (Sindhi)", badge: "SD" },
+    { code: "doi", label: "डोगरी (Dogri)", badge: "DOI" },
+    { code: "mni", label: "ꯃꯤꯇꯩꯂꯣꯟ (Manipuri)", badge: "MNI" },
+    { code: "brx", label: "बड़ो (Bodo)", badge: "BRX" },
+    { code: "sa", label: "संस्कृतम् (Sanskrit)", badge: "SA" },
+    { code: "bho", label: "भोजपुरी (Bhojpuri)", badge: "BHO" },
+    { code: "mwr", label: "मारवाड़ी (Rajasthani)", badge: "MWR" },
+    { code: "bgc", label: "हरियाणवी (Haryanvi)", badge: "BGC" },
+    { code: "hne", label: "छत्तीसगढ़ी (Chhattisgarhi)", badge: "HNE" },
+    { code: "en", label: "English", badge: "EN" },
+    { code: "ar", label: "العربية (Arabic)", badge: "AR" },
+    { code: "es", label: "Español (Spanish)", badge: "ES" }
   ];
 
   function getCurrentLang() {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return (saved || document.documentElement.lang || "hi").toLowerCase();
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return (saved || document.documentElement.lang || "hi").toLowerCase();
+    } catch (e) {
+      return (document.documentElement.lang || "hi").toLowerCase();
+    }
+  }
+
+  function updateLeftButtonBadge() {
+    const btn = document.getElementById(LEFT_BTN_ID);
+    if (!btn) return;
+    const current = getCurrentLang();
+    const found = LANGUAGES.find((l) => l.code === current);
+    btn.textContent = `🌐 ${found ? found.badge : current.toUpperCase()}`;
   }
 
   async function notifyLangRouter(langCode) {
     const normalized = (langCode || "hi").toLowerCase();
-    localStorage.setItem(STORAGE_KEY, normalized);
+    try {
+      localStorage.setItem(STORAGE_KEY, normalized);
+    } catch (e) {}
 
     if (typeof window.setSiteLanguage === "function") {
       await window.setSiteLanguage(normalized);
@@ -22,6 +64,8 @@
       document.documentElement.lang = normalized;
       window.dispatchEvent(new CustomEvent("siteLanguageChanged", { detail: { lang: normalized } }));
     }
+
+    updateLeftButtonBadge();
   }
 
   function createChooserModal() {
@@ -36,7 +80,7 @@
       "inset:0",
       "background:rgba(0,0,0,0.55)",
       "backdrop-filter:blur(3px)",
-      "z-index:999999",
+      "z-index:2147483647",
       "align-items:center",
       "justify-content:center",
       "padding:16px"
@@ -47,7 +91,10 @@
       "background:#ffffff",
       "border-radius:20px",
       "width:100%",
-      "max-width:340px",
+      "max-width:360px",
+      "max-height:85vh",
+      "display:flex",
+      "flex-direction:column",
       "padding:22px",
       "box-shadow:0 20px 40px rgba(0,0,0,0.2)",
       "text-align:center",
@@ -56,10 +103,16 @@
 
     const title = document.createElement("h3");
     title.textContent = "Choose Language / भाषा चुनें";
-    title.style.cssText = "margin:0 0 14px;font-size:17px;font-weight:700;color:#1c1917;";
+    title.style.cssText = "margin:0 0 14px;font-size:17px;font-weight:700;color:#1c1917;flex-shrink:0;";
 
     const btnList = document.createElement("div");
-    btnList.style.cssText = "display:flex;flex-direction:column;gap:10px;";
+    btnList.style.cssText = [
+      "display:flex",
+      "flex-direction:column",
+      "gap:8px",
+      "overflow-y:auto",
+      "padding-right:4px"
+    ].join(";");
 
     LANGUAGES.forEach((item) => {
       const btn = document.createElement("button");
@@ -67,7 +120,7 @@
       btn.setAttribute("data-lang-option", item.code);
       btn.style.cssText = [
         "width:100%",
-        "padding:11px 14px",
+        "padding:10px 14px",
         "border-radius:12px",
         "border:1px solid #e7e5e4",
         "background:#fafaf9",
@@ -77,10 +130,28 @@
         "cursor:pointer",
         "display:flex",
         "align-items:center",
-        "justify-content:space-between"
+        "justify-content:space-between",
+        "gap:8px",
+        "flex-shrink:0"
       ].join(";");
 
-      btn.innerHTML = `<span>${item.label}</span><span style="font-size:11px;padding:2px 8px;border-radius:999px;background:#fce7f3;color:#be185d;font-weight:700;">${item.badge}</span>`;
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = item.label;
+
+      const badgeSpan = document.createElement("span");
+      badgeSpan.textContent = item.badge;
+      badgeSpan.style.cssText = [
+        "font-size:11px",
+        "padding:2px 8px",
+        "border-radius:999px",
+        "background:#fce7f3",
+        "color:#be185d",
+        "font-weight:700",
+        "flex-shrink:0"
+      ].join(";");
+
+      btn.appendChild(labelSpan);
+      btn.appendChild(badgeSpan);
 
       btn.addEventListener("click", async () => {
         await chooseLanguage(item.code);
@@ -103,7 +174,8 @@
       "color:#57534e",
       "font-size:12px",
       "font-weight:600",
-      "cursor:pointer"
+      "cursor:pointer",
+      "flex-shrink:0"
     ].join(";");
     closeBtn.addEventListener("click", closeLanguageChooser);
 
@@ -116,8 +188,41 @@
       if (e.target === modal) closeLanguageChooser();
     });
 
-    document.body.appendChild(modal);
+    (document.body || document.documentElement).appendChild(modal);
     return modal;
+  }
+
+  function createLeftFloatingButton() {
+    if (document.getElementById(LEFT_BTN_ID)) return;
+
+    const btn = document.createElement("button");
+    btn.id = LEFT_BTN_ID;
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Choose Language");
+    btn.style.cssText = [
+      "position:fixed",
+      "left:12px",
+      "bottom:20px",
+      "z-index:2147483646",
+      "padding:9px 14px",
+      "border-radius:999px",
+      "border:1px solid #fbcfe8",
+      "background:#ffffff",
+      "color:#be185d",
+      "font-size:13px",
+      "font-weight:700",
+      "box-shadow:0 8px 20px rgba(0,0,0,0.14)",
+      "cursor:pointer"
+    ].join(";");
+
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openLanguageChooser();
+    });
+
+    (document.body || document.documentElement).appendChild(btn);
+    updateLeftButtonBadge();
   }
 
   function highlightActiveOption() {
@@ -153,15 +258,34 @@
     if (modal) modal.style.display = "none";
   }
 
+  // किसी भी मौजूदा बटन पर data-open-lang-chooser लगाने पर भी यह काम करेगा
+  document.addEventListener("click", (e) => {
+    const trigger = e.target.closest("[data-open-lang-chooser]");
+    if (trigger) {
+      e.preventDefault();
+      openLanguageChooser();
+    }
+  });
+
   window.chooseSiteLanguage = chooseLanguage;
   window.openLanguageChooser = openLanguageChooser;
   window.closeLanguageChooser = closeLanguageChooser;
   window.openLanguageGate = openLanguageChooser;
 
-  // पहली बार विज़िट करने पर अपने आप सामने लाएं
-  window.addEventListener("DOMContentLoaded", () => {
-    if (!localStorage.getItem(STORAGE_KEY)) {
+  function init() {
+    createLeftFloatingButton();
+    try {
+      if (!localStorage.getItem(STORAGE_KEY)) {
+        openLanguageChooser();
+      }
+    } catch (e) {
       openLanguageChooser();
     }
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();
