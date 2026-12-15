@@ -148,3 +148,9 @@ window.PINKI_LOCALE_HI = {
   tab_history: "हिस्ट्री",
   btn_save_update_all: "सेव और सभी अपडेट करें"
 };
+//product_js
+  product_1_title: "रॉयल पिंक अनारकली कुर्ती",
+  product_2_title: "डिज़ाइनर एथनिक पार्टी गाउन",
+  product_3_title: "फ्लोरल प्रिंटेड कॉटन सूट सेट",
+  product_4_title: "ट्रेडिशनल सिल्क फेस्टिव कुर्ता",
+    };
