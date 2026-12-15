@@ -2,6 +2,7 @@
   const STORAGE_KEY = "pinki_site_lang";
   const MODAL_ID = "pinki-lang-chooser-modal";
   const LEFT_BTN_ID = "pinki-left-lang-btn";
+  const DEFAULT_LANG = "en";
 
   const LANGUAGES = [
     { code: "hi", label: "हिंदी (Hindi)", badge: "HI" },
@@ -38,9 +39,9 @@
   function getCurrentLang() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return (saved || document.documentElement.lang || "hi").toLowerCase();
+      return (saved || document.documentElement.lang || DEFAULT_LANG).toLowerCase();
     } catch (e) {
-      return (document.documentElement.lang || "hi").toLowerCase();
+      return (document.documentElement.lang || DEFAULT_LANG).toLowerCase();
     }
   }
 
@@ -53,7 +54,7 @@
   }
 
   async function notifyLangRouter(langCode) {
-    const normalized = (langCode || "hi").toLowerCase();
+    const normalized = (langCode || DEFAULT_LANG).toLowerCase();
     try {
       localStorage.setItem(STORAGE_KEY, normalized);
     } catch (e) {}
@@ -66,6 +67,11 @@
     }
 
     updateLeftButtonBadge();
+  }
+
+  async function skipLanguageChooser() {
+    await chooseLanguage(DEFAULT_LANG);
+    closeLanguageChooser();
   }
 
   function createChooserModal() {
@@ -153,7 +159,8 @@
       btn.appendChild(labelSpan);
       btn.appendChild(badgeSpan);
 
-      btn.addEventListener("click", async () => {
+      btn.addEventListener("click", async (e) => {
+        e.stopPropagation();
         await chooseLanguage(item.code);
         closeLanguageChooser();
       });
@@ -161,31 +168,73 @@
       btnList.appendChild(btn);
     });
 
+    const footerActions = document.createElement("div");
+    footerActions.style.cssText = [
+      "margin-top:14px",
+      "display:flex",
+      "gap:8px",
+      "flex-shrink:0"
+    ].join(";");
+
+    const skipBtn = document.createElement("button");
+    skipBtn.type = "button";
+    skipBtn.textContent = "Skip (English)";
+    skipBtn.style.cssText = [
+      "flex:1",
+      "padding:9px 12px",
+      "border-radius:10px",
+      "border:1px solid #fbcfe8",
+      "background:#fdf2f8",
+      "color:#be185d",
+      "font-size:12px",
+      "font-weight:700",
+      "cursor:pointer"
+    ].join(";");
+    skipBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      await skipLanguageChooser();
+    });
+
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
     closeBtn.textContent = "Close";
     closeBtn.style.cssText = [
-      "margin-top:14px",
-      "width:100%",
-      "padding:8px 12px",
+      "padding:9px 14px",
       "border-radius:10px",
       "border:none",
       "background:#f5f5f4",
       "color:#57534e",
       "font-size:12px",
       "font-weight:600",
-      "cursor:pointer",
-      "flex-shrink:0"
+      "cursor:pointer"
     ].join(";");
-    closeBtn.addEventListener("click", closeLanguageChooser);
+    closeBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      try {
+        if (!localStorage.getItem(STORAGE_KEY)) {
+          await chooseLanguage(DEFAULT_LANG);
+        }
+      } catch (err) {}
+      closeLanguageChooser();
+    });
+
+    footerActions.appendChild(skipBtn);
+    footerActions.appendChild(closeBtn);
 
     card.appendChild(title);
     card.appendChild(btnList);
-    card.appendChild(closeBtn);
+    card.appendChild(footerActions);
     modal.appendChild(card);
 
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeLanguageChooser();
+    modal.addEventListener("click", async (e) => {
+      if (e.target === modal) {
+        try {
+          if (!localStorage.getItem(STORAGE_KEY)) {
+            await chooseLanguage(DEFAULT_LANG);
+          }
+        } catch (err) {}
+        closeLanguageChooser();
+      }
     });
 
     (document.body || document.documentElement).appendChild(modal);
@@ -258,27 +307,58 @@
     if (modal) modal.style.display = "none";
   }
 
-  // किसी भी मौजूदा बटन पर data-open-lang-chooser लगाने पर भी यह काम करेगा
-  document.addEventListener("click", (e) => {
-    const trigger = e.target.closest("[data-open-lang-chooser]");
-    if (trigger) {
-      e.preventDefault();
-      openLanguageChooser();
-    }
-  });
+  // मौजूदा Choose / भाषा / Language बटन को पकड़कर पॉपअप खोलें (सीधे भाषा बदलने से रोकें)
+  function isExistingChooseTrigger(el) {
+    if (!el || typeof el.closest !== "function") return false;
+    if (el.closest("#" + MODAL_ID)) return false;
 
+    const target = el.closest(
+      "button, [role='button'], a, [data-open-lang-chooser], [data-lang-chooser], [id*='lang'], [class*='lang']"
+    );
+    if (!target || target.id === LEFT_BTN_ID) return false;
+
+    const text = (target.innerText || target.textContent || "").trim().toLowerCase();
+    const aria = (target.getAttribute("aria-label") || "").trim().toLowerCase();
+    const combined = `${text} ${aria}`;
+
+    return (
+      target.hasAttribute("data-open-lang-chooser") ||
+      combined.includes("choose") ||
+      combined.includes("language") ||
+      combined.includes("भाषा")
+    );
+  }
+
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (isExistingChooseTrigger(e.target)) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === "function") {
+          e.stopImmediatePropagation();
+        }
+        openLanguageChooser();
+      }
+    },
+    true
+  );
+
+  window.DEFAULT_SITE_LANG = DEFAULT_LANG;
   window.chooseSiteLanguage = chooseLanguage;
+  window.skipLanguageChooser = skipLanguageChooser;
   window.openLanguageChooser = openLanguageChooser;
   window.closeLanguageChooser = closeLanguageChooser;
   window.openLanguageGate = openLanguageChooser;
 
   function init() {
     createLeftFloatingButton();
+    let saved = null;
     try {
-      if (!localStorage.getItem(STORAGE_KEY)) {
-        openLanguageChooser();
-      }
-    } catch (e) {
+      saved = localStorage.getItem(STORAGE_KEY);
+    } catch (e) {}
+
+    if (!saved) {
       openLanguageChooser();
     }
   }
