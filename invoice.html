@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tax Invoice - Pinki Latest Fashions</title>
+    <title data-i18n="inv_page_title">Tax Invoice - Pinki Latest Fashions</title>
     
     <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
@@ -239,7 +239,7 @@
 
     <div class="totals-section">
         <div class="note-info">
-            <strong data-i18n="inv_terms_title">Terms & Conditions:</strong><br>
+            <strong data-i18n="inv_terms_title">Terms &amp; Conditions:</strong><br>
             <span data-i18n="inv_term_1">1. All prices are inclusive of GST.</span><br>
             <span data-i18n="inv_term_2">2. This is a computer-generated digital tax invoice.</span><br>
             <span data-i18n="inv_term_3">3. Goods once sold are subject to store return/exchange policy.</span>
@@ -266,7 +266,7 @@
             <strong data-i18n="brand_name">Pinki Latest Fashions</strong>
         </div>
         <div class="stamp-sign-wrapper">
-            <div style="font-size:11px; margin-bottom:auto; z-index:3;"><span data-i18n="inv_for">For</span> <strong>Pinki Latest Fashions</strong></div>
+            <div style="font-size:11px; margin-bottom:auto; z-index:3;"><span data-i18n="inv_for">For</span> <strong data-i18n="brand_name">Pinki Latest Fashions</strong></div>
             <img src="./signature.png" alt="Signature" class="sign-img" onerror="this.style.display='none'">
             <img src="./stamp.png" alt="Stamp" class="stamp-img" onerror="this.style.display='none'">
             <div class="auth-label" data-i18n="inv_auth_signatory">Authorised Signatory</div>
@@ -307,13 +307,26 @@
     const orderId = urlParams.get('orderId') || urlParams.get('id');
     let currentRawOrderStatus = 'Confirmed';
 
-    function applyInvoiceLanguage() {
-        if (typeof window.applySiteTranslations === "function") {
+    function getActiveInvoiceLang(code) {
+        return (
+            code ||
+            localStorage.getItem("pinki_site_lang") ||
+            localStorage.getItem("pinki_selected_lang") ||
+            "en"
+        ).toLowerCase();
+    }
+
+    function applyInvoiceLanguage(code) {
+        const lang = getActiveInvoiceLang(code);
+        document.documentElement.lang = lang;
+
+        if (lang !== "en" && typeof window.applySiteTranslations === "function") {
             window.applySiteTranslations(document);
         }
+
         const statusEl = document.getElementById('orderStatus');
         if (statusEl && currentRawOrderStatus) {
-            if (typeof window.getLocalizedOrderStatus === "function") {
+            if (lang !== "en" && typeof window.getLocalizedOrderStatus === "function") {
                 const localized = window.getLocalizedOrderStatus(currentRawOrderStatus, "");
                 const keyCheck = `status_${String(currentRawOrderStatus).trim().toLowerCase().replace(/\s+/g, "_")}`;
                 statusEl.innerText = (localized && localized !== keyCheck)
@@ -325,8 +338,8 @@
         }
     }
 
-    document.addEventListener("DOMContentLoaded", applyInvoiceLanguage);
-    window.addEventListener("siteLanguageChanged", applyInvoiceLanguage);
+    document.addEventListener("DOMContentLoaded", () => applyInvoiceLanguage());
+    window.addEventListener("siteLanguageChanged", (event) => applyInvoiceLanguage(event?.detail?.lang));
 
     auth.onAuthStateChanged((user) => {
         if (!user) {
