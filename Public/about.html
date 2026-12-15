@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="logo.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us & Store Policies | Pinki Latest Fashions</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+          },
+          colors: {
+            boutique: {
+              50: '#fdf8f6',
+              100: '#f2e8e5',
+              200: '#eaddd7',
+              600: '#9b2c2c',
+              800: '#742a2a',
+              900: '#4a1515',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#fcfaf9] text-stone-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Sticky Header -->
+  <header class="bg-white/95 backdrop-blur-md sticky top-0 z-40 border-b border-stone-200/80 shadow-sm py-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
+      <a href="index.html" class="flex flex-col min-w-0">
+        <span class="font-serif text-lg sm:text-3xl font-bold tracking-tight text-stone-800 truncate" data-i18n="brand_name"></span>
+        <span class="text-[9px] sm:text-[10px] tracking-[0.15em] uppercase text-stone-500 font-semibold truncate" data-i18n="header_tagline"></span>
+      </a>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button type="button" onclick="if (typeof window.openLanguageGate === 'function') window.openLanguageGate();" class="inline-flex items-center px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold rounded-full transition">
+          <i class="fa-solid fa-language mr-1.5 text-pink-600"></i>
+          <span data-i18n="btn_change_lang"></span>
+        </button>
+
+        <a href="index.html" class="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold rounded-full shadow-sm transition">
+          <i class="fa-solid fa-arrow-left sm:mr-1.5"></i>
+          <span class="hidden sm:inline" data-i18n="about_btn_shop"></span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="flex-grow flex flex-col">
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-b from-stone-100 via-[#fbf7f5] to-[#fcfaf9] py-12 sm:py-16 border-b border-stone-200/70">
+      <div class="max-w-4xl mx-auto px-4 text-center space-y-5">
+        
+        <!-- Verified Badges Container -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm">
+            <i class="fa-solid fa-certificate text-emerald-600"></i>
+            <span data-i18n="about_udyam_label"></span>: <span class="font-mono tracking-wider" data-i18n="about_udyam_no"></span>
+          </div>
+
+          <div class="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm">
+            <i class="fa-solid fa-circle-check text-blue-600"></i>
+            <span data-i18n="about_gst_label"></span>: <span class="font-mono tracking-wider" data-i18n="about_gst_no"></span>
+          </div>
+        </div>
+
+        <h1 class="font-serif text-3xl sm:text-5xl font-bold text-stone-900 leading-tight" data-i18n="about_hero_title"></h1>
+
+        <p class="text-stone-600 text-sm sm:text-base leading-relaxed max-w-3xl mx-auto" data-i18n="about_story_desc"></p>
+      </div>
+    </section>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12 flex-grow w-full">
+
+      <!-- 1. Account & Login Guide -->
+      <section class="bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex items-center gap-3 border-b border-stone-100 pb-4">
+          <div class="w-10 h-10 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center font-bold text-lg">1</div>
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-stone-900" data-i18n="guide_account_login"></h2>
+            <p class="text-xs text-stone-500" data-i18n="about_sec1_sub"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-stone-700">
+          <div class="bg-stone-50 rounded-2xl p-5 border border-stone-200/70 space-y-3">
+            <h3 class="font-bold text-stone-900 flex items-center gap-2">
+              <i class="fa-brands fa-google text-rose-600"></i> <span data-i18n="about_method1_title"></span>
+            </h3>
+            <ol class="list-decimal list-inside space-y-2 text-xs leading-relaxed">
+              <li data-i18n="about_m1_step1"></li>
+              <li data-i18n="about_m1_step2"></li>
+              <li data-i18n="about_m1_step3"></li>
+              <li data-i18n="about_m1_step4"></li>
+            </ol>
+          </div>
+
+          <div class="bg-stone-50 rounded-2xl p-5 border border-stone-200/70 space-y-3">
+            <h3 class="font-bold text-stone-900 flex items-center gap-2">
+              <i class="fa-solid fa-user-plus text-pink-600"></i> <span data-i18n="about_method2_title"></span>
+            </h3>
+            <ol class="list-decimal list-inside space-y-2 text-xs leading-relaxed">
+              <li data-i18n="about_m2_step1"></li>
+              <li data-i18n="about_m2_step2"></li>
+              <li data-i18n="about_m2_step3"></li>
+              <li data-i18n="about_m2_step4"></li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 flex items-start gap-2.5">
+          <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 text-sm"></i>
+          <p data-i18n="about_sec1_note"></p>
+        </div>
+      </section>
+
+      <!-- 2. Ordering & Payment Process -->
+      <section class="bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex items-center gap-3 border-b border-stone-100 pb-4">
+          <div class="w-10 h-10 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center font-bold text-lg">2</div>
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-stone-900" data-i18n="guide_order_payment"></h2>
+            <p class="text-xs text-stone-500" data-i18n="about_sec2_sub"></p>
+          </div>
+        </div>
+
+        <div class="space-y-4 text-xs sm:text-sm text-stone-700 leading-relaxed">
+          <p data-i18n="about_sec2_intro"></p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+            <div class="border border-stone-200 rounded-2xl p-5 space-y-2.5">
+              <div class="font-bold text-stone-900 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-money-bill-wave text-emerald-600"></i> <span data-i18n="about_cod_title"></span>
+              </div>
+              <p class="text-xs text-stone-600" data-i18n="about_cod_desc"></p>
+            </div>
+
+            <div class="border border-stone-200 rounded-2xl p-5 space-y-2.5">
+              <div class="font-bold text-stone-900 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-qrcode text-pink-600"></i> <span data-i18n="about_upi_title"></span>
+              </div>
+              <p class="text-xs text-stone-600" data-i18n="about_upi_desc"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Delivery & Shipping Policy -->
+      <section class="bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex items-center gap-3 border-b border-stone-100 pb-4">
+          <div class="w-10 h-10 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center font-bold text-lg">3</div>
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-stone-900" data-i18n="policy_delivery"></h2>
+            <p class="text-xs text-stone-500" data-i18n="about_sec3_sub"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center text-xs">
+          <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200">
+            <div class="font-bold text-stone-900 text-sm mb-1" data-i18n="about_del_zone1_title"></div>
+            <p class="text-stone-600" data-i18n="about_del_zone1_desc"></p>
+          </div>
+          <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200">
+            <div class="font-bold text-stone-900 text-sm mb-1" data-i18n="about_del_zone2_title"></div>
+            <p class="text-stone-600" data-i18n="about_del_zone2_desc"></p>
+          </div>
+          <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200">
+            <div class="font-bold text-stone-900 text-sm mb-1" data-i18n="about_del_zone3_title"></div>
+            <p class="text-stone-600" data-i18n="about_del_zone3_desc"></p>
+          </div>
+        </div>
+
+        <ul class="list-disc list-inside space-y-2 text-xs sm:text-sm text-stone-700 pt-2">
+          <li data-i18n="about_del_bullet1"></li>
+          <li data-i18n="about_del_bullet2"></li>
+        </ul>
+      </section>
+
+      <!-- 4. Return, Exchange, Refund & Cancellation Policy -->
+      <section class="bg-white border border-stone-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex items-center gap-3 border-b border-stone-100 pb-4">
+          <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-lg">4</div>
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-stone-900" data-i18n="policy_return_refund_cancel"></h2>
+            <p class="text-xs text-stone-500" data-i18n="about_sec4_sub"></p>
+          </div>
+        </div>
+
+        <div class="space-y-4 text-xs sm:text-sm text-stone-700 leading-relaxed">
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-2">
+            <h3 class="font-bold text-rose-900 flex items-center gap-2">
+              <i class="fa-solid fa-video"></i> <span data-i18n="about_unboxing_title"></span>
+            </h3>
+            <p class="text-xs text-rose-800" data-i18n="about_unboxing_desc"></p>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="font-bold text-stone-900 text-sm" data-i18n="about_cancel_title"></h3>
+            <ul class="list-disc list-inside space-y-1.5 text-xs text-stone-600">
+              <li data-i18n="about_cancel_bullet1"></li>
+              <li data-i18n="about_cancel_bullet2"></li>
+            </ul>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="font-bold text-stone-900 text-sm" data-i18n="about_return_ex_title"></h3>
+            <ul class="list-disc list-inside space-y-1.5 text-xs text-stone-600">
+              <li data-i18n="about_return_bullet1"></li>
+              <li data-i18n="about_return_bullet2"></li>
+              <li data-i18n="about_return_bullet3"></li>
+              <li data-i18n="about_return_bullet4"></li>
+            </ul>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="font-bold text-stone-900 text-sm" data-i18n="about_refund_title"></h3>
+            <ul class="list-disc list-inside space-y-1.5 text-xs text-stone-600">
+              <li data-i18n="about_refund_bullet1"></li>
+              <li data-i18n="about_refund_bullet2"></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Official Verification & Contact Section -->
+      <section class="bg-stone-900 text-stone-200 rounded-3xl p-6 sm:p-10 shadow-lg">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div class="space-y-4">
+            <span class="inline-block bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold px-3 py-1 rounded-full" data-i18n="about_verified_badge"></span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white" data-i18n="about_contact_title"></h2>
+            <p class="text-xs text-stone-400 leading-relaxed" data-i18n="about_contact_desc"></p>
+            <div class="space-y-2 text-xs">
+              <p><strong class="text-white" data-i18n="about_udyam_label"></strong>: <span class="font-mono text-emerald-400" data-i18n="about_udyam_no"></span></p>
+              <p><strong class="text-white" data-i18n="about_gst_label"></strong>: <span class="font-mono text-blue-400" data-i18n="about_gst_no"></span></p>
+              <p><strong class="text-white" data-i18n="label_address"></strong>: <span data-i18n="store_address"></span></p>
+              <p><strong class="text-white" data-i18n="calling_helpline_label"></strong>: <a href="tel:+918130748293" class="text-pink-400 font-bold hover:underline" data-i18n="calling_helpline"></a></p>
+              <p><strong class="text-white" data-i18n="whatsapp_chat_label"></strong>: <a href="https://wa.me/15558548979?text=Hello%20Pinki%20Latest%20Fashions" target="_blank" rel="noopener noreferrer" class="text-emerald-400 font-bold hover:underline" data-i18n="whatsapp_number"></a></p>
+            </div>
+          </div>
+
+          <div class="bg-stone-800/80 border border-stone-700 rounded-2xl p-6 space-y-4 text-center">
+            <h3 class="font-bold text-white text-sm" data-i18n="about_social_title"></h3>
+            <p class="text-xs text-stone-400" data-i18n="about_social_desc"></p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <a href="https://www.instagram.com/pinkilatestfashions.in?hvrq=Y3llZ2JnMjJxMTho" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-[#E1306C] text-white rounded-xl font-bold text-xs hover:opacity-90 transition">
+                <i class="fab fa-instagram"></i> <span data-i18n="social_instagram"></span>
+              </a>
+              <a href="https://www.facebook.com/share/18fCVt3AWg/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-[#1877F2] text-white rounded-xl font-bold text-xs hover:opacity-90 transition">
+                <i class="fab fa-facebook"></i> <span data-i18n="social_facebook"></span>
+              </a>
+              <a href="https://youtube.com/@pinkilatestfashions" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-[#FF0000] text-white rounded-xl font-bold text-xs hover:opacity-90 transition">
+                <i class="fab fa-youtube"></i> <span data-i18n="social_youtube"></span>
+              </a>
+              <a href="https://wa.me/15558548979?text=Hello%20Pinki%20Latest%20Fashions" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 bg-[#25D366] text-white rounded-xl font-bold text-xs hover:opacity-90 transition">
+                <i class="fab fa-whatsapp"></i> <span data-i18n="social_whatsapp"></span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Clean Footer -->
+  <footer class="bg-stone-950 text-stone-500 py-6 text-xs text-center border-t border-stone-800">
+    <p data-i18n="about_footer_text"></p>
+  </footer>
+
+  <!-- Common Language Router -->
+  <script src="lang.js"></script>
+
+</body>
+</html>
