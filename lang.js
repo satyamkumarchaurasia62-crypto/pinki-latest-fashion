@@ -70,6 +70,8 @@
     { code: "es", label: "Español (Spanish)", badge: "ES" }
   ];
 
+  let pendingSelection = DEFAULT_LANG;
+
   function normalizeLangCode(langCode) {
     const code = String(langCode || DEFAULT_LANG).trim().toLowerCase();
     return Object.prototype.hasOwnProperty.call(LOCALE_FILES, code) ? code : DEFAULT_LANG;
@@ -112,7 +114,6 @@
     return fallbackHi || {};
   }
 
-  // चुनी गई भाषा की फ़ाइल लोड करना (फेल होने पर English पर फ़ॉलबैक)
   function loadLocaleScript(langCode) {
     return new Promise((resolve) => {
       const code = normalizeLangCode(langCode);
@@ -235,16 +236,34 @@
       localStorage.setItem(STORAGE_KEY, finalLang);
     } catch (e) {}
 
+    pendingSelection = finalLang;
     document.documentElement.lang = finalLang;
     applyDocumentDirection(finalLang);
     applyTranslations(document, finalLang);
-    highlightActiveOption();
+    highlightActiveOption(pendingSelection);
 
     window.dispatchEvent(
       new CustomEvent("siteLanguageChanged", {
         detail: { lang: finalLang, localeFile: LOCALE_FILES[finalLang] }
       })
     );
+  }
+
+  function highlightActiveOption(selectedCode) {
+    const current = normalizeLangCode(selectedCode || pendingSelection || getSelectedLanguage());
+    const modal = document.getElementById(MODAL_ID);
+    if (!modal) return;
+
+    modal.querySelectorAll("[data-lang-option]").forEach((btn) => {
+      const code = btn.getAttribute("data-lang-option");
+      if (code === current) {
+        btn.style.borderColor = "#db2777";
+        btn.style.background = "#fdf2f8";
+      } else {
+        btn.style.borderColor = "#e7e5e4";
+        btn.style.background = "#fafaf9";
+      }
+    });
   }
 
   function createChooserModal() {
@@ -332,10 +351,10 @@
       btn.appendChild(labelSpan);
       btn.appendChild(badgeSpan);
 
-      btn.addEventListener("click", async (e) => {
+      btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        await setSiteLanguage(item.code);
-        closeLanguageChooser();
+        pendingSelection = item.code;
+        highlightActiveOption(pendingSelection);
       });
 
       btnList.appendChild(btn);
@@ -343,6 +362,26 @@
 
     const footerActions = document.createElement("div");
     footerActions.style.cssText = "margin-top:14px;display:flex;gap:8px;flex-shrink:0;";
+
+    const saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.textContent = "Save";
+    saveBtn.style.cssText = [
+      "flex:1",
+      "padding:9px 12px",
+      "border-radius:10px",
+      "border:none",
+      "background:#db2777",
+      "color:#ffffff",
+      "font-size:12px",
+      "font-weight:700",
+      "cursor:pointer"
+    ].join(";");
+    saveBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      await setSiteLanguage(pendingSelection || DEFAULT_LANG);
+      closeLanguageChooser();
+    });
 
     const skipBtn = document.createElement("button");
     skipBtn.type = "button";
@@ -360,6 +399,7 @@
     ].join(";");
     skipBtn.addEventListener("click", async (e) => {
       e.stopPropagation();
+      pendingSelection = DEFAULT_LANG;
       await setSiteLanguage(DEFAULT_LANG);
       closeLanguageChooser();
     });
@@ -368,7 +408,7 @@
     closeBtn.type = "button";
     closeBtn.textContent = "Close";
     closeBtn.style.cssText = [
-      "padding:9px 14px",
+      "padding:9px 12px",
       "border-radius:10px",
       "border:none",
       "background:#f5f5f4",
@@ -389,6 +429,7 @@
       closeLanguageChooser();
     });
 
+    footerActions.appendChild(saveBtn);
     footerActions.appendChild(skipBtn);
     footerActions.appendChild(closeBtn);
 
@@ -414,26 +455,10 @@
     return modal;
   }
 
-  function highlightActiveOption() {
-    const current = getSelectedLanguage();
-    const modal = document.getElementById(MODAL_ID);
-    if (!modal) return;
-
-    modal.querySelectorAll("[data-lang-option]").forEach((btn) => {
-      const code = btn.getAttribute("data-lang-option");
-      if (code === current) {
-        btn.style.borderColor = "#db2777";
-        btn.style.background = "#fdf2f8";
-      } else {
-        btn.style.borderColor = "#e7e5e4";
-        btn.style.background = "#fafaf9";
-      }
-    });
-  }
-
   function openLanguageChooser() {
+    pendingSelection = getSelectedLanguage();
     const modal = createChooserModal();
-    highlightActiveOption();
+    highlightActiveOption(pendingSelection);
     modal.style.display = "flex";
   }
 
@@ -465,11 +490,8 @@
     } catch (e) {}
 
     const activeLang = saved ? normalizeLangCode(saved) : DEFAULT_LANG;
+    pendingSelection = activeLang;
     await setSiteLanguage(activeLang);
-
-    if (!saved) {
-      openLanguageChooser();
-    }
   }
 
   if (document.readyState === "loading") {
