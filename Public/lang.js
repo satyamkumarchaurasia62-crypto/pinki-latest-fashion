@@ -3,12 +3,38 @@
   const DEFAULT_LANG = "hi";
 
   // भाषा के अनुसार उसकी फ़ाइल का रास्ता
-  const LOCALE_FILES = {
-    hi: "locales(hi).js",
-    en: "locales(en).js"
-  };
-
-  function getSelectedLanguage() {
+const LOCALE_FILES = {
+  hi: "locales(hi).js",     // Hindi
+  bn: "locales(bn).js",     // Bengali
+  te: "locales(te).js",     // Telugu
+  mr: "locales(mr).js",     // Marathi
+  ta: "locales(ta).js",     // Tamil
+  ur: "locales(ur).js",     // Urdu
+  gu: "locales(gu).js",     // Gujarati
+  kn: "locales(kn).js",     // Kannada
+  ml: "locales(ml).js",     // Malayalam
+  or: "locales(or).js",     // Odia
+  pa: "locales(pa).js",     // Punjabi
+  as: "locales(as).js",     // Assamese
+  mai: "locales(mai).js",   // Maithili
+  sat: "locales(sat).js",   // Santali
+  ks: "locales(ks).js",     // Kashmiri
+  ne: "locales(ne).js",     // Nepali
+  kok: "locales(kok).js",   // Konkani
+  sd: "locales(sd).js",     // Sindhi
+  doi: "locales(doi).js",   // Dogri
+  mni: "locales(mni).js",   // Manipuri (Meitei)
+  brx: "locales(brx).js",   // Bodo
+  sa: "locales(sa).js",     // Sanskrit
+  bho: "locales(bho).js",   // Bhojpuri
+  mwr: "locales(mwr).js",   // Rajasthani (Marwari)
+  bgc: "locales(bgc).js",   // Haryanvi
+  hne: "locales(hne).js",   // Chhattisgarhi
+  en: "locales(en).js",     // English
+  ar: "locales(ar).js",     // Arabic
+  es: "locales(es).js"      // Spanish
+};
+ function getSelectedLanguage() {
     const saved = localStorage.getItem(STORAGE_KEY);
     return (saved || document.documentElement.lang || DEFAULT_LANG).toLowerCase();
   }
