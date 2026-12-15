@@ -361,7 +361,7 @@ window.PINKI_LOCALE_BHO = {
   reviewCommentRequired: "कृपया आउटफिट के बारे में एगो छोट रिव्यू लिखीं!",
   minTwoPhotosRequired: "कृपया कम से कम 2 फोटो खींचीं या अपलोड करीं (आगे, पाछे, दाहिना/बायां)।",
   reviewSubmittedSuccess: "धन्यवाद! राउर रिव्यू आ फोटो प्रकाशित हो गइल बा।",
-  serverError: "रिव्यू जमा करते समय गलती भइल। कृपया दोबारा कोशिश करीं।"
+  serverError: "रिव्यू जमा करते समय गलती भइल। कृपया दोबारा कोशिश करीं।",
     //====account.html=====
   account_page_title: "पिंकी लेटेस्ट फैशन - अकाउंट आ सुरक्षा",
   btn_change_lang: "भाषा बदलीं",
