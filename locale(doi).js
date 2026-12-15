@@ -1,4 +1,4 @@
-window. pinki_locale_doi = {
+window.PINKI_LOCALE_DOI = {
   // ===== META & COMMON =====
   brand_name: "पिंकी लेटेस्ट फैशन्स",
   store_address: "ओमिक्रॉन-1, EWS अपार्टमेंट, लाल बिल्डिंग, ब्लॉक-C 193, गौतम बुद्ध नगर, उत्तर प्रदेश",
@@ -362,12 +362,11 @@ window. pinki_locale_doi = {
   minTwoPhotosRequired: "कृपया घट्टो-घट्ट 2 फोटो खिच्चो जां अपलोड करो (अग्गला, पिछला, सज्जा/खब्बा)।",
   reviewSubmittedSuccess: "धन्नवाद! तुंदा रिव्यू ते फोटो प्रकाशित होई गे न।",
   serverError: "रिव्यू जमा करदे वेले गलती होई। कृपया दोबारा कोशिश करो।",
- //====account.html=====
+
+  // ===== ACCOUNT.HTML =====
   account_page_title: "पिंकी लेटेस्ट फैशन - खाता ते सुरक्षा",
-  btn_change_lang: "भाषा बदलो",
   pwa_install_text: "पिंकी फैशन गी होम स्क्रीन पर जोड़ो",
   btn_install: "इंस्टॉल करो",
-
   title_login: "वापसी पर स्वागत ऐ",
   subtitle_login: "साइन इन करने लेई किरपा करियै अपना विवरण भरो",
   label_email: "ईमेल पता",
@@ -379,7 +378,6 @@ window. pinki_locale_doi = {
   btn_google: "Google कन्नै जारी रक्खो",
   text_no_account: "खाता नेईं ऐ?",
   btn_sign_up: "साइन अप करो",
-
   title_signup: "खाता बनाओ",
   subtitle_signup: "अज्जै पिंकी लेटेस्ट फैशन कन्नै जुड़ो!",
   label_fullname: "पूरा नांऽ *",
@@ -410,7 +408,6 @@ window. pinki_locale_doi = {
   opt_select_state: "राज्य चुनो",
   btn_create_account: "मेरा खाता बनाओ",
   text_have_account: "क्या तुंङा पैह्ले कोला खाता ऐ?",
-
   title_reset_password: "पासवर्ड रीसेट करो",
   subtitle_reset_password: "पासवर्ड रीसेट करने दा अपना पसंददा तरीका चुनो।",
   label_registered_email: "पंजीकृत ईमेल पता",
@@ -425,7 +422,6 @@ window. pinki_locale_doi = {
   ph_new_password: "नमां पासवर्ड सेट करो (घट्टोघट्ट ८ अक्खर)",
   btn_update_password: "पासवर्ड अपडेट करो",
   link_back_signin: "← साइन इन पर वापस जाओ",
-
   title_dashboard: "मेरा डैशबोर्ड",
   btn_edit_details: "विवरण बदलो",
   subtitle_dashboard: "वापसी पर स्वागत ऐ! अपना खाता ते ऑर्डर संभालो",
@@ -442,7 +438,6 @@ window. pinki_locale_doi = {
   btn_go_home: "होमपेज / दुकाना पर जाओ",
   btn_my_orders: "मेरे ऑर्डर",
   btn_logout: "लॉग आउट",
-
   link_privacy: "गोपनीयता नीति",
   popup_default_title: "सूचना",
   btn_ok: "ठीक ऐ"
