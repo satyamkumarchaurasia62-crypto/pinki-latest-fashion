@@ -340,7 +340,7 @@ window.PINKI_LOCALE_MAI = {
   reviewCommentRequired: "कृपया आउटफिटक बारे में एकटा छोट रिव्यू लिखू!",
   minTwoPhotosRequired: "कृपया कम सँ कम 2 टा फोटो कैप्चर या अपलोड करू (सामने, पाछू, दाहिना/बामा)।",
   reviewSubmittedSuccess: "धन्यवाद! अहाँक रिव्यू आ फोटो प्रकाशित भऽ गेल।",
-  serverError: "रिव्यू जमा करैत काल त्रुटि भेल। कृपया फेर प्रयास करू।"
+  serverError: "रिव्यू जमा करैत काल त्रुटि भेल। कृपया फेर प्रयास करू।",
 //====account.html=====
   account_page_title: "पिंकी लेटेस्ट फैशन - अकाउंट आ सुरक्षा",
   btn_change_lang: "भाषा बदलू",
