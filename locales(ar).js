@@ -361,7 +361,7 @@ window.PINKI_LOCALE_AR = {
   reviewCommentRequired: "يرجى كتابة تقييم قصير حول الزي!",
   minTwoPhotosRequired: "يرجى التقاط أو تحميل صورتين على الأقل (الأمام، الخلف، اليمين/اليسار).",
   reviewSubmittedSuccess: "شكراً لك! تم نشر تقييمك وصورك بنجاح.",
-  serverError: "حدث خطأ أثناء إرسال التقييم. يرجى المحاولة مرة أخرى."
+  serverError: "حدث خطأ أثناء إرسال التقييم. يرجى المحاولة مرة أخرى.",
 //=====account.html=====
   account_page_title: "بينكي ليـتـسـت فـاشـن - الحساب والأمان",
   btn_change_lang: "تغيير اللغة",
