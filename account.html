@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pinki Latest Fashion - Account & Security</title>
+  <title data-i18n="account_page_title">Pinki Latest Fashion - Account &amp; Security</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -97,9 +97,9 @@
     <div id="pwa-install-banner" class="hidden mb-4 p-3 bg-pink-50 border border-pink-200 rounded-xl flex items-center justify-between">
       <div class="flex items-center gap-2">
         <i class="fa-solid fa-mobile-screen-button text-pink-600 text-lg"></i>
-        <span class="text-xs font-semibold text-stone-700">Add Pinki Fashion to Home Screen</span>
+        <span class="text-xs font-semibold text-stone-700" data-i18n="pwa_install_text">Add Pinki Fashion to Home Screen</span>
       </div>
-      <button id="install-btn" class="px-3 py-1.5 bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold rounded-lg transition">Install</button>
+      <button id="install-btn" class="px-3 py-1.5 bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold rounded-lg transition" data-i18n="btn_install">Install</button>
     </div>
 
     <!-- 1. Login Box -->
@@ -122,7 +122,7 @@
         <button type="submit" class="main-btn btn-primary transition" data-i18n="btn_sign_in">Sign In</button>
       </form>
 
-      <div class="divider">OR</div>
+      <div class="divider" data-i18n="label_or">OR</div>
       <button type="button" onclick="handleGoogleAuth()" class="google-btn">
         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-5 h-5">
         <span data-i18n="btn_google">Continue with Google</span>
@@ -139,13 +139,13 @@
       <form id="signup-form">
         <div class="form-group">
           <label data-i18n="label_fullname">Full Name *</label>
-          <input type="text" id="signup-name" placeholder="Anjali Sharma" required>
+          <input type="text" id="signup-name" placeholder="Anjali Sharma" data-i18n-placeholder="ph_fullname" required>
         </div>
 
         <div class="form-group">
           <div class="flex justify-between items-center mb-1">
             <label style="margin:0;" data-i18n="label_email">Email Address *</label>
-            <span id="email-otp-status" class="text-[11px] font-semibold text-amber-600">Email Verification Required</span>
+            <span id="email-otp-status" class="text-[11px] font-semibold text-amber-600" data-i18n="status_email_otp_req">Email Verification Required</span>
           </div>
           <div class="flex gap-2">
             <input type="email" id="signup-email" placeholder="example@mail.com" data-i18n-placeholder="ph_email" required>
@@ -154,7 +154,7 @@
             </button>
           </div>
           <div id="email-otp-box" class="hidden mt-2 flex gap-2 bg-pink-50 p-2 rounded-lg border border-pink-200">
-            <input type="text" id="email-otp-input" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="Enter 6-digit Email OTP" class="text-xs font-mono font-bold bg-white">
+            <input type="text" id="email-otp-input" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="Enter 6-digit Email OTP" data-i18n-placeholder="ph_email_otp" class="text-xs font-mono font-bold bg-white">
             <button type="button" onclick="verifyEmailOtp()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shrink-0 transition" data-i18n="btn_verify">
               Verify
             </button>
@@ -164,7 +164,7 @@
         <div class="form-group">
           <div class="flex justify-between items-center mb-1">
             <label style="margin:0;" data-i18n="label_phone">Mobile Number (10 Digits) *</label>
-            <span id="mobile-otp-status" class="text-[11px] font-semibold text-amber-600">SMS Verification Required</span>
+            <span id="mobile-otp-status" class="text-[11px] font-semibold text-amber-600" data-i18n="status_sms_otp_req">SMS Verification Required</span>
           </div>
           <div class="flex gap-2">
             <input type="tel" id="signup-phone" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="9876543210" data-i18n-placeholder="ph_phone" required>
@@ -173,7 +173,7 @@
             </button>
           </div>
           <div id="mobile-otp-box" class="hidden mt-2 flex gap-2 bg-pink-50 p-2 rounded-lg border border-pink-200">
-            <input type="text" id="mobile-otp-input" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="Enter 6-digit SMS OTP" class="text-xs font-mono font-bold bg-white">
+            <input type="text" id="mobile-otp-input" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="Enter 6-digit SMS OTP" data-i18n-placeholder="ph_sms_otp" class="text-xs font-mono font-bold bg-white">
             <button type="button" onclick="verifyFast2SmsOtp()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shrink-0 transition" data-i18n="btn_verify">
               Verify
             </button>
@@ -182,7 +182,7 @@
 
         <div class="form-group">
           <label data-i18n="label_create_password">Create Password *</label>
-          <input type="password" id="signup-password" placeholder="At least 8 characters" minlength="8" required>
+          <input type="password" id="signup-password" placeholder="At least 8 characters" data-i18n-placeholder="ph_min_8_chars" minlength="8" required>
         </div>
 
         <div class="form-group">
@@ -196,22 +196,22 @@
 
         <div class="form-group">
           <label data-i18n="label_security_answer">Your Answer *</label>
-          <input type="text" id="signup-answer" placeholder="Enter your secret answer" required>
+          <input type="text" id="signup-answer" placeholder="Enter your secret answer" data-i18n-placeholder="ph_secret_answer" required>
         </div>
 
         <div class="form-group">
           <label data-i18n="label_address">House No. / Flat / Street / Landmark *</label>
-          <input type="text" id="signup-address" placeholder="e.g. Flat 204, Main Market Road" required>
+          <input type="text" id="signup-address" placeholder="e.g. Flat 204, Main Market Road" data-i18n-placeholder="ph_address" required>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div class="form-group">
             <label data-i18n="label_pincode">Pincode *</label>
-            <input type="text" id="signup-pincode" maxlength="6" oninput="fetchDistrictByPincode(this.value)" placeholder="6-digit Pincode" required>
+            <input type="text" id="signup-pincode" maxlength="6" oninput="fetchDistrictByPincode(this.value)" placeholder="6-digit Pincode" data-i18n-placeholder="ph_pincode" required>
           </div>
           <div class="form-group">
-            <label>District / City *</label>
-            <input type="text" id="signup-city" placeholder="Auto-filled" readonly required class="bg-stone-200 text-stone-600 cursor-not-allowed">
+            <label data-i18n="label_district_city_req">District / City *</label>
+            <input type="text" id="signup-city" placeholder="Auto-filled" data-i18n-placeholder="ph_autofilled" readonly required class="bg-stone-200 text-stone-600 cursor-not-allowed">
           </div>
         </div>
 
@@ -258,7 +258,7 @@
       </form>
 
       <div id="google-signup-section">
-        <div class="divider">OR</div>
+        <div class="divider" data-i18n="label_or">OR</div>
         <button type="button" onclick="handleGoogleAuth()" class="google-btn">
           <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-5 h-5">
           <span data-i18n="btn_google">Continue with Google</span>
@@ -298,7 +298,7 @@
           </div>
           <div class="form-group">
             <label data-i18n="label_security_answer">Your Answer</label>
-            <input type="text" id="forgot-answer" placeholder="Type your correct answer">
+            <input type="text" id="forgot-answer" placeholder="Type your correct answer" data-i18n-placeholder="ph_secret_answer">
           </div>
         </div>
 
@@ -312,13 +312,13 @@
           </div>
           <div class="form-group">
             <label data-i18n="label_enter_email_otp">Enter 6-Digit Email OTP</label>
-            <input type="text" id="forgot-otp-input" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="Enter OTP">
+            <input type="text" id="forgot-otp-input" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="Enter OTP" data-i18n-placeholder="ph_otp">
           </div>
         </div>
 
         <div class="form-group" style="border-top: 1px solid #e5e7eb; padding-top: 15px; margin-top: 15px;">
           <label data-i18n="label_new_password">New Password</label>
-          <input type="password" id="forgot-new-password" placeholder="Set new password (min 8 chars)" minlength="8" required>
+          <input type="password" id="forgot-new-password" placeholder="Set new password (min 8 chars)" data-i18n-placeholder="ph_new_password" minlength="8" required>
         </div>
 
         <button type="submit" class="main-btn btn-primary transition" data-i18n="btn_update_password">Update Password</button>
@@ -334,10 +334,10 @@
           <i class="fa-solid fa-pen-to-square mr-1"></i> <span data-i18n="btn_edit_details">Edit Details</span>
         </button>
       </div>
-      <p class="subtitle" data-i18n="subtitle_dashboard">Welcome back! Manage your account & orders</p>
+      <p class="subtitle" data-i18n="subtitle_dashboard">Welcome back! Manage your account &amp; orders</p>
 
       <div id="profile-view-view" class="bg-stone-50 p-4 rounded-xl border border-stone-200 mb-4 space-y-2 text-sm text-stone-700">
-        <p><strong><span data-i18n="label_name_short">Name</span>:</strong> <span id="prof-name"></span> <span class="text-[10px] bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded font-semibold ml-1">Locked</span></p>
+        <p><strong><span data-i18n="label_name_short">Name</span>:</strong> <span id="prof-name"></span> <span class="text-[10px] bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded font-semibold ml-1" data-i18n="badge_locked">Locked</span></p>
         <p><strong><span data-i18n="label_email_short">Email</span>:</strong> <span id="prof-email"></span></p>
         <p><strong><span data-i18n="label_phone_short">Phone</span>:</strong> <span id="prof-phone"></span></p>
         <p><strong><span data-i18n="label_address_short">Address</span>:</strong> <span id="prof-address"></span></p>
@@ -359,7 +359,7 @@
             <input type="text" id="edit-pincode" maxlength="6" oninput="fetchDistrictForEdit(this.value)" required>
           </div>
           <div>
-            <label class="text-xs">District *</label>
+            <label class="text-xs" data-i18n="label_district_req">District *</label>
             <input type="text" id="edit-city" readonly required class="bg-stone-200 text-stone-600 cursor-not-allowed">
           </div>
         </div>
@@ -405,7 +405,7 @@
   <div id="customPopupOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(3px); z-index:99999; justify-content:center; align-items:center; padding:16px;">
     <div style="background:#ffffff; border-radius:20px; width:100%; max-width:360px; padding:24px; box-shadow:0 20px 35px rgba(0,0,0,0.18); text-align:center;">
       <div id="customPopupIcon" style="width:48px; height:48px; margin:0 auto 14px; border-radius:50%; background:#ffe4e6; color:#e11d48; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:bold;">!</div>
-      <h3 id="customPopupTitle" style="margin:0 0 8px; font-size:18px; font-weight:700; color:#1c1917;">Notice</h3>
+      <h3 id="customPopupTitle" style="margin:0 0 8px; font-size:18px; font-weight:700; color:#1c1917;" data-i18n="popup_default_title">Notice</h3>
       <p id="customPopupMessage" style="margin:0 0 20px; font-size:14px; color:#57534e; line-height:1.5; white-space:pre-line;"></p>
       <button id="customPopupOkBtn" style="width:100%; padding:10px 16px; border:none; background:#db2777; color:#ffffff; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer;" data-i18n="btn_ok">OK</button>
     </div>
