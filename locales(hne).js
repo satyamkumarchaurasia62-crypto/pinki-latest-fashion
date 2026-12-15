@@ -361,7 +361,7 @@ window.PINKI_LOCALE_HNE = {
   reviewCommentRequired: "कृपया पहिरावा के बारे म एक छोटे रिव्यू लिखव!",
   minTwoPhotosRequired: "कृपया कम ले कम 2 फोटो खींचव या अपलोड करव (आगू, पाछू, जेवनी/डेरी)।",
   reviewSubmittedSuccess: "बहुत धन्यवाद! तुंहर रिव्यू अउ फोटो प्रकाशित हो गे हे।",
-  serverError: "रिव्यू जमा करत बेरा गलती होइस। कृपया फेर कोशिश करव।"
+  serverError: "रिव्यू जमा करत बेरा गलती होइस। कृपया फेर कोशिश करव।",
 //=====account.html=====
   account_page_title: "पिंकी लेटेस्ट फैशन - खाता अउ सुरक्षा",
   btn_change_lang: "भाखा बदलव",
