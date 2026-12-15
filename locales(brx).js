@@ -361,7 +361,7 @@ window.PINKI_LOCALE_BRX = {
   reviewCommentRequired: "अननानै आउटफिटनि सोमोन्दै मोनसे गुसुं रिभिउ लिर!",
   minTwoPhotosRequired: "अननानै खमथारै 2 फट' खेब एबा आपलड खालाम (सिगां, उन, आगदा/आगसि)।",
   reviewSubmittedSuccess: "साबायखर! नोंथांनि रिभिउ आरो फट'फोरा फोसावजाबाय।",
-  serverError: "रिभिउ जमा होनायाव गोरोन्थि जाबाय। अननानै फिन नाजा।"
+  serverError: "रिभिउ जमा होनायाव गोरोन्थि जाबाय। अननानै फिन नाजा।",
 //=====account.html=====
   account_page_title: "पिंकि लेटेस्ट फेसन - एकाउन्ट आरो रैखाथि",
   btn_change_lang: "राव सोलाय",
