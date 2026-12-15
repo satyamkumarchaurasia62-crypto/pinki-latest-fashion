@@ -43,6 +43,13 @@ const PRODUCTS = [
 
 window.liveRemainingStock = {};
 
+// langs2 route trigger ONLY for products (no popup, auto-picks selected language)
+function triggerLangs2ForProducts() {
+  if (typeof window.translateOnlyProducts === "function") {
+    window.translateOnlyProducts();
+  }
+}
+
 async function syncProductsAndLiveStock() {
   if (typeof PRODUCTS === "undefined") return;
 
@@ -92,11 +99,9 @@ async function syncProductsAndLiveStock() {
       }
     });
 
-    if (typeof window.applySiteTranslations === "function") {
-      setTimeout(() => {
-        window.applySiteTranslations(document);
-      }, 150);
-    }
+    setTimeout(() => {
+      triggerLangs2ForProducts();
+    }, 150);
   } catch (err) {
     console.error("Error syncing stock:", err);
   }
