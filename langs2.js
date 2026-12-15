@@ -94,18 +94,34 @@
   }
 
   async function translateElements(elements, lang) {
-    if (lang === "en") return;
-    const cache = getCache(lang);
-    const missing = new Set();
     const items = [];
+    const missing = new Set();
 
     elements.forEach((el) => {
+      if (!el) return;
+      if (el.dataset.langs2Busy === "1") return;
       if (!el.dataset.rawSrc) {
         el.dataset.rawSrc = (el.textContent || "").trim();
       }
       const src = el.dataset.rawSrc;
       if (shouldSkip(src)) return;
+
+      if (lang === "en") {
+        if ((el.textContent || "").trim() !== src) {
+          el.dataset.langs2Busy = "1";
+          el.textContent = src;
+          setTimeout(() => { delete el.dataset.langs2Busy; }, 0);
+        }
+        return;
+      }
+
       items.push({ el, src });
+    });
+
+    if (lang === "en" || !items.length) return;
+
+    const cache = getCache(lang);
+    items.forEach(({ src }) => {
       if (!cache[src]) missing.add(src);
     });
 
@@ -116,8 +132,10 @@
     }
 
     items.forEach(({ el, src }) => {
-      if (cache[src]) {
+      if (cache[src] && (el.textContent || "").trim() !== cache[src]) {
+        el.dataset.langs2Busy = "1";
         el.textContent = cache[src];
+        setTimeout(() => { delete el.dataset.langs2Busy; }, 0);
       }
     });
   }
@@ -131,14 +149,14 @@
     await translateElements(targets, lang);
   };
 
-  // 2. Sirf Reviews (.public-rating-box aur #publicReviewsList)
+  // 2. Sirf Review Box (.public-rating-box aur #publicReviewsList ke andar ka text)
   window.translateOnlyReviews = async function (langOverride = null) {
     const lang = (langOverride || getActiveLang()).toLowerCase();
-    const targets = [
+    const reviewBoxTargets = [
       ...document.querySelectorAll(".public-rating-box span, .public-rating-box div"),
       ...document.querySelectorAll("#publicReviewsList p, #publicReviewsList span")
     ];
-    await translateElements(targets, lang);
+    await translateElements(reviewBoxTargets, lang);
   };
 
   // Dono (Products + Reviews) ko ek saath silent trigger karein
@@ -153,5 +171,28 @@
   window.addEventListener("siteLanguageChanged", function (e) {
     const nextLang = (e && e.detail && e.detail.lang) || getActiveLang();
     window.translateProductsAndReviewsOnly(nextLang);
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const grid = document.getElementById("product-grid");
+    const reviewsList = document.getElementById("publicReviewsList");
+
+    if (grid && typeof MutationObserver !== "undefined") {
+      let pTimer = null;
+      new MutationObserver(() => {
+        clearTimeout(pTimer);
+        pTimer = setTimeout(() => window.translateOnlyProducts(), 60);
+      }).observe(grid, { childList: true, subtree: true });
+    }
+
+    if (reviewsList && typeof MutationObserver !== "undefined") {
+      let rTimer = null;
+      new MutationObserver(() => {
+        clearTimeout(rTimer);
+        rTimer = setTimeout(() => window.translateOnlyReviews(), 60);
+      }).observe(reviewsList, { childList: true, subtree: true });
+    }
+
+    setTimeout(() => window.translateProductsAndReviewsOnly(), 150);
   });
 })();
