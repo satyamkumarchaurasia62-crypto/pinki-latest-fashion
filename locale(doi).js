@@ -1,4 +1,4 @@
-window.PINKI_LOCALE_DOI = {
+window. pinki_locale_doi = {
   // ===== META & COMMON =====
   brand_name: "पिंकी लेटेस्ट फैशन्स",
   store_address: "ओमिक्रॉन-1, EWS अपार्टमेंट, लाल बिल्डिंग, ब्लॉक-C 193, गौतम बुद्ध नगर, उत्तर प्रदेश",
@@ -361,7 +361,7 @@ window.PINKI_LOCALE_DOI = {
   reviewCommentRequired: "कृपया आउटफिट बारे इक लौह्का रिव्यू लिखो!",
   minTwoPhotosRequired: "कृपया घट्टो-घट्ट 2 फोटो खिच्चो जां अपलोड करो (अग्गला, पिछला, सज्जा/खब्बा)।",
   reviewSubmittedSuccess: "धन्नवाद! तुंदा रिव्यू ते फोटो प्रकाशित होई गे न।",
-  serverError: "रिव्यू जमा करदे वेले गलती होई। कृपया दोबारा कोशिश करो।"
+  serverError: "रिव्यू जमा करदे वेले गलती होई। कृपया दोबारा कोशिश करो।",
  //====account.html=====
   account_page_title: "पिंकी लेटेस्ट फैशन - खाता ते सुरक्षा",
   btn_change_lang: "भाषा बदलो",
