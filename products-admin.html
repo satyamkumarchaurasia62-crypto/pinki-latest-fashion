@@ -3,65 +3,81 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Auto GitHub Product Manager | Pinki Latest Fashion</title>
+  <title>Firebase Product Manager | Pinki Latest Fashion</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 </head>
 <body class="bg-stone-100 text-stone-800 font-sans min-h-screen p-4 sm:p-6">
 
-  <div class="max-w-4xl mx-auto space-y-6">
-    
+  <!-- Admin Google + Password Login Gate -->
+  <div id="admin-auth-gate" class="max-w-md mx-auto mt-10 bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-stone-200 space-y-4">
+    <div class="text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center text-xl">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <h1 class="text-xl font-bold text-stone-900 mt-3">Admin Login Required</h1>
+      <p class="text-xs text-stone-500 mt-1">Pehle authorized Google account se login karein, phir password dalein.</p>
+    </div>
+
+    <!-- Step 1: Google Sign-In -->
+    <div class="space-y-2">
+      <div class="text-[11px] font-bold text-stone-600 uppercase tracking-wider">Step 1: Google Account</div>
+      <button type="button" id="google-login-btn" onclick="signInWithGoogleAdmin()" class="w-full py-3 px-4 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl text-sm shadow flex items-center justify-center gap-2.5 transition">
+        <i class="fa-brands fa-google text-amber-400"></i>
+        <span id="google-btn-text">Continue with Google</span>
+      </button>
+      <div id="google-signed-status" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"></div>
+    </div>
+
+    <!-- Step 2: Admin Password -->
+    <form id="admin-passcode-form" onsubmit="verifyAdminPasscode(event)" class="space-y-3 pt-2 border-t border-stone-200 text-xs">
+      <div class="text-[11px] font-bold text-stone-600 uppercase tracking-wider">Step 2: Admin Password</div>
+      <div>
+        <label for="admin-passcode-input" class="block font-bold text-stone-700 mb-1">Password *</label>
+        <input type="password" id="admin-passcode-input" placeholder="Admin password dalein" required class="w-full border border-stone-300 rounded-xl px-3 py-2.5 bg-stone-50 focus:bg-white focus:border-pink-600 outline-none">
+      </div>
+      <button type="submit" id="unlock-panel-btn" class="w-full py-2.5 px-4 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl text-sm shadow transition">
+        <i class="fa-solid fa-lock-open mr-1.5"></i> Unlock Panel
+      </button>
+    </form>
+
+    <p id="auth-error-msg" class="text-xs font-semibold text-red-600 text-center hidden"></p>
+  </div>
+
+  <!-- Protected Product Manager Panel -->
+  <div id="admin-main-panel" class="hidden max-w-4xl mx-auto space-y-6">
+
     <!-- Header -->
     <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 flex flex-wrap justify-between items-center gap-3">
       <div>
-        <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full mb-1">
-          <i class="fa-brands fa-github"></i> Direct GitHub Auto-Sync (100% Free)
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full mb-1">
+          <i class="fa-solid fa-fire"></i> Direct Firebase Firestore Sync
         </div>
-        <h1 class="text-xl font-bold text-stone-900">Pinki Latest Fashion — Auto Product Manager</h1>
+        <h1 class="text-xl font-bold text-stone-900">Pinki Latest Fashion — Firebase Product Manager</h1>
+        <p id="admin-user-badge" class="text-[11px] text-emerald-700 font-semibold mt-0.5"></p>
       </div>
       <div class="flex gap-2">
-        <button onclick="fetchGithubProducts()" class="px-3.5 py-2 bg-pink-100 text-pink-700 text-xs font-bold rounded-xl hover:bg-pink-200">
-          <i class="fa-solid fa-rotate mr-1"></i> Sync Products
+        <button type="button" onclick="fetchFirebaseProducts()" class="px-3.5 py-2 bg-pink-100 text-pink-700 text-xs font-bold rounded-xl hover:bg-pink-200 transition">
+          <i class="fa-solid fa-rotate mr-1"></i> Refresh List
         </button>
-        <button onclick="toggleSettings()" class="px-3.5 py-2 bg-stone-800 text-white text-xs font-bold rounded-xl hover:bg-stone-900">
-          <i class="fa-solid fa-gear mr-1"></i> GitHub Setup
+        <button type="button" onclick="logoutAdmin()" class="px-3.5 py-2 bg-stone-200 text-stone-800 text-xs font-bold rounded-xl hover:bg-stone-300 transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
         </button>
       </div>
-    </div>
-
-    <!-- One-Time GitHub Connection Box -->
-    <div id="github-settings-box" class="bg-amber-50 border border-amber-300 rounded-2xl p-5 space-y-3 text-xs">
-      <h2 class="font-bold text-amber-900 text-sm"><i class="fa-solid fa-key mr-1"></i> One-Time GitHub Setup (Sirf ek baar bharna hai)</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block font-bold text-stone-700 mb-1">GitHub Username *</label>
-          <input type="text" id="gh-owner" placeholder="satyamkumarchaurasia62-crypto" class="w-full border border-stone-300 rounded-xl px-3 py-2 bg-white">
-        </div>
-        <div>
-          <label class="block font-bold text-stone-700 mb-1">Repository Name *</label>
-          <input type="text" id="gh-repo" placeholder="pinki-latest-fashion" class="w-full border border-stone-300 rounded-xl px-3 py-2 bg-white">
-        </div>
-        <div>
-          <label class="block font-bold text-stone-700 mb-1">File Path *</label>
-          <input type="text" id="gh-path" value="product.js" class="w-full border border-stone-300 rounded-xl px-3 py-2 bg-white">
-        </div>
-        <div>
-          <label class="block font-bold text-stone-700 mb-1">GitHub Token (ghp_...) *</label>
-          <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxx" class="w-full border border-stone-300 rounded-xl px-3 py-2 bg-white">
-        </div>
-      </div>
-      <button onclick="saveGithubConfig()" class="px-5 py-2 bg-amber-700 hover:bg-amber-800 text-white font-bold rounded-xl">
-        Save & Connect GitHub
-      </button>
     </div>
 
     <!-- Add / Edit Product Form -->
     <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-pink-200 space-y-4">
       <div class="flex justify-between items-center">
         <h2 id="form-heading" class="text-base font-bold text-pink-700 flex items-center gap-2">
-          <i class="fa-solid fa-plus-circle"></i> Seedha GitHub mein Naya Product Add Karein
+          <i class="fa-solid fa-plus-circle"></i> Firebase mein Naya Product Add Karein
         </h2>
-        <button id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs font-bold text-stone-500 hover:text-stone-800 underline">
+        <button type="button" id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs font-bold text-stone-500 hover:text-stone-800 underline">
           Cancel Edit
         </button>
       </div>
@@ -98,14 +114,12 @@
             + Add Photo
           </button>
         </div>
-        <div id="photo-inputs-container" class="space-y-2">
-          <!-- Photo inputs generated by JS -->
-        </div>
+        <div id="photo-inputs-container" class="space-y-2"></div>
       </div>
 
       <!-- Sizes & Live Stock Quantities -->
       <div class="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-200 space-y-2.5 text-xs">
-        <label class="block font-bold text-emerald-900"><i class="fa-solid fa-boxes-stacked mr-1"></i> Sizes & Stock Quantity (Jis size ka stock 0 likhenge woh website par nahi dikhega)</label>
+        <label class="block font-bold text-emerald-900"><i class="fa-solid fa-boxes-stacked mr-1"></i> Sizes &amp; Stock Quantity (Jis size ka stock 0 likhenge woh website par nahi dikhega)</label>
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           <div class="bg-white p-2 rounded-lg border border-emerald-200">
             <span class="font-bold text-stone-700">Size S:</span>
@@ -130,63 +144,194 @@
         </div>
       </div>
 
-      <button id="push-btn" onclick="saveProductToGithub()" class="w-full sm:w-auto px-6 py-3 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl text-sm shadow transition">
-        <i class="fa-solid fa-bolt mr-1.5"></i> Save & Publish to GitHub
+      <button type="button" id="save-btn" onclick="saveProductToFirebase()" class="w-full sm:w-auto px-6 py-3 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl text-sm shadow transition">
+        <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Save to Firebase
       </button>
       <p id="status-msg" class="text-xs font-semibold hidden"></p>
     </div>
 
-    <!-- Live GitHub Products List -->
+    <!-- Live Firebase Products List -->
     <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-4">
       <div class="flex justify-between items-center border-b pb-3">
-        <h2 class="text-base font-bold text-stone-900">GitHub (product.js) ke Live Products (<span id="gh-prod-count">0</span>)</h2>
+        <h2 class="text-base font-bold text-stone-900">Firebase (products) ke Live Products (<span id="fb-prod-count">0</span>)</h2>
       </div>
-      <div id="gh-products-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <div class="text-stone-400">GitHub se products load ho rahe hain...</div>
+      <div id="fb-products-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="text-stone-400">Firebase se products load ho rahe hain...</div>
       </div>
     </div>
 
   </div>
 
   <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCZusA-DD8Tgz1Ak3GYT7zxFcqIvomDgj0",
+      authDomain: "auth.pinkilatestfashions.in",
+      projectId: "pinki-latest-fashions",
+      storageBucket: "pinki-latest-fashions.firebasestorage.app",
+      messagingSenderId: "668264461811",
+      appId: "1:668264461811:web:d51468e474750e69634e86",
+      measurementId: "G-21HR2KLRJY"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const PRODUCTS_COLLECTION = "products";
+    const ALLOWED_ADMIN_EMAIL = "shyamk54124@gmail.com";
+    const ADMIN_PASSCODE = "Satyam@123";
+    const SESSION_UNLOCK_KEY = "pinki_admin_unlocked_email";
+
     let currentProductsList = [];
-    let currentFileSha = "";
-    let currentTailScript = "";
+    let productsLoadedOnce = false;
 
     window.addEventListener("DOMContentLoaded", () => {
       resetPhotoInputs([""]);
-      const saved = JSON.parse(localStorage.getItem("pinki_gh_config") || "null");
-      if (saved) {
-        document.getElementById("gh-owner").value = saved.owner || "";
-        document.getElementById("gh-repo").value = saved.repo || "";
-        document.getElementById("gh-path").value = saved.path || "product.js";
-        document.getElementById("gh-token").value = saved.token || "";
-        document.getElementById("github-settings-box").classList.add("hidden");
-        fetchGithubProducts();
-      }
     });
 
-    function toggleSettings() {
-      document.getElementById("github-settings-box").classList.toggle("hidden");
+    function showAuthError(text) {
+      const errEl = document.getElementById("auth-error-msg");
+      errEl.textContent = text;
+      errEl.classList.remove("hidden");
     }
 
-    function saveGithubConfig() {
-      const cfg = {
-        owner: document.getElementById("gh-owner").value.trim(),
-        repo: document.getElementById("gh-repo").value.trim(),
-        path: document.getElementById("gh-path").value.trim() || "product.js",
-        token: document.getElementById("gh-token").value.trim()
-      };
-      if (!cfg.owner || !cfg.repo || !cfg.token) {
-        alert("Username, Repo Name aur Token teeno zaroori hain!");
+    function clearAuthError() {
+      const errEl = document.getElementById("auth-error-msg");
+      errEl.textContent = "";
+      errEl.classList.add("hidden");
+    }
+
+    function isGoogleAdminSignedIn() {
+      const user = auth.currentUser;
+      const email = (user && user.email ? user.email : "").trim().toLowerCase();
+      return Boolean(user && email === ALLOWED_ADMIN_EMAIL.toLowerCase());
+    }
+
+    function isPanelUnlocked() {
+      if (!isGoogleAdminSignedIn()) return false;
+      const unlockedEmail = (sessionStorage.getItem(SESSION_UNLOCK_KEY) || "").trim().toLowerCase();
+      return unlockedEmail === ALLOWED_ADMIN_EMAIL.toLowerCase();
+    }
+
+    async function updateAuthView(user) {
+      const gate = document.getElementById("admin-auth-gate");
+      const panel = document.getElementById("admin-main-panel");
+      const badge = document.getElementById("admin-user-badge");
+      const googleStatus = document.getElementById("google-signed-status");
+      const googleBtnText = document.getElementById("google-btn-text");
+
+      const email = (user && user.email ? user.email : "").trim().toLowerCase();
+
+      if (user && email !== ALLOWED_ADMIN_EMAIL.toLowerCase()) {
+        sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+        productsLoadedOnce = false;
+        panel.classList.add("hidden");
+        gate.classList.remove("hidden");
+        googleStatus.classList.add("hidden");
+        googleBtnText.textContent = "Continue with Google";
+        await auth.signOut();
+        showAuthError(`Access denied: ${user.email} is not allowed.`);
         return;
       }
-      localStorage.setItem("pinki_gh_config", JSON.stringify(cfg));
-      document.getElementById("github-settings-box").classList.add("hidden");
-      fetchGithubProducts();
+
+      if (user && email === ALLOWED_ADMIN_EMAIL.toLowerCase()) {
+        googleStatus.textContent = `Google verified: ${user.email}`;
+        googleStatus.classList.remove("hidden");
+        googleBtnText.textContent = "Switch Google Account";
+
+        if (isPanelUnlocked()) {
+          gate.classList.add("hidden");
+          panel.classList.remove("hidden");
+          badge.textContent = `Logged in as: ${user.email}`;
+          if (!productsLoadedOnce) {
+            productsLoadedOnce = true;
+            await fetchFirebaseProducts();
+          }
+        } else {
+          productsLoadedOnce = false;
+          panel.classList.add("hidden");
+          gate.classList.remove("hidden");
+        }
+      } else {
+        sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+        productsLoadedOnce = false;
+        panel.classList.add("hidden");
+        gate.classList.remove("hidden");
+        googleStatus.classList.add("hidden");
+        googleBtnText.textContent = "Continue with Google";
+      }
     }
 
-    // Multiple Photo Inputs Logic
+    async function signInWithGoogleAdmin() {
+      clearAuthError();
+      const btn = document.getElementById("google-login-btn");
+      btn.disabled = true;
+
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        const cred = await auth.signInWithPopup(provider);
+        const email = (cred.user && cred.user.email ? cred.user.email : "").trim().toLowerCase();
+
+        if (email !== ALLOWED_ADMIN_EMAIL.toLowerCase()) {
+          sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+          await auth.signOut();
+          showAuthError(`Access denied: ${email || "This account"} is not authorized.`);
+          return;
+        }
+
+        document.getElementById("admin-passcode-input").focus();
+      } catch (err) {
+        showAuthError("Google login failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function verifyAdminPasscode(event) {
+      event.preventDefault();
+      clearAuthError();
+
+      if (!isGoogleAdminSignedIn()) {
+        showAuthError("Pehle Google account se login karein.");
+        return;
+      }
+
+      const enteredPass = document.getElementById("admin-passcode-input").value;
+      if (enteredPass !== ADMIN_PASSCODE) {
+        showAuthError("Galat password! Sahi admin password dalein.");
+        return;
+      }
+
+      sessionStorage.setItem(SESSION_UNLOCK_KEY, ALLOWED_ADMIN_EMAIL.toLowerCase());
+      document.getElementById("admin-passcode-input").value = "";
+      await updateAuthView(auth.currentUser);
+    }
+
+    async function logoutAdmin() {
+      sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+      productsLoadedOnce = false;
+      await auth.signOut();
+    }
+
+    auth.onAuthStateChanged(async (user) => {
+      await updateAuthView(user);
+    });
+
+    function ensureAuthorizedAdmin() {
+      return isPanelUnlocked();
+    }
+
+    function showStatus(text, isSuccess = true) {
+      const msg = document.getElementById("status-msg");
+      msg.className = isSuccess
+        ? "text-xs font-bold text-emerald-700 bg-emerald-50 p-3 rounded-xl border border-emerald-200 block"
+        : "text-xs font-bold text-red-700 bg-red-50 p-3 rounded-xl border border-red-200 block";
+      msg.textContent = text;
+    }
+
     function resetPhotoInputs(urls = [""]) {
       const container = document.getElementById("photo-inputs-container");
       container.innerHTML = "";
@@ -197,50 +342,56 @@
       const container = document.getElementById("photo-inputs-container");
       const row = document.createElement("div");
       row.className = "flex items-center gap-2";
-      row.innerHTML = `
-        <input type="text" value="${val}" placeholder="${isPrimary ? 'Main Cover Photo URL (https://...)' : 'Extra Angle Photo URL (https://...)'}" class="photo-url-input flex-1 border border-stone-300 rounded-xl px-3 py-2 bg-white focus:border-pink-600 outline-none">
-        ${isPrimary ? `<span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-2 py-1 rounded">Main</span>` : `<button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-2 bg-red-100 text-red-600 rounded-xl font-bold hover:bg-red-200"><i class="fa-solid fa-xmark"></i></button>`}
-      `;
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.value = val;
+      input.placeholder = isPrimary ? "Main Cover Photo URL (https://...)" : "Extra Angle Photo URL (https://...)";
+      input.className = "photo-url-input flex-1 border border-stone-300 rounded-xl px-3 py-2 bg-white focus:border-pink-600 outline-none";
+      row.appendChild(input);
+
+      if (isPrimary) {
+        const badge = document.createElement("span");
+        badge.className = "text-[10px] font-bold bg-pink-100 text-pink-700 px-2 py-1 rounded";
+        badge.textContent = "Main";
+        row.appendChild(badge);
+      } else {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "px-2.5 py-2 bg-red-100 text-red-600 rounded-xl font-bold hover:bg-red-200";
+        delBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+        delBtn.addEventListener("click", () => row.remove());
+        row.appendChild(delBtn);
+      }
+
       container.appendChild(row);
     }
 
-    function utf8ToBase64(str) {
-      return btoa(unescape(encodeURIComponent(str)));
-    }
-    function base64ToUtf8(str) {
-      return decodeURIComponent(escape(atob(str)));
-    }
-
-    // Fetch and parse product.js from GitHub
-    async function fetchGithubProducts() {
-      const cfg = JSON.parse(localStorage.getItem("pinki_gh_config") || "null");
-      if (!cfg || !cfg.token) return;
-
-      const listEl = document.getElementById("gh-products-list");
-      listEl.innerHTML = `<div class="text-stone-500">GitHub se latest product.js load ho rahi hai...</div>`;
+    async function fetchFirebaseProducts() {
+      const listEl = document.getElementById("fb-products-list");
+      listEl.innerHTML = `<div class="text-stone-500">Firebase se products load ho rahe hain...</div>`;
 
       try {
-        const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}?t=${Date.now()}`;
-        const res = await fetch(apiUrl, {
-          headers: {
-            "Authorization": `token ${cfg.token}`,
-            "Accept": "application/vnd.github.v3+json"
-          }
+        const snapshot = await db.collection(PRODUCTS_COLLECTION).get();
+        const list = [];
+
+        snapshot.forEach((doc) => {
+          const data = doc.data() || {};
+          list.push({
+            id: data.id !== undefined ? data.id : doc.id,
+            docId: doc.id,
+            title: data.title || "",
+            mrp: Number(data.mrp || 0),
+            price: Number(data.price || 0),
+            desc: data.desc || data.description || "",
+            image: data.image || "logo.png",
+            images: Array.isArray(data.images) && data.images.length ? data.images : [data.image || "logo.png"],
+            sizes: Array.isArray(data.sizes) && data.sizes.length ? data.sizes : ["Free Size"],
+            stock: data.stock && typeof data.stock === "object" ? data.stock : {}
+          });
         });
-        if (!res.ok) throw new Error("GitHub file fetch failed. Token ya Repo check karein.");
 
-        const data = await res.json();
-        currentFileSha = data.sha;
-        const fullCode = base64ToUtf8(data.content.replace(/\n/g, ""));
-
-        // Split PRODUCTS array and the Live Stock Engine script below it
-        const match = fullCode.match(/const\s+PRODUCTS\s*=\s*(\[[\s\S]*?\]);/);
-        if (!match) throw new Error("product.js mein 'const PRODUCTS = [...];' nahi mila.");
-
-        const arrayString = match[1];
-        currentProductsList = (new Function("return " + arrayString))();
-        currentTailScript = fullCode.slice(match.index + match[0].length);
-
+        currentProductsList = list;
         renderProductsList();
       } catch (err) {
         listEl.innerHTML = `<div class="text-red-600 font-semibold">Error: ${err.message}</div>`;
@@ -248,41 +399,43 @@
     }
 
     function renderProductsList() {
-      const listEl = document.getElementById("gh-products-list");
-      document.getElementById("gh-prod-count").innerText = currentProductsList.length;
+      const listEl = document.getElementById("fb-products-list");
+      document.getElementById("fb-prod-count").innerText = currentProductsList.length;
 
       if (currentProductsList.length === 0) {
-        listEl.innerHTML = `<div class="text-stone-500 col-span-2">Abhi koi product nahi hai.</div>`;
+        listEl.innerHTML = `<div class="text-stone-500 col-span-2">Firebase ke "products" collection mein abhi koi product nahi hai.</div>`;
         return;
       }
 
-      listEl.innerHTML = currentProductsList.map(p => {
+      listEl.innerHTML = currentProductsList.map((p) => {
         const totalPhotos = Array.isArray(p.images) ? p.images.length : (p.image ? 1 : 0);
+        const safeDocId = String(p.docId || p.id).replace(/'/g, "\\'");
         return `
           <div class="border border-stone-200 rounded-xl p-3 flex items-center gap-3 bg-stone-50">
-            <img src="${p.image}" class="w-14 h-16 object-cover rounded-lg border bg-white shrink-0">
+            <img src="${p.image}" alt="${p.title}" class="w-14 h-16 object-cover rounded-lg border bg-white shrink-0">
             <div class="flex-1 min-w-0 space-y-0.5">
               <div class="font-bold text-stone-900 truncate">${p.title}</div>
               <div class="text-pink-600 font-extrabold">₹${p.price} <span class="text-stone-400 line-through font-normal">${p.mrp ? '₹' + p.mrp : ''}</span></div>
-              <div class="text-[11px] text-stone-500">Photos: <b>${totalPhotos}</b> | Sizes: ${(p.sizes || []).join(', ')}</div>
+              <div class="text-[11px] text-stone-500">ID: <b>${p.docId || p.id}</b> | Photos: <b>${totalPhotos}</b> | Sizes: ${(p.sizes || []).join(', ')}</div>
             </div>
             <div class="flex flex-col gap-1.5 shrink-0">
-              <button onclick="editProduct(${p.id})" class="px-2.5 py-1 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg font-bold">Edit</button>
-              <button onclick="deleteProduct(${p.id})" class="px-2.5 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg font-bold">Delete</button>
+              <button type="button" onclick="editProduct('${safeDocId}')" class="px-2.5 py-1 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg font-bold">Edit</button>
+              <button type="button" onclick="deleteProduct('${safeDocId}')" class="px-2.5 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg font-bold">Delete</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function editProduct(id) {
-      const p = currentProductsList.find(item => item.id === id);
+    function editProduct(docId) {
+      if (!ensureAuthorizedAdmin()) return;
+      const p = currentProductsList.find((item) => String(item.docId || item.id) === String(docId));
       if (!p) return;
 
-      document.getElementById("edit-product-id").value = p.id;
+      document.getElementById("edit-product-id").value = String(p.docId || p.id);
       document.getElementById("form-heading").innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Edit Product: ${p.title}`;
       document.getElementById("cancel-edit-btn").classList.remove("hidden");
-      document.getElementById("push-btn").innerHTML = `<i class="fa-solid fa-check mr-1.5"></i> Update Product on GitHub`;
+      document.getElementById("save-btn").innerHTML = `<i class="fa-solid fa-check mr-1.5"></i> Update in Firebase`;
 
       document.getElementById("p-title").value = p.title || "";
       document.getElementById("p-mrp").value = p.mrp || "";
@@ -293,37 +446,44 @@
       resetPhotoInputs(photos);
 
       const st = p.stock || {};
-      ['S', 'M', 'L', 'XL', 'XXL'].forEach(sz => {
+      ["S", "M", "L", "XL", "XXL"].forEach((sz) => {
         document.getElementById(`stock-${sz}`).value = st[sz] !== undefined ? st[sz] : 0;
       });
 
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function resetForm() {
       document.getElementById("edit-product-id").value = "";
-      document.getElementById("form-heading").innerHTML = `<i class="fa-solid fa-plus-circle"></i> Seedha GitHub mein Naya Product Add Karein`;
+      document.getElementById("form-heading").innerHTML = `<i class="fa-solid fa-plus-circle"></i> Firebase mein Naya Product Add Karein`;
       document.getElementById("cancel-edit-btn").classList.add("hidden");
-      document.getElementById("push-btn").innerHTML = `<i class="fa-solid fa-bolt mr-1.5"></i> Save & Publish to GitHub`;
+      document.getElementById("save-btn").innerHTML = `<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Save to Firebase`;
 
       document.getElementById("p-title").value = "";
       document.getElementById("p-mrp").value = "";
       document.getElementById("p-price").value = "";
       document.getElementById("p-desc").value = "";
       resetPhotoInputs([""]);
-      ['S', 'M', 'L', 'XL'].forEach(sz => document.getElementById(`stock-${sz}`).value = 5);
+      ["S", "M", "L", "XL"].forEach((sz) => {
+        document.getElementById(`stock-${sz}`).value = 5;
+      });
       document.getElementById("stock-XXL").value = 0;
     }
 
-    async function saveProductToGithub() {
+    async function saveProductToFirebase() {
+      if (!ensureAuthorizedAdmin()) {
+        showStatus("Pehle Google login aur password se panel unlock karein.", false);
+        return;
+      }
+
       const title = document.getElementById("p-title").value.trim();
       const mrp = Number(document.getElementById("p-mrp").value) || 0;
       const price = Number(document.getElementById("p-price").value);
       const desc = document.getElementById("p-desc").value.trim();
-      const editId = document.getElementById("edit-product-id").value;
+      const editId = document.getElementById("edit-product-id").value.trim();
 
       const photoUrls = Array.from(document.querySelectorAll(".photo-url-input"))
-        .map(inp => inp.value.trim())
+        .map((inp) => inp.value.trim())
         .filter(Boolean);
 
       if (!title || !price || photoUrls.length === 0) {
@@ -333,7 +493,7 @@
 
       const sizes = [];
       const stock = {};
-      ['S', 'M', 'L', 'XL', 'XXL'].forEach(sz => {
+      ["S", "M", "L", "XL", "XXL"].forEach((sz) => {
         const qty = Number(document.getElementById(`stock-${sz}`).value) || 0;
         if (qty > 0) {
           sizes.push(sz);
@@ -346,74 +506,58 @@
         stock["Free Size"] = 10;
       }
 
+      const docId = editId || String(Date.now());
       const productObj = {
-        id: editId ? Number(editId) : Date.now(),
-        title: title,
+        id: isNaN(Number(docId)) ? docId : Number(docId),
+        title,
         mrp: mrp || price,
-        price: price,
+        price,
+        desc,
+        description: desc,
         image: photoUrls[0],
         images: photoUrls,
-        sizes: sizes,
-        stock: stock
+        sizes,
+        stock,
+        updatedAt: new Date().toISOString()
       };
-      if (desc) productObj.desc = desc;
 
-      if (editId) {
-        const idx = currentProductsList.findIndex(p => p.id === Number(editId));
-        if (idx !== -1) currentProductsList[idx] = productObj;
-      } else {
-        currentProductsList.push(productObj);
-      }
-
-      await pushUpdatedFileToGithub(editId ? `Update product: ${title}` : `Add product: ${title}`);
-      resetForm();
-    }
-
-    async function deleteProduct(id) {
-      const p = currentProductsList.find(item => item.id === id);
-      if (!p || !confirm(`Kya aap "${p.title}" ko GitHub (product.js) se delete karna chahte hain?`)) return;
-
-      currentProductsList = currentProductsList.filter(item => item.id !== id);
-      await pushUpdatedFileToGithub(`Delete product: ${p.title}`);
-    }
-
-    async function pushUpdatedFileToGithub(commitMsg) {
-      const cfg = JSON.parse(localStorage.getItem("pinki_gh_config") || "null");
-      const btn = document.getElementById("push-btn");
-      const msg = document.getElementById("status-msg");
+      const btn = document.getElementById("save-btn");
       btn.disabled = true;
-      btn.innerText = "GitHub par save ho raha hai...";
+      btn.textContent = "Firebase mein save ho raha hai...";
 
       try {
-        const formattedArray = JSON.stringify(currentProductsList, null, 2);
-        const newFileContent = `// product.js - Pinki Latest Fashion Products Catalog, Live Stock & Auto Discount\nconst PRODUCTS = ${formattedArray};${currentTailScript}`;
-
-        const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}`;
-        const putRes = await fetch(apiUrl, {
-          method: "PUT",
-          headers: {
-            "Authorization": `token ${cfg.token}`,
-            "Accept": "application/vnd.github.v3+json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            message: commitMsg,
-            content: utf8ToBase64(newFileContent),
-            sha: currentFileSha
-          })
-        });
-
-        if (!putRes.ok) throw new Error("GitHub update fail ho gaya. Dobara Sync karke try karein.");
-
-        msg.className = "text-xs font-bold text-emerald-700 bg-emerald-50 p-3 rounded-xl border border-emerald-200 block";
-        msg.innerText = `✅ GitHub (product.js) update ho gaya hai! 30-60 second mein website par live dikhega.`;
-        await fetchGithubProducts();
+        await db.collection(PRODUCTS_COLLECTION).doc(docId).set(productObj, { merge: true });
+        showStatus(
+          editId
+            ? `✅ Product "${title}" Firebase mein update ho gaya!`
+            : `✅ Naya product "${title}" Firebase mein save ho gaya!`,
+          true
+        );
+        resetForm();
+        await fetchFirebaseProducts();
       } catch (err) {
-        msg.className = "text-xs font-bold text-red-700 bg-red-50 p-3 rounded-xl border border-red-200 block";
-        msg.innerText = "❌ Error: " + err.message;
+        showStatus("❌ Firebase Error: " + err.message, false);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<i class="fa-solid fa-bolt mr-1.5"></i> Save & Publish to GitHub`;
+        btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Save to Firebase`;
+      }
+    }
+
+    async function deleteProduct(docId) {
+      if (!ensureAuthorizedAdmin()) {
+        showStatus("Pehle Google login aur password se panel unlock karein.", false);
+        return;
+      }
+
+      const p = currentProductsList.find((item) => String(item.docId || item.id) === String(docId));
+      if (!p || !confirm(`Kya aap "${p.title}" ko Firebase se delete karna chahte hain?`)) return;
+
+      try {
+        await db.collection(PRODUCTS_COLLECTION).doc(String(docId)).delete();
+        showStatus(`✅ Product "${p.title}" Firebase se delete ho gaya.`, true);
+        await fetchFirebaseProducts();
+      } catch (err) {
+        showStatus("❌ Delete Error: " + err.message, false);
       }
     }
   </script>
