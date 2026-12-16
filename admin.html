@@ -9,20 +9,19 @@
 </head>
 <body class="bg-stone-100 text-stone-800 font-sans min-h-screen">
 
-  <!-- DEVICE LOCK SCREEN (Google Auth) -->
+  <!-- DEVICE LOCK SCREEN -->
   <div id="admin-login-box" class="fixed inset-0 bg-stone-900/95 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
       <div class="w-12 h-12 bg-pink-100 text-pink-600 rounded-full flex items-center justify-center mx-auto text-xl">
         <i class="fa-solid fa-shield-halved"></i>
       </div>
-      <h2 class="text-xl font-bold text-stone-900">Private Admin Control</h2>
-      <p class="text-xs text-stone-500">इस पैनल को खोलने के लिए अपनी अधिकृत (Authorized) गूगल आईडी से लॉगिन करें</p>
-      
-      <button onclick="loginWithGoogle()" class="w-full bg-white border border-stone-300 hover:bg-stone-50 text-stone-700 font-bold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-sm">
-        <i class="fa-brands fa-google text-red-500"></i> Google से लॉगिन करें
+      <h2 class="text-xl font-bold text-stone-900">Private Device Control</h2>
+      <p class="text-xs text-stone-500">इस डिवाइस को अनलॉक करने के लिए अपना सीक्रेट पासवर्ड डालें</p>
+      <input type="password" id="admin-pass-input" placeholder="Enter Secret Password" class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-pink-600">
+      <button onclick="checkAdminLogin()" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-2.5 rounded-xl text-sm transition">
+        Authorize This Device
       </button>
-      
-      <p id="login-error" class="text-xs text-red-600 hidden font-semibold"></p>
+      <p id="login-error" class="text-xs text-red-600 hidden">गलत पासवर्ड! दोबारा कोशिश करें।</p>
     </div>
   </div>
 
@@ -51,31 +50,6 @@
         </button>
         <button onclick="logoutAdmin()" class="px-3.5 py-2 bg-red-100 text-red-700 text-xs font-bold rounded-xl hover:bg-red-200">
           Lock Device
-        </button>
-      </div>
-    </div>
-
-    <!-- CUSTOM DATE RANGE GST EXPORT PANEL -->
-    <div class="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl p-4 sm:p-5 border border-emerald-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-      <div class="space-y-1">
-        <div class="flex items-center gap-2 text-emerald-900 font-bold text-sm">
-          <i class="fa-solid fa-file-excel text-emerald-600 text-lg"></i>
-          <span>GSTR-1 Tax Report Generator (Custom Date)</span>
-        </div>
-        <p class="text-xs text-emerald-700">तारीख चुनें और सीधे GSTR-1 फाइलिंग के लिए तैयार Excel/CSV फाइल डाउनलोड करें (Cancelled/Returned ऑर्डर्स अपने आप हट जाएंगे)।</p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
-        <div class="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-emerald-200">
-          <label class="text-[11px] font-bold text-stone-500">From:</label>
-          <input type="date" id="gst-from-date" class="text-xs font-bold text-stone-800 outline-none">
-        </div>
-        <div class="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-emerald-200">
-          <label class="text-[11px] font-bold text-stone-500">To:</label>
-          <input type="date" id="gst-to-date" class="text-xs font-bold text-stone-800 outline-none">
-        </div>
-        <button onclick="downloadGSTReport()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-2 shrink-0">
-          <i class="fa-solid fa-download"></i> Download GST File
         </button>
       </div>
     </div>
@@ -145,17 +119,15 @@
 
   </div>
 
-  <!-- Firebase SDKs -->
+  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
-  
   <script>
-    const AUTHORIZED_ADMIN_EMAIL = "shyamk54124@gmail.com";
+    const ADMIN_SECRET_PASSWORD = "pinki@123";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCZusA-DD8Tgz1Ak3GYT7zxFcqIvomDgj0",
-      authDomain: "auth.pinkilatestfashions.in",
+      authDomain: "pinki-latest-fashions.firebaseapp.com",
       projectId: "pinki-latest-fashions",
       storageBucket: "pinki-latest-fashions.firebasestorage.app",
       messagingSenderId: "668264461811",
@@ -165,58 +137,31 @@
 
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
-    const auth = firebase.auth();
 
     let allOrders = [];
     let currentFilter = 'new';
 
-    window.addEventListener('DOMContentLoaded', () => {
-      const today = new Date();
-      const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
-      const formatDate = (d) => d.toISOString().split('T')[0];
-      
-      const fromEl = document.getElementById('gst-from-date');
-      const toEl = document.getElementById('gst-to-date');
-      if (fromEl) fromEl.value = formatDate(firstDay);
-      if (toEl) toEl.value = formatDate(today);
-    });
+    if (localStorage.getItem("pinki_trusted_device") === "authorized_v1") {
+      document.getElementById("admin-login-box").classList.add("hidden");
+      document.getElementById("admin-dashboard").classList.remove("hidden");
+      loadDashboardData();
+    }
 
-    auth.getRedirectResult().then((result) => {
-      if (result.user) handleUserData(result.user);
-    }).catch((err) => {
-      showLoginError("लॉगिन एरर: " + err.message);
-    });
-
-    auth.onAuthStateChanged((user) => {
-      if (user) handleUserData(user);
-    });
-
-    function handleUserData(user) {
-      if (user.email && user.email.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase()) {
+    function checkAdminLogin() {
+      const entered = document.getElementById("admin-pass-input").value;
+      if (entered === ADMIN_SECRET_PASSWORD) {
+        localStorage.setItem("pinki_trusted_device", "authorized_v1");
         document.getElementById("admin-login-box").classList.add("hidden");
         document.getElementById("admin-dashboard").classList.remove("hidden");
         loadDashboardData();
       } else {
-        auth.signOut();
-        showLoginError("एक्सेस अस्वीकार: केवल shyamk54124@gmail.com ही अनुमति प्राप्त है।");
+        document.getElementById("login-error").classList.remove("hidden");
       }
     }
 
-    function loginWithGoogle() {
-      const provider = new firebase.auth.GoogleAuthProvider();
-      auth.signInWithRedirect(provider).catch((err) => {
-        showLoginError("लॉगिन में समस्या आई: " + err.message);
-      });
-    }
-
-    function showLoginError(msg) {
-      const errEl = document.getElementById("login-error");
-      errEl.innerText = msg;
-      errEl.classList.remove("hidden");
-    }
-
     function logoutAdmin() {
-      auth.signOut().then(() => location.reload());
+      localStorage.removeItem("pinki_trusted_device");
+      location.reload();
     }
 
     function openImageZoom(src) {
@@ -233,7 +178,7 @@
       const statusVal = document.getElementById(`status-${groupId}`).value;
       const rejectInput = document.getElementById(`reject-reason-${groupId}`);
       if (!rejectInput) return;
-      if (statusVal === 'return_rejected' || statusVal === 'inspection_failed_no_refund' || statusVal.toLowerCase().includes('reject')) {
+      if (statusVal === 'return_rejected' || statusVal.toLowerCase().includes('reject')) {
         rejectInput.classList.remove("hidden");
         rejectInput.focus();
       } else {
@@ -256,13 +201,14 @@
           data.docId = doc.id;
 
           const rawSt = (data.deliveryStatus || "").toLowerCase();
-          if ((data.cancelReason || rawSt.includes('cancel')) && !rawSt.includes('cancel') && !rawSt.includes('inspection_failed')) {
+          if ((data.cancelReason || rawSt.includes('cancel')) && !rawSt.includes('cancel')) {
             data.deliveryStatus = 'cancelled';
           }
 
           allOrders.push(data);
         });
 
+        // Group orders by groupOrderId (or fallback to docId if groupOrderId is missing)
         const groupedMap = {};
         allOrders.forEach(o => {
           const gId = o.groupOrderId || o.docId;
@@ -276,17 +222,12 @@
               paymentMethod: o.paymentMethod,
               paymentStatus: o.paymentStatus,
               utrNumber: o.utrNumber,
-              paymentScreenshot: o.paymentScreenshot || o.proofImage || "",
-              invoiceImage: o.invoiceImage || "",
-              unboxingVideo: o.unboxingVideo || "",
-              returnImages: o.returnImages || [],
-              returnCategory: o.returnCategory || "damage",
+              paymentScreenshot: o.paymentScreenshot,
               couponCode: o.couponCode || o.coupon || 'None',
               couponDiscount: Number(o.couponDiscount || o.discountAmount || 0),
               deliveryCharge: Number(o.deliveryCharge || 0),
               deliveryStatus: o.deliveryStatus || 'new',
               orderDate: o.orderDate,
-              createdAt: o.createdAt,
               returnReason: o.returnReason,
               cancelReason: o.cancelReason,
               rejectionReason: o.rejectionReason,
@@ -296,14 +237,6 @@
               totalGroupAmount: 0
             };
           }
-          if (o.invoiceImage && !groupedMap[gId].invoiceImage) groupedMap[gId].invoiceImage = o.invoiceImage;
-          if (o.unboxingVideo && !groupedMap[gId].unboxingVideo) groupedMap[gId].unboxingVideo = o.unboxingVideo;
-          if (o.proofImage && !groupedMap[gId].paymentScreenshot) groupedMap[gId].paymentScreenshot = o.proofImage;
-          if (o.returnCategory) groupedMap[gId].returnCategory = o.returnCategory;
-          if (o.returnImages && o.returnImages.length > 0 && groupedMap[gId].returnImages.length === 0) {
-            groupedMap[gId].returnImages = o.returnImages;
-          }
-
           groupedMap[gId].items.push({
             docId: o.docId,
             orderId: o.orderId || o.docId,
@@ -319,6 +252,7 @@
         const groupedOrders = Object.values(groupedMap);
         groupedOrders.sort((a, b) => new Date(b.orderDate || 0) - new Date(a.orderDate || 0));
 
+        // Stats calculation based on groups
         groupedOrders.forEach(group => {
           const st = (group.deliveryStatus || "new").toLowerCase();
           const pm = (group.paymentMethod || '').toUpperCase();
@@ -327,8 +261,8 @@
           const delCharge = Number(group.deliveryCharge || 0);
 
           if (st.includes('cancel')) cancelCount++;
-          else if (st.includes('return_rejected') || st.includes('reject') || st.includes('inspection_failed')) rejectCount++;
-          else if (st.includes('return') || st.includes('pickup') || st.includes('refund')) returnCount++;
+          else if (st.includes('return_rejected') || st.includes('reject')) rejectCount++;
+          else if (st.includes('return') || st.includes('pickup')) returnCount++;
           else {
             totalDeliveryCharges += delCharge;
             if (!isOnline) codCount++;
@@ -355,133 +289,6 @@
       } catch (err) {
         if (listEl) listEl.innerHTML = `<div class="text-center py-8 text-red-600 text-sm">Error: ${err.message}</div>`;
       }
-    }
-
-    function downloadGSTReport() {
-      const fromVal = document.getElementById('gst-from-date').value;
-      const toVal = document.getElementById('gst-to-date').value;
-
-      if (!fromVal || !toVal) {
-        alert("⚠️ कृपया From Date और To Date दोनों चुनें!");
-        return;
-      }
-
-      const startDate = new Date(fromVal);
-      startDate.setHours(0, 0, 0, 0);
-      const endDate = new Date(toVal);
-      endDate.setHours(23, 59, 59, 999);
-
-      const orders = window.cachedGroupedOrders || [];
-      const validOrders = orders.filter(group => {
-        const st = (group.deliveryStatus || '').toLowerCase();
-        if (st.includes('cancel') || st.includes('returned')) return false;
-
-        let oDate = null;
-        if (group.createdAt && group.createdAt.toDate) {
-          oDate = group.createdAt.toDate();
-        } else if (group.orderDate) {
-          oDate = new Date(group.orderDate);
-        }
-
-        if (!oDate || isNaN(oDate.getTime())) return false;
-        return oDate >= startDate && oDate <= endDate;
-      });
-
-      if (validOrders.length === 0) {
-        alert("❌ चुनी गई तारीखों के बीच कोई वैध (Valid) ऑर्डर नहीं मिला!");
-        return;
-      }
-
-      let csvRows = [
-        [
-          "Invoice / Order No",
-          "Invoice Date",
-          "Customer Name",
-          "Place of Supply",
-          "Invoice Value (Incl. GST)",
-          "Taxable Value",
-          "GST Rate (%)",
-          "CGST (2.5%)",
-          "SGST (2.5%)",
-          "IGST (5%)",
-          "Total Tax",
-          "Payment Mode"
-        ].join(",")
-      ];
-
-      let sumInvoice = 0, sumTaxable = 0, sumCGST = 0, sumSGST = 0, sumIGST = 0, sumTotalTax = 0;
-
-      validOrders.forEach(group => {
-        const invNo = `"${group.items[0]?.orderId || group.groupOrderId}"`;
-        let invDateStr = group.orderDate || "";
-        if (group.createdAt && group.createdAt.toDate) {
-          invDateStr = group.createdAt.toDate().toLocaleDateString('en-IN');
-        }
-        const custName = `"${(group.userName || 'Customer').replace(/"/g, '""')}"`;
-        const addr = (group.shippingAddress || "").toLowerCase();
-        
-        const isUP = addr.includes('uttar pradesh') || addr.includes('noida') || addr.includes('ghaziabad') || addr.includes('lucknow') || addr.includes('kanpur') || addr.includes('varanasi') || addr.includes('agra') || addr.includes('meerut') || addr.includes('up') || addr === "";
-        
-        const placeOfSupply = isUP ? `"09-Uttar Pradesh"` : `"Inter-State (Other)"`;
-        const grandTotal = Number(group.totalGroupAmount || 0);
-        const taxable = grandTotal / 1.05;
-        const totalTax = grandTotal - taxable;
-
-        let cgst = 0, sgst = 0, igst = 0;
-        if (isUP) {
-          cgst = totalTax / 2;
-          sgst = totalTax / 2;
-        } else {
-          igst = totalTax;
-        }
-
-        sumInvoice += grandTotal;
-        sumTaxable += taxable;
-        sumCGST += cgst;
-        sumSGST += sgst;
-        sumIGST += igst;
-        sumTotalTax += totalTax;
-
-        csvRows.push([
-          invNo,
-          `"${invDateStr}"`,
-          custName,
-          placeOfSupply,
-          grandTotal.toFixed(2),
-          taxable.toFixed(2),
-          "5%",
-          cgst.toFixed(2),
-          sgst.toFixed(2),
-          igst.toFixed(2),
-          totalTax.toFixed(2),
-          `"${group.paymentMethod || 'COD'}"`
-        ].join(","));
-      });
-
-      csvRows.push([
-        `"TOTAL (${validOrders.length} Invoices)"`,
-        `""`,
-        `""`,
-        `""`,
-        sumInvoice.toFixed(2),
-        sumTaxable.toFixed(2),
-        `""`,
-        sumCGST.toFixed(2),
-        sumSGST.toFixed(2),
-        sumIGST.toFixed(2),
-        sumTotalTax.toFixed(2),
-        `""`
-      ].join(","));
-
-      const csvString = "\uFEFF" + csvRows.join("\n");
-      const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", `GSTR1_Report_${fromVal}_to_${toVal}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
     }
 
     function filterOrders(status) {
@@ -519,9 +326,9 @@
         if (currentFilter === 'new') return st === 'new' || !group.deliveryStatus;
         if (currentFilter === 'packing') return st === 'packing';
         if (currentFilter === 'shipped') return st === 'shipped';
-        if (currentFilter === 'returns') return st.includes('return') || st.includes('pickup') || st.includes('refund') || st.includes('inspection_failed');
-        if (currentFilter === 'cancelled') return st.includes('cancel') && !st.includes('inspection_failed');
-        if (currentFilter === 'history') return st === 'delivered' || st === 'returned' || st === 'refund_completed';
+        if (currentFilter === 'returns') return st.includes('return') || st.includes('pickup');
+        if (currentFilter === 'cancelled') return st.includes('cancel');
+        if (currentFilter === 'history') return st === 'delivered' || st === 'returned';
         return false;
       });
 
@@ -546,48 +353,24 @@
       if (stLower === 'packing') badgeColor = 'bg-amber-100 text-amber-800';
       else if (stLower === 'shipped') badgeColor = 'bg-blue-100 text-blue-800';
       else if (stLower === 'delivered') badgeColor = 'bg-emerald-100 text-emerald-800';
-      else if (stLower.includes('inspection_failed')) badgeColor = 'bg-red-700 text-white';
       else if (stLower.includes('cancel')) badgeColor = 'bg-red-100 text-red-800';
       else if (stLower.includes('reject')) badgeColor = 'bg-orange-100 text-orange-800';
-      else if (stLower.includes('return') || stLower.includes('refund')) badgeColor = 'bg-rose-100 text-rose-800';
+      else if (stLower.includes('return')) badgeColor = 'bg-rose-100 text-rose-800';
 
       const customerReason = group.returnReason || group.cancelReason || group.reason || "";
       const groupTotal = group.totalGroupAmount ?? 0;
 
-      // 👉 कैटेगरी के हिसाब से अलग-अलग कंट्रोल ऑप्शंस
-      let statusOptionsHTML = '';
-      const isReturnOrder = stLower.includes('return') || stLower.includes('pickup') || stLower.includes('refund') || stLower.includes('inspection_failed') || currentFilter === 'returns';
+      let statusOptionsHTML = `
+        <option value="new" ${stLower === 'new' ? 'selected' : ''}>✨ New Order</option>
+        <option value="packing" ${stLower === 'packing' ? 'selected' : ''}>📦 Packing</option>
+        <option value="shipped" ${stLower === 'shipped' ? 'selected' : ''}>🚚 Shipped</option>
+        <option value="delivered" ${stLower === 'delivered' ? 'selected' : ''}>✅ Delivered</option>
+        <option value="return_approved" ${stLower === 'return_approved' ? 'selected' : ''}>🔄 Return Approved / Pickup</option>
+        <option value="return_rejected" ${stLower === 'return_rejected' ? 'selected' : ''}>❌ Reject Payment / Return</option>
+        <option value="cancelled" ${stLower === 'cancelled' ? 'selected' : ''}>🚫 Cancel Order</option>
+      `;
 
-      if (isReturnOrder) {
-        if (group.returnCategory === 'damage') {
-          // कैटेगरी 1: डैमेज प्रोडक्ट (सिर्फ ऑनलाइन जांच और फुल रिफंड बिना किसी चार्ज के)
-          statusOptionsHTML = `
-            <option value="return_requested" ${stLower === 'return_requested' ? 'selected' : ''}>🔍 Online Video QC Pending (Damage Claim)</option>
-            <option value="return_approved" ${stLower === 'return_approved' ? 'selected' : ''}>✅ Damage Approved - Pickup Scheduled (No Fee)</option>
-            <option value="refund_completed" ${stLower === 'refund_completed' ? 'selected' : ''}>💰 Full Refund Completed (100% Free Return)</option>
-            <option value="return_rejected" ${stLower === 'return_rejected' ? 'selected' : ''}>❌ Fake Video / Return Rejected</option>
-          `;
-        } else {
-          // कैटेगरी 2: साइज या पसंद इश्यू (हब पर आने के बाद फिजिकल इंस्पेक्शन और धोखाधड़ी पर नो रिफंड)
-          statusOptionsHTML = `
-            <option value="return_requested" ${stLower === 'return_requested' ? 'selected' : ''}>🔄 Size/Choice Return Requested</option>
-            <option value="return_approved" ${stLower === 'return_approved' ? 'selected' : ''}>🚚 Pickup Approved (Hub Inspection Pending)</option>
-            <option value="hub_inspection_passed" ${stLower === 'hub_inspection_passed' ? 'selected' : ''}>📦 Hub Physical Inspection Passed</option>
-            <option value="refund_completed" ${stLower === 'refund_completed' ? 'selected' : ''}>💰 Refund Completed (After Return Fee Deduction)</option>
-            <option value="inspection_failed_no_refund" ${stLower === 'inspection_failed_no_refund' ? 'selected' : ''}>🚨 Inspection Failed - Wrong/Fake Item Sent (Return Cancelled & No Refund)</option>
-            <option value="return_rejected" ${stLower === 'return_rejected' ? 'selected' : ''}>❌ Return Request Rejected</option>
-          `;
-        }
-      } else {
-        statusOptionsHTML = `
-          <option value="new" ${stLower === 'new' ? 'selected' : ''}>✨ New Order</option>
-          <option value="packing" ${stLower === 'packing' ? 'selected' : ''}>📦 Packing</option>
-          <option value="shipped" ${stLower === 'shipped' ? 'selected' : ''}>🚚 Shipped</option>
-          <option value="delivered" ${stLower === 'delivered' ? 'selected' : ''}>✅ Delivered</option>
-          <option value="cancelled" ${stLower === 'cancelled' ? 'selected' : ''}>🚫 Cancel Order</option>
-        `;
-      }
-
+      // Build items list HTML inside this group
       const itemsHtml = group.items.map(item => `
         <div class="bg-white border border-stone-200 p-3 rounded-xl flex items-center justify-between gap-3 text-xs">
           <div class="flex items-center gap-3 min-w-0">
@@ -605,48 +388,8 @@
         </div>
       `).join('');
 
+      // सबसे पहला item उठाएंगे ताकि उसका orderId इनवॉइस के लिए पास किया जा सके
       const firstOrderId = group.items[0]?.orderId || group.groupOrderId;
-
-      let evidenceBoxHTML = '';
-      const hasReturnOrCancelData = group.unboxingVideo || group.invoiceImage || (group.returnImages && group.returnImages.length > 0) || group.paymentScreenshot;
-      
-      if (hasReturnOrCancelData) {
-        let linksList = [];
-        if (group.invoiceImage) {
-          linksList.push(`<a href="${group.invoiceImage}" target="_blank" class="text-blue-600 font-bold hover:underline inline-flex items-center gap-1 bg-white px-2 py-1 rounded border"><i class="fa-solid fa-file-invoice"></i> View GST Invoice</a>`);
-        }
-        if (group.unboxingVideo) {
-          linksList.push(`<a href="${group.unboxingVideo}" target="_blank" class="text-pink-600 font-bold hover:underline inline-flex items-center gap-1 bg-white px-2 py-1 rounded border"><i class="fa-solid fa-video"></i> Watch Unboxing Video</a>`);
-        }
-        if (group.returnImages && group.returnImages.length > 0) {
-          group.returnImages.forEach((imgUrl, index) => {
-            const angleNames = ['Front', 'Back', 'Right', 'Left'];
-            const name = angleNames[index] || `Photo ${index+1}`;
-            linksList.push(`<a href="${imgUrl}" target="_blank" class="text-emerald-700 font-bold hover:underline inline-flex items-center gap-1 bg-white px-2 py-1 rounded border"><i class="fa-solid fa-camera"></i> ${name} Angle Photo</a>`);
-          });
-        }
-        if (group.paymentScreenshot) {
-          linksList.push(`<a href="${group.paymentScreenshot}" target="_blank" class="text-purple-600 font-bold hover:underline inline-flex items-center gap-1 bg-white px-2 py-1 rounded border"><i class="fa-solid fa-receipt"></i> Payment Screenshot</a>`);
-        }
-
-        const catBadge = group.returnCategory === 'damage' 
-          ? `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded font-bold">Category: DAMAGED PRODUCT (No Fee)</span>`
-          : `<span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold">Category: SIZE / CHOICE (Hub Inspection & Fee Applies)</span>`;
-
-        evidenceBoxHTML = `
-          <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-xl text-xs space-y-2">
-            <div class="flex flex-wrap justify-between items-center gap-2">
-              <div class="font-bold text-amber-900 flex items-center gap-1.5">
-                <i class="fa-solid fa-folder-open text-amber-600"></i> Verification Evidence Links:
-              </div>
-              ${isReturnOrder ? catBadge : ''}
-            </div>
-            <div class="flex flex-wrap gap-2">
-              ${linksList.join('')}
-            </div>
-          </div>
-        `;
-      }
 
       return `
         <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-pink-200 shadow-sm space-y-4">
@@ -660,6 +403,7 @@
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold px-2.5 py-1 rounded-full uppercase ${badgeColor}">${status.replaceAll('_', ' ')}</span>
               
+              <!-- 🖨️ Download / View Invoice Button for Admin Album -->
               <a href="invoice.html?orderId=${firstOrderId}" target="_blank" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition shadow-sm">
                 <i class="fa-solid fa-file-invoice mr-1"></i> Invoice
               </a>
@@ -706,9 +450,6 @@
             `}
           </div>
 
-          <!-- Evidence Links -->
-          ${evidenceBoxHTML}
-
           ${(customerReason || group.rejectionReason) ? `
             <div class="bg-rose-50 border border-rose-200 p-3.5 rounded-xl text-xs space-y-1 text-rose-950">
               <div class="font-bold">
@@ -749,7 +490,7 @@
               </select>
             </div>
 
-            <input type="text" id="reject-reason-${group.groupOrderId}" value="${group.rejectionReason || ''}" placeholder="कारण लिखें (जैसे: गलत प्रोडक्ट भेजा गया)..." class="${(stLower.includes('reject') || stLower.includes('inspection_failed')) ? '' : 'hidden'} border border-red-300 bg-red-50 text-red-900 rounded-lg px-2.5 py-1.5 flex-1 min-w-[160px]">
+            <input type="text" id="reject-reason-${group.groupOrderId}" value="${group.rejectionReason || ''}" placeholder="रिजेक्ट करने का कारण लिखें..." class="${stLower.includes('reject') ? '' : 'hidden'} border border-red-300 bg-red-50 text-red-900 rounded-lg px-2.5 py-1.5 flex-1 min-w-[160px]">
 
             <input type="text" id="courier-${group.groupOrderId}" value="${group.courierName || ''}" placeholder="Courier Name" class="border border-stone-300 rounded-lg px-2.5 py-1.5 bg-white flex-1 min-w-[90px]">
             <input type="text" id="track-${group.groupOrderId}" value="${group.trackingId || ''}" placeholder="Tracking ID" class="border border-stone-300 rounded-lg px-2.5 py-1.5 bg-white flex-1 min-w-[90px]">
@@ -780,7 +521,7 @@
             deliveryStatus: newStatus,
             courierName: courierName,
             trackingId: trackingId,
-            rejectionReason: (newStatus.includes('reject') || newStatus.includes('inspection_failed')) ? rejectionReason : ""
+            rejectionReason: newStatus.includes('reject') ? rejectionReason : ""
           });
         });
         await batch.commit();
