@@ -1,12 +1,12 @@
 {
   "background_color": "#ffffff",
   "dir": "ltr",
-  "display": "standalone",
-  "name": "pinkilatestfashions",
+  "display": "fullscreen",
+  "name": "P.L.F App",
   "orientation": "any",
   "scope": "/",
   "short_name": "pinkilatestfashions",
-  "start_url": "/",
+  "start_url": "/index.html",
   "theme_color": "#ffffff",
   "icons": [
     {
@@ -22,5 +22,12 @@
       "is256x256": false,
       "is192x192": false
     }
-  ]
+  ],
+  "categories": [
+    "shopping"
+  ],
+  "display_override": [
+    "window-controls-overlay"
+  ],
+  "lang": "en"
 }
