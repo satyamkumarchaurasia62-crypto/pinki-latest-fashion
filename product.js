@@ -1,3 +1,4 @@
+window.PRODUCTS = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
 window.liveRemainingStock = window.liveRemainingStock || {};
 
 function triggerLangs2ForProducts() {
@@ -7,8 +8,12 @@ function triggerLangs2ForProducts() {
 }
 
 async function loadProductsFromFirestoreIfAvailable() {
-  const database = window.db || (typeof firebase !== "undefined" && firebase.apps?.length ? firebase.firestore() : null);
-  if (!database || typeof PRODUCTS === "undefined") return;
+  const database =
+    window.db ||
+    (typeof firebase !== "undefined" && firebase.apps?.length
+      ? firebase.firestore()
+      : null);
+  if (!database || !Array.isArray(window.PRODUCTS)) return;
 
   try {
     const snap = await database.collection("products").get();
@@ -16,41 +21,56 @@ async function loadProductsFromFirestoreIfAvailable() {
       const firestoreProducts = [];
       snap.forEach((doc) => {
         const d = doc.data() || {};
+        const fallbackImg = d.image || "logo.png";
+        const gallery =
+          Array.isArray(d.images) && d.images.length ? d.images : [fallbackImg];
+
         firestoreProducts.push({
           id: d.id ?? doc.id,
           title: d.title || "",
           mrp: Number(d.mrp || d.price || 0),
           price: Number(d.price || 0),
-          image: d.image || "logo.png",
-          images: Array.isArray(d.images) && d.images.length ? d.images : [d.image || "logo.png"],
-          sizes: Array.isArray(d.sizes) && d.sizes.length ? d.sizes : ["Free Size"],
+          desc: d.desc || d.description || "",
+          image: gallery[0],
+          images: gallery,
+          sizes:
+            Array.isArray(d.sizes) && d.sizes.length ? d.sizes : ["Free Size"],
           stock: d.stock && typeof d.stock === "object" ? d.stock : {}
         });
       });
+
       if (firestoreProducts.length > 0) {
-        PRODUCTS.length = 0;
-        firestoreProducts.forEach((item) => PRODUCTS.push(item));
+        window.PRODUCTS.length = 0;
+        firestoreProducts.forEach((item) => window.PRODUCTS.push(item));
       }
     }
   } catch (err) {
-    console.warn("Firestore products fallback to local PRODUCTS:", err);
+    console.warn("Firestore products fallback to existing PRODUCTS:", err);
   }
 }
 
 async function syncProductsAndLiveStock() {
-  if (typeof PRODUCTS === "undefined") return;
+  if (!Array.isArray(window.PRODUCTS)) return;
 
   try {
-    const database = window.db || (typeof firebase !== "undefined" && firebase.apps?.length ? firebase.firestore() : null);
+    const database =
+      window.db ||
+      (typeof firebase !== "undefined" && firebase.apps?.length
+        ? firebase.firestore()
+        : null);
     if (!database) return;
 
     await loadProductsFromFirestoreIfAvailable();
+
+    if (typeof renderProductsGrid === "function") {
+      renderProductsGrid();
+    }
 
     const ordersSnap = await database.collection("orders").get();
     const soldCount = {};
 
     ordersSnap.forEach((doc) => {
-      const ord = doc.data();
+      const ord = doc.data() || {};
       const status = String(ord.deliveryStatus || ord.status || "").toLowerCase();
 
       const isCancelled =
@@ -72,7 +92,7 @@ async function syncProductsAndLiveStock() {
       }
     });
 
-    PRODUCTS.forEach((product) => {
+    window.PRODUCTS.forEach((product) => {
       const pid = String(product.id);
       const stockObj = product.stock || {};
       window.liveRemainingStock[pid] = {};
@@ -95,3 +115,6 @@ async function syncProductsAndLiveStock() {
     console.error("Error syncing stock:", err);
   }
 }
+
+window.loadProductsFromFirestoreIfAvailable = loadProductsFromFirestoreIfAvailable;
+window.syncProductsAndLiveStock = syncProductsAndLiveStock;
