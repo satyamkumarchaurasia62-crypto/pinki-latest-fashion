@@ -1,52 +1,39 @@
-const PRODUCTS = [
-  {
-    id: 1,
-    title: "Royal Pink Anarkali Kurti",
-    mrp: 1999,
-    price: 1299,
-    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&auto=format&fit=crop&q=80",
-    images: ["https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&auto=format&fit=crop&q=80"],
-    sizes: ["S"],
-    stock: { "S": 1 }
-  },
-  {
-    id: 2,
-    title: "Designer Ethnic Party Gown",
-    mrp: 2799,
-    price: 1899,
-    image: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=600&auto=format&fit=crop&q=80",
-    images: ["https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=600&auto=format&fit=crop&q=80"],
-    sizes: ["S"],
-    stock: { "S": 1 }
-  },
-  {
-    id: 3,
-    title: "Floral Printed Cotton Suit Set",
-    mrp: 1599,
-    price: 999,
-    image: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=600&auto=format&fit=crop&q=80",
-    images: ["https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=600&auto=format&fit=crop&q=80"],
-    sizes: ["S", "M", "L"],
-    stock: { "S": 4, "M": 4, "L": 4 }
-  },
-  {
-    id: 4,
-    title: "Traditional Silk Festive Kurta",
-    mrp: 2199,
-    price: 1499,
-    image: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600&auto=format&fit=crop&q=80",
-    images: ["https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600&auto=format&fit=crop&q=80"],
-    sizes: ["M", "L", "XL"],
-    stock: { "M": 3, "L": 3, "XL": 3 }
-  }
-];
+window.liveRemainingStock = window.liveRemainingStock || {};
 
-window.liveRemainingStock = {};
-
-// langs2 route trigger ONLY for products (no popup, auto-picks selected language)
 function triggerLangs2ForProducts() {
   if (typeof window.translateOnlyProducts === "function") {
     window.translateOnlyProducts();
+  }
+}
+
+async function loadProductsFromFirestoreIfAvailable() {
+  const database = window.db || (typeof firebase !== "undefined" && firebase.apps?.length ? firebase.firestore() : null);
+  if (!database || typeof PRODUCTS === "undefined") return;
+
+  try {
+    const snap = await database.collection("products").get();
+    if (!snap.empty) {
+      const firestoreProducts = [];
+      snap.forEach((doc) => {
+        const d = doc.data() || {};
+        firestoreProducts.push({
+          id: d.id ?? doc.id,
+          title: d.title || "",
+          mrp: Number(d.mrp || d.price || 0),
+          price: Number(d.price || 0),
+          image: d.image || "logo.png",
+          images: Array.isArray(d.images) && d.images.length ? d.images : [d.image || "logo.png"],
+          sizes: Array.isArray(d.sizes) && d.sizes.length ? d.sizes : ["Free Size"],
+          stock: d.stock && typeof d.stock === "object" ? d.stock : {}
+        });
+      });
+      if (firestoreProducts.length > 0) {
+        PRODUCTS.length = 0;
+        firestoreProducts.forEach((item) => PRODUCTS.push(item));
+      }
+    }
+  } catch (err) {
+    console.warn("Firestore products fallback to local PRODUCTS:", err);
   }
 }
 
@@ -54,13 +41,15 @@ async function syncProductsAndLiveStock() {
   if (typeof PRODUCTS === "undefined") return;
 
   try {
-    const database = window.db || (typeof firebase !== "undefined" ? firebase.firestore() : null);
+    const database = window.db || (typeof firebase !== "undefined" && firebase.apps?.length ? firebase.firestore() : null);
     if (!database) return;
+
+    await loadProductsFromFirestoreIfAvailable();
 
     const ordersSnap = await database.collection("orders").get();
     const soldCount = {};
 
-    ordersSnap.forEach(doc => {
+    ordersSnap.forEach((doc) => {
       const ord = doc.data();
       const status = String(ord.deliveryStatus || ord.status || "").toLowerCase();
 
@@ -83,13 +72,13 @@ async function syncProductsAndLiveStock() {
       }
     });
 
-    PRODUCTS.forEach(product => {
+    PRODUCTS.forEach((product) => {
       const pid = String(product.id);
       const stockObj = product.stock || {};
       window.liveRemainingStock[pid] = {};
 
-      (product.sizes || []).forEach(sz => {
-        const totalQty = (stockObj[sz] !== undefined) ? Number(stockObj[sz]) : 10;
+      (product.sizes || []).forEach((sz) => {
+        const totalQty = stockObj[sz] !== undefined ? Number(stockObj[sz]) : 10;
         const alreadySold = soldCount[`${pid}_${sz}`] || 0;
         window.liveRemainingStock[pid][sz] = Math.max(0, totalQty - alreadySold);
       });
