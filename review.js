@@ -1,20 +1,3 @@
-// नई Firebase Config (Pinki Latest Fashions के लिए)
-var firebaseConfig = window.firebaseConfig || {
-  apiKey: "AIzaSyCZusA-DD8Tgz1Ak3GYT7zxFcqIvomDgj0",
-  authDomain: "auth.pinkilatestfashions.in",
-  projectId: "pinki-latest-fashions",
-  storageBucket: "pinki-latest-fashions.firebasestorage.app",
-  messagingSenderId: "668264461811",
-  appId: "1:668264461811:web:d51468e474750e69634e86",
-  measurementId: "G-21HR2KLRJY"
-};
-
-// एरर से बचने के लिए चेक: अगर पहले से कनेक्ट नहीं है, तभी कनेक्ट करो
-if (!firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
-}
-window.db = firebase.firestore();
-
 // review.js - Public Ratings, Multi-Angle Camera Photos & Image Zoom System
 
 const REVIEW_SERVER_URL = "https://pinki-latest-fashion.onrender.com";
@@ -23,7 +6,15 @@ let selectedRating = 5;
 let currentReviewOrderId = "";
 let currentReviewProductId = "";
 
-// 1. Sirf Fixed Keywords / Form (#ratingModal) ke liye main lang.js
+function getReviewDb() {
+  if (window.db) return window.db;
+  if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
+    window.db = firebase.firestore();
+    return window.db;
+  }
+  return null;
+}
+
 function triggerFormTranslations(scopeNode = document) {
   if (typeof window.applySiteTranslations === "function") {
     setTimeout(() => {
@@ -32,7 +23,6 @@ function triggerFormTranslations(scopeNode = document) {
   }
 }
 
-// 2. Sirf Public Reviews (.public-rating-box aur #publicReviewsList) ke liye langs2.js
 function triggerPublicReviewsLangs2(langOverride = null) {
   if (typeof window.translateOnlyReviews === "function") {
     setTimeout(() => {
@@ -66,7 +56,6 @@ function fallbackAsciiText(input, fallback = "Good product") {
   return cleaned || fallback;
 }
 
-// Kisi bhi bhasha ke text ko English mein translate karne ka function (for clean DB storage)
 async function translateToEnglish(text, fallbackLabel = "Good product") {
   const trimmed = (text || "").trim();
   if (!trimmed) return fallbackLabel;
@@ -129,7 +118,6 @@ async function translateToEnglish(text, fallbackLabel = "Good product") {
   return fallbackAsciiText(trimmed, fallbackLabel);
 }
 
-// 1. Rating Form Pop-up kholne ka function (Sirf lang.js ke fixed keywords se chalega)
 function openRatingModal(orderId, productId) {
   currentReviewOrderId = orderId;
   currentReviewProductId = productId;
@@ -139,7 +127,7 @@ function openRatingModal(orderId, productId) {
   if (commentBox) commentBox.value = "";
 
   window.reviewAnglePhotos = { front: "", back: "", right: "", left: "" };
-  ['front', 'back', 'right', 'left'].forEach(angle => {
+  ["front", "back", "right", "left"].forEach((angle) => {
     const img = document.getElementById(`review-preview-${angle}`);
     if (img) {
       img.src = "";
@@ -162,7 +150,6 @@ function closeRatingModal() {
   if (ratingModal) ratingModal.style.display = "none";
 }
 
-// 2. Stars select karne ka UI
 function selectStar(star) {
   selectedRating = star;
   updateStarsUI(star);
@@ -175,14 +162,19 @@ function updateStarsUI(star) {
   });
 }
 
-// 3. Review ko Firebase mein save karna
 async function submitReview() {
   const commentEl = document.getElementById("reviewComment");
   const rawComment = commentEl ? commentEl.value.trim() : "";
   const submitBtn = document.getElementById("submitReviewBtn");
+  const database = getReviewDb();
+
+  if (!database) {
+    await revAlert("serverError", "Error", "error", "Database connection not available.");
+    return;
+  }
 
   const anglePhotosObj = window.reviewAnglePhotos || {};
-  const photoBase64List = Object.values(anglePhotosObj).filter(val => val !== "");
+  const photoBase64List = Object.values(anglePhotosObj).filter((val) => val !== "");
 
   if (!rawComment) {
     await revAlert("reviewCommentRequired", "Review Required", "error", "Please write a short review about the outfit!");
@@ -216,7 +208,6 @@ async function submitReview() {
     }
 
     const englishComment = await translateToEnglish(rawComment, "Good product");
-    const database = window.db || firebase.firestore();
 
     await database.collection("reviews").add({
       productId: String(currentReviewProductId),
@@ -250,19 +241,20 @@ async function submitReview() {
   }
 }
 
-// 4. Home Page (index.html) par har product ki Public Star Rating dikhana
 window.allPublicReviewsCache = {};
 
 async function loadPublicReviews() {
   const ratingBoxes = document.querySelectorAll(".public-rating-box");
   if (!ratingBoxes.length) return;
 
+  const database = getReviewDb();
+  if (!database) return;
+
   try {
-    const database = window.db || firebase.firestore();
     const snapshot = await database.collection("reviews").get();
 
     const groupedReviews = {};
-    snapshot.forEach(doc => {
+    snapshot.forEach((doc) => {
       const data = doc.data();
       const pid = String(data.productId);
       if (!groupedReviews[pid]) groupedReviews[pid] = [];
@@ -271,7 +263,7 @@ async function loadPublicReviews() {
 
     window.allPublicReviewsCache = groupedReviews;
 
-    ratingBoxes.forEach(box => {
+    ratingBoxes.forEach((box) => {
       const pid = String(box.getAttribute("data-product-id"));
       const productReviews = groupedReviews[pid] || [];
 
@@ -297,7 +289,6 @@ async function loadPublicReviews() {
   }
 }
 
-// 5. Public Reviews Pop-up kholna (Jahan submitted reviews user ki chuni bhasha ke mutabik langs2.js se dikhenge)
 function openPublicReviewsModal(productId) {
   const modal = document.getElementById("viewReviewsModal");
   const listDiv = document.getElementById("publicReviewsList");
@@ -315,12 +306,12 @@ function openPublicReviewsModal(productId) {
 
   reviews.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
-  reviews.forEach(rev => {
+  reviews.forEach((rev) => {
     const starsStr = "★".repeat(rev.rating || 5) + "☆".repeat(5 - (rev.rating || 5));
     let photosHTML = "";
     if (rev.photos && rev.photos.length > 0) {
       photosHTML = `<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">` +
-        rev.photos.map(src => `<img src="${src}" onclick="window.openReviewPhotoZoom('${src}')" style="width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid #e7e5e4; cursor:zoom-in;" title="Click to zoom">`).join("") +
+        rev.photos.map((src) => `<img src="${src}" onclick="window.openReviewPhotoZoom('${src}')" style="width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid #e7e5e4; cursor:zoom-in;" title="Click to zoom">`).join("") +
         `</div>`;
     }
 
@@ -350,7 +341,6 @@ function openPublicReviewsModal(productId) {
   triggerPublicReviewsLangs2();
 }
 
-// 6. Review Photo Zoom / Fullscreen Modal Handler
 window.openReviewPhotoZoom = function(imgSrc) {
   let zoomModal = document.getElementById("reviewPhotoZoomModal");
   if (!zoomModal) {
