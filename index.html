@@ -571,7 +571,12 @@
       };
 
       function getActiveLocaleDict() {
-        const currentLang = (localStorage.getItem("pinki_selected_lang") || DEFAULT_CODE).toLowerCase();
+        const currentLang = (
+          localStorage.getItem("pinki_site_lang") ||
+          localStorage.getItem("pinki_selected_lang") ||
+          DEFAULT_CODE
+        ).toLowerCase();
+
         if (currentLang === DEFAULT_CODE) {
           return DEFAULT_DICT;
         }
@@ -594,14 +599,14 @@
       if (typeof window.applySiteTranslations !== "function") {
         window.applySiteTranslations = function(root = document) {
           const dict = getActiveLocaleDict();
-          root.querySelectorAll("[data-i18n]").forEach(el => {
+          root.querySelectorAll("[data-i18n]").forEach((el) => {
             const key = el.getAttribute("data-i18n");
             const val = dict[key] !== undefined && dict[key] !== "" ? dict[key] : DEFAULT_DICT[key];
             if (val !== undefined) {
               el.textContent = val;
             }
           });
-          root.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+          root.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
             const key = el.getAttribute("data-i18n-placeholder");
             const val = dict[key] !== undefined && dict[key] !== "" ? dict[key] : DEFAULT_DICT[key];
             if (val !== undefined) {
@@ -731,7 +736,7 @@
       if (mainImg) mainImg.src = imgUrl;
       const parent = btnElem.parentElement;
       if (parent) {
-        Array.from(parent.children).forEach(b => b.classList.remove("ring-2", "ring-pink-600"));
+        Array.from(parent.children).forEach((b) => b.classList.remove("ring-2", "ring-pink-600"));
         btnElem.classList.add("ring-2", "ring-pink-600");
       }
     }
@@ -748,14 +753,15 @@
     }
 
     window.refreshProductStockUI = function(productId) {
-      const badge = document.getElementById(`stock-badge-${productId}`);
-      const sizeElem = document.getElementById(`size-${productId}`);
-      const addCartBtn = document.getElementById(`add-cart-btn-${productId}`);
-      const buyBtn = document.getElementById(`buy-btn-${productId}`);
+      const pid = String(productId);
+      const badge = document.getElementById(`stock-badge-${pid}`);
+      const sizeElem = document.getElementById(`size-${pid}`);
+      const addCartBtn = document.getElementById(`add-cart-btn-${pid}`);
+      const buyBtn = document.getElementById(`buy-btn-${pid}`);
       if (!badge || !sizeElem) return;
 
       const selectedSize = sizeElem.value;
-      const avail = window.liveRemainingStock?.[String(productId)]?.[selectedSize];
+      const avail = window.liveRemainingStock?.[pid]?.[selectedSize];
 
       if (avail === undefined) {
         badge.innerHTML = `<span class="text-emerald-600">✓ ${tText("stock_in_stock", "In Stock")}</span>`;
@@ -794,22 +800,29 @@
       if (badge) badge.innerText = totalItems;
     }
 
+    function getActiveProductsArray() {
+      if (Array.isArray(window.PRODUCTS)) return window.PRODUCTS;
+      if (typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS)) return PRODUCTS;
+      return [];
+    }
+
     async function addToCart(productId, openModalAfter = false) {
-      if (typeof PRODUCTS === 'undefined') return false;
-      const item = PRODUCTS.find(p => Number(p.id) === Number(productId));
+      const list = getActiveProductsArray();
+      const item = list.find((p) => String(p.id) === String(productId));
       if (!item) return false;
 
-      const sizeElem = document.getElementById(`size-${productId}`);
+      const pid = String(item.id);
+      const sizeElem = document.getElementById(`size-${pid}`);
       const selectedSize = sizeElem ? sizeElem.value : "Free Size";
-      const qtyElem = document.getElementById(`qty-${productId}`); 
+      const qtyElem = document.getElementById(`qty-${pid}`); 
       const addQty = qtyElem ? (parseInt(qtyElem.value) || 1) : 1;  
       if (addQty < 1) return false;
 
-      const existingIndex = shoppingCart.findIndex(c => Number(c.productId) === Number(item.id) && c.size === selectedSize); 
+      const existingIndex = shoppingCart.findIndex((c) => String(c.productId) === pid && c.size === selectedSize); 
       const alreadyInCartQty = existingIndex > -1 ? shoppingCart[existingIndex].quantity : 0; 
       const totalRequestedQty = alreadyInCartQty + addQty;  
 
-      const avail = window.liveRemainingStock?.[String(item.id)]?.[selectedSize]; 
+      const avail = window.liveRemainingStock?.[pid]?.[selectedSize]; 
       if (avail !== undefined && avail <= 0) { 
         await showAlert(`${tText("stock_out_of_stock")} (${selectedSize})`, "", "error");
         return false;
@@ -846,6 +859,113 @@
       await addToCart(productId, true);
     }
 
+    function renderProductsGrid() {
+      const gridContainer = document.getElementById("product-grid");
+      const productsList = getActiveProductsArray();
+      if (!gridContainer) return;
+
+      gridContainer.innerHTML = "";
+      productsList.forEach((product) => {
+        const pid = String(product.id);
+        const sizeOptions = (product.sizes || ["Free Size"])
+          .map((s) => `<option value="${s}">${s}</option>`)
+          .join("");
+
+        let discountPercent = 0;
+        if (product.mrp && product.mrp > product.price) {
+          discountPercent = Math.round(((product.mrp - product.price) / product.mrp) * 100);
+        }
+
+        const allPhotos =
+          Array.isArray(product.images) && product.images.length > 0
+            ? product.images
+            : [product.image || "logo.png"];
+
+        const thumbsHtml =
+          allPhotos.length > 1
+            ? `
+              <div class="absolute bottom-2 inset-x-2 flex justify-center gap-1.5 z-10">
+                ${allPhotos
+                  .map(
+                    (url, idx) => `
+                      <button type="button" onclick="event.stopPropagation(); switchCardPhoto('${pid}', '${url}', this)" class="w-8 h-9 rounded-md overflow-hidden border border-white bg-white shadow ${idx === 0 ? "ring-2 ring-pink-600" : "opacity-85 hover:opacity-100"}">
+                        <img src="${url}" class="w-full h-full object-cover">
+                      </button>
+                    `
+                  )
+                  .join("")}
+              </div>
+            `
+            : "";
+
+        const productCard = `
+          <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition duration-300 flex flex-col justify-between">
+            <div>
+              <div onclick="openProductZoom('${pid}')" class="relative pt-[125%] bg-stone-50 overflow-hidden cursor-zoom-in group">
+                <img id="main-img-${pid}" src="${allPhotos[0]}" alt="${product.title}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                ${discountPercent > 0 ? `<span class="absolute top-2.5 left-2.5 bg-rose-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow">${discountPercent}% <span data-i18n="badge_off">OFF</span></span>` : ""}
+                ${thumbsHtml}
+              </div>
+              <div class="p-4">
+                <h3 class="font-serif font-bold text-stone-900 text-base line-clamp-1">${product.title}</h3>
+                <p class="text-xs text-stone-500 mt-1" data-i18n="default_product_desc">Premium Ready-made Collection</p>
+                
+                <div class="public-rating-box mt-1.5" data-product-id="${pid}"></div>
+                <div id="stock-badge-${pid}" class="mt-1.5 text-xs font-semibold text-stone-400" data-i18n="checking_stock">Checking stock...</div>
+
+                <div class="flex items-start justify-between mt-3 gap-2">
+                  <div class="flex flex-col">
+                    <div class="flex items-baseline gap-1.5">
+                      <span class="text-lg font-bold text-pink-600">₹${product.price}</span>${product.mrp && product.mrp > product.price ? `<span class="text-xs text-stone-400 line-through">₹${product.mrp}</span>` : ""}
+                    </div>
+                    ${discountPercent > 0 ? `<span class="text-[11px] font-bold text-emerald-600"><span data-i18n="label_save">Save</span> ₹${product.mrp - product.price} (${discountPercent}% <span data-i18n="badge_off">OFF</span>)</span>` : ""}
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="text-xs text-stone-500" data-i18n="card_size">Size</span>:
+                    <select id="size-${pid}" onchange="if(typeof refreshProductStockUI==='function') refreshProductStockUI('${pid}')" class="text-xs bg-stone-50 border border-stone-300 rounded px-2 py-1">
+                      ${sizeOptions}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 pt-0 space-y-2.5">
+              <div class="flex items-center justify-between text-xs text-stone-600">
+                <label data-i18n="card_qty">Qty</label>
+                <input type="number" id="qty-${pid}" value="1" min="1" max="10" class="w-16 border border-stone-300 rounded px-2 py-1 text-center bg-white">
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="add-cart-btn-${pid}" onclick="addToCart('${pid}', false)" class="w-full bg-stone-900 hover:bg-stone-800 text-white font-bold py-2.5 px-2 rounded-xl text-xs transition shadow flex items-center justify-center gap-1">
+                  <i class="fa-solid fa-cart-plus"></i> <span data-i18n="btn_add_to_cart">Add to Cart</span>
+                </button>
+                <button type="button" id="buy-btn-${pid}" onclick="buyNowNow('${pid}')" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-2.5 px-2 rounded-xl text-xs transition shadow flex items-center justify-center gap-1">
+                  <i class="fa-solid fa-bolt"></i> <span data-i18n="btn_buy_now">Buy Now</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        gridContainer.innerHTML += productCard;
+      });
+
+      if (typeof window.applySiteTranslations === "function") {
+        window.applySiteTranslations(gridContainer);
+      }
+      productsList.forEach((p) => {
+        if (typeof window.refreshProductStockUI === "function") {
+          window.refreshProductStockUI(p.id);
+        }
+      });
+      if (typeof loadPublicReviewsDirect === "function") {
+        loadPublicReviewsDirect();
+      } else if (typeof loadPublicReviews === "function") {
+        loadPublicReviews();
+      }
+      updateCartBadge();
+    }
+
     document.addEventListener("DOMContentLoaded", function() { 
       const loggedInUser = sessionStorage.getItem("currentLoggedInUser"); 
       const drawerStatusEl = document.getElementById("drawer-user-status");
@@ -862,108 +982,23 @@
         }
       } 
 
-      const gridContainer = document.getElementById("product-grid"); 
-      if (gridContainer && typeof PRODUCTS !== 'undefined') { 
-        gridContainer.innerHTML = "";
-        PRODUCTS.forEach(product => {
-          let sizeOptions = (product.sizes || ["Free Size"]).map(s => `<option value="${s}">${s}</option>`).join("");
-          let discountPercent = 0;
-          if (product.mrp && product.mrp > product.price) {
-            discountPercent = Math.round(((product.mrp - product.price) / product.mrp) * 100);
-          }
+      renderProductsGrid();
 
-          const allPhotos = (Array.isArray(product.images) && product.images.length > 0) ? product.images : [product.image];
-          const thumbsHtml = allPhotos.length > 1 ? `
-            <div class="absolute bottom-2 inset-x-2 flex justify-center gap-1.5 z-10">
-              ${allPhotos.map((url, idx) => `
-                <button type="button" onclick="event.stopPropagation(); switchCardPhoto(${product.id}, '${url}', this)" class="w-8 h-9 rounded-md overflow-hidden border border-white bg-white shadow ${idx === 0 ? 'ring-2 ring-pink-600' : 'opacity-85 hover:opacity-100'}">
-                  <img src="${url}" class="w-full h-full object-cover">
-                </button>
-              `).join('')}
-            </div>
-          ` : '';
-
-          const productCard = `
-            <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition duration-300 flex flex-col justify-between">
-              <div>
-                <div onclick="openProductZoom(${product.id})" class="relative pt-[125%] bg-stone-50 overflow-hidden cursor-zoom-in group">
-                  <img id="main-img-${product.id}" src="${allPhotos[0]}" alt="${product.title}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                  ${discountPercent > 0 ? `<span class="absolute top-2.5 left-2.5 bg-rose-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow">${discountPercent}% <span data-i18n="badge_off">OFF</span></span>` : ''}
-                  ${thumbsHtml}
-                </div>
-                <div class="p-4">
-                  <h3 class="font-serif font-bold text-stone-900 text-base line-clamp-1">${product.title}</h3>
-                  <p class="text-xs text-stone-500 mt-1" data-i18n="default_product_desc">Premium Ready-made Collection</p>
-                  
-                  <div class="public-rating-box mt-1.5" data-product-id="${product.id}"></div>
-                  <div id="stock-badge-${product.id}" class="mt-1.5 text-xs font-semibold text-stone-400" data-i18n="checking_stock">Checking stock...</div>
-
-                  <div class="flex items-start justify-between mt-3 gap-2">
-                    <div class="flex flex-col">
-                      <div class="flex items-baseline gap-1.5">
-                        <span class="text-lg font-bold text-pink-600">₹${product.price}</span>${product.mrp && product.mrp > product.price ? `<span class="text-xs text-stone-400 line-through">₹${product.mrp}</span>` : ''}
-                      </div>
-                      ${discountPercent > 0 ? `<span class="text-[11px] font-bold text-emerald-600"><span data-i18n="label_save">Save</span> ₹${product.mrp - product.price} (${discountPercent}% <span data-i18n="badge_off">OFF</span>)</span>` : ''}
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                      <span class="text-xs text-stone-500" data-i18n="card_size">Size</span>:
-                      <select id="size-${product.id}" onchange="if(typeof refreshProductStockUI==='function') refreshProductStockUI(${product.id})" class="text-xs bg-stone-50 border border-stone-300 rounded px-2 py-1">
-                        ${sizeOptions}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="p-4 pt-0 space-y-2.5">
-                <div class="flex items-center justify-between text-xs text-stone-600">
-                  <label data-i18n="card_qty">Qty</label>
-                  <input type="number" id="qty-${product.id}" value="1" min="1" max="10" class="w-16 border border-stone-300 rounded px-2 py-1 text-center bg-white">
-                </div>
-
-                <div class="grid grid-cols-2 gap-2">
-                  <button type="button" id="add-cart-btn-${product.id}" onclick="addToCart(${product.id}, false)" class="w-full bg-stone-900 hover:bg-stone-800 text-white font-bold py-2.5 px-2 rounded-xl text-xs transition shadow flex items-center justify-center gap-1">
-                    <i class="fa-solid fa-cart-plus"></i> <span data-i18n="btn_add_to_cart">Add to Cart</span>
-                  </button>
-                  <button type="button" id="buy-btn-${product.id}" onclick="buyNowNow(${product.id})" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-2.5 px-2 rounded-xl text-xs transition shadow flex items-center justify-center gap-1">
-                    <i class="fa-solid fa-bolt"></i> <span data-i18n="btn_buy_now">Buy Now</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          `;
-          gridContainer.innerHTML += productCard;
-        });
-
-        if (typeof window.applySiteTranslations === "function") {
-          window.applySiteTranslations(gridContainer);
-        }
-        if (typeof syncProductsAndLiveStock === "function") {
-          syncProductsAndLiveStock();
-        }
-        if (typeof loadPublicReviews === "function") {
-          loadPublicReviews();
-        }
-        updateCartBadge();
+      if (typeof window.syncProductsAndLiveStock === "function") {
+        window.syncProductsAndLiveStock();
+      } else if (typeof syncProductsAndLiveStock === "function") {
+        syncProductsAndLiveStock();
       }
+      updateCartBadge();
     });
 
     window.addEventListener("siteLanguageChanged", function() {
       if (typeof window.applySiteTranslations === "function") {
         window.applySiteTranslations(document);
       }
-      if (typeof PRODUCTS !== "undefined") {
-        PRODUCTS.forEach(p => {
-          if (typeof window.refreshProductStockUI === "function") {
-            window.refreshProductStockUI(p.id);
-          }
-        });
-      }
+      renderProductsGrid();
       if (!document.getElementById("cartModal")?.classList.contains("hidden")) {
         renderCartModal();
-      }
-      if (typeof loadPublicReviewsDirect === "function") {
-        loadPublicReviewsDirect();
       }
     });
 
@@ -1276,7 +1311,7 @@
         }
 
         const minAllowedPrice = Number(coupon.minProductPrice || coupon.minProdPrice || 0);
-        for (let item of shoppingCart) {
+        for (const item of shoppingCart) {
           if (Number(item.price) < minAllowedPrice) {
             msgEl.innerHTML = `<span class="text-red-600">${tText("msg_min_price_coupon")} (₹${minAllowedPrice})</span>`;
             activeCartCoupon = null;
@@ -1305,16 +1340,16 @@
           return;
         }
 
-        let subtotal = shoppingCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-        let discountVal = Number(coupon.discount) || 0;
-        let dType = (coupon.discType || coupon.discountType || "").toLowerCase();
-        let maxCapLimit = Number(coupon.maxDiscount ?? coupon.maxCap ?? 0);
+        const subtotal = shoppingCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const discountVal = Number(coupon.discount) || 0;
+        const dType = (coupon.discType || coupon.discountType || "").toLowerCase();
+        const maxCapLimit = Number(coupon.maxDiscount ?? coupon.maxCap ?? 0);
 
         let finalDiscount = 0;
         if (dType === "flat" || dType === "rupees") {
           finalDiscount = discountVal;
         } else {
-          let rawPercentDiscount = Math.round((subtotal * discountVal) / 100);
+          const rawPercentDiscount = Math.round((subtotal * discountVal) / 100);
           finalDiscount = maxCapLimit > 0 ? Math.min(rawPercentDiscount, maxCapLimit) : rawPercentDiscount;
         }
 
@@ -1432,7 +1467,7 @@
         return;
       }
 
-      const summaryLines = shoppingCart.map(i => `• ${i.title} (${i.size}) x${i.quantity} = ₹${i.price * i.quantity}`).join("\n");
+      const summaryLines = shoppingCart.map((i) => `• ${i.title} (${i.size}) x${i.quantity} = ₹${i.price * i.quantity}`).join("\n");
       const confirmMsg = `${summaryLines}\n\n${tText("bill_grand_total")}: ₹${grandTotal}`;
       const isConfirmed = await showConfirm(confirmMsg);
       if (!isConfirmed) return;
@@ -1609,7 +1644,7 @@
         const snapshot = await window.db.collection("reviews").get();
         const groupedReviews = {};
 
-        snapshot.forEach(doc => {
+        snapshot.forEach((doc) => {
           const data = doc.data();
           const pid = String(data.productId || "1").trim();
           if (!groupedReviews[pid]) groupedReviews[pid] = [];
@@ -1618,7 +1653,7 @@
 
         window.allPublicReviewsCache = groupedReviews;
 
-        ratingBoxes.forEach(box => {
+        ratingBoxes.forEach((box) => {
           const pid = String(box.getAttribute("data-product-id") || "").trim();
           const productReviews = groupedReviews[pid] || [];
 
@@ -1655,12 +1690,12 @@
       } else {
         reviews.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
-        reviews.forEach(rev => {
+        reviews.forEach((rev) => {
           const starsStr = "★".repeat(rev.rating || 5) + "☆".repeat(5 - (rev.rating || 5));
           let photosHTML = "";
           if (rev.photos && rev.photos.length > 0) {
             photosHTML = `<div class="flex gap-1.5 mt-2 flex-wrap">` +
-              rev.photos.map(src => `<img src="${src}" class="w-16 h-16 object-cover rounded-lg border border-stone-200">`).join("") +
+              rev.photos.map((src) => `<img src="${src}" class="w-16 h-16 object-cover rounded-lg border border-stone-200">`).join("") +
               `</div>`;
           }
 
@@ -1693,4 +1728,4 @@
   </script>
 
 </body>
-  </html>
+</html>
