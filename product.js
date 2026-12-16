@@ -10,7 +10,7 @@ function triggerLangs2ForProducts() {
 async function loadProductsFromFirestoreIfAvailable() {
   const database =
     window.db ||
-    (typeof firebase !== "undefined" && firebase.apps?.length
+    (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length
       ? firebase.firestore()
       : null);
   if (!database || !Array.isArray(window.PRODUCTS)) return;
@@ -26,7 +26,7 @@ async function loadProductsFromFirestoreIfAvailable() {
           Array.isArray(d.images) && d.images.length ? d.images : [fallbackImg];
 
         firestoreProducts.push({
-          id: d.id ?? doc.id,
+          id: d.id !== undefined ? d.id : doc.id,
           title: d.title || "",
           mrp: Number(d.mrp || d.price || 0),
           price: Number(d.price || 0),
@@ -55,7 +55,7 @@ async function syncProductsAndLiveStock() {
   try {
     const database =
       window.db ||
-      (typeof firebase !== "undefined" && firebase.apps?.length
+      (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length
         ? firebase.firestore()
         : null);
     if (!database) return;
