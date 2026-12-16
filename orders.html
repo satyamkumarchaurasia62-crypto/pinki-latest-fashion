@@ -35,7 +35,7 @@
             <div id="user-info" class="hidden sm:block text-sm font-semibold text-stone-600 truncate max-w-[160px]"></div>
             <button type="button" onclick="if (typeof window.openLanguageGate === 'function') window.openLanguageGate();" class="px-2.5 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 whitespace-nowrap">
                 <i class="fa-solid fa-language text-pink-600"></i>
-                <span>Change Language</span>
+                <span data-i18n="btn_change_lang">Change Language</span>
             </button>
         </div>
     </header>
@@ -59,7 +59,7 @@
         <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b pb-3">
                 <h3 id="return-modal-title" class="text-lg font-bold text-stone-800"><i class="fa-solid fa-rotate-left text-amber-500 mr-2"></i><span data-i18n="title_return_exchange">Return / Exchange Request</span></h3>
-                <button onclick="closeReturnModal()" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
+                <button type="button" onclick="closeReturnModal()" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
             </div>
 
             <div class="space-y-4">
@@ -69,7 +69,7 @@
                     <div class="grid grid-cols-2 gap-2 text-xs">
                         <label class="flex items-center gap-2 bg-white border border-pink-300 rounded-lg p-2.5 cursor-pointer font-semibold">
                             <input type="radio" name="request-type" value="return" checked onchange="toggleRequestTypeForm()">
-                            <span data-i18n="opt_return_refund">Return & Refund</span>
+                            <span data-i18n="opt_return_refund">Return &amp; Refund</span>
                         </label>
                         <label class="flex items-center gap-2 bg-white border border-pink-300 rounded-lg p-2.5 cursor-pointer font-semibold">
                             <input type="radio" name="request-type" value="exchange" onchange="toggleRequestTypeForm()">
@@ -79,9 +79,7 @@
                 </div>
 
                 <!-- Dynamic Policy & Agreement Box (Based on Selection) -->
-                <div id="dynamic-policy-box" class="bg-stone-50 border border-stone-300 rounded-xl p-3.5 space-y-2 text-xs">
-                    <!-- Dynamically injected -->
-                </div>
+                <div id="dynamic-policy-box" class="bg-stone-50 border border-stone-300 rounded-xl p-3.5 space-y-2 text-xs"></div>
 
                 <!-- Return Category Selection -->
                 <div id="return-category-section" class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 space-y-2">
@@ -107,8 +105,7 @@
                 <!-- Fixed Return Reasons Dropdown -->
                 <div id="return-reason-container">
                     <label class="block text-sm font-semibold text-stone-700 mb-1" data-i18n="label_fixed_reason">2. Select Fixed Reason *</label>
-                    <select id="return-fixed-reason" class="w-full border border-stone-300 rounded-xl p-2.5 text-sm bg-white focus:outline-none focus:border-pink-500 font-semibold text-stone-800">
-                    </select>
+                    <select id="return-fixed-reason" class="w-full border border-stone-300 rounded-xl p-2.5 text-sm bg-white focus:outline-none focus:border-pink-500 font-semibold text-stone-800"></select>
                 </div>
 
                 <!-- Exchange Details Box -->
@@ -157,7 +154,7 @@
 
                 <div id="return-online-proof-box" class="hidden bg-blue-50/80 border border-blue-200 rounded-xl p-3.5 space-y-3">
                     <div class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-receipt"></i> <span data-i18n="title_online_proof">Online Payment Verification (UTR & Screenshot) *</span>
+                        <i class="fa-solid fa-receipt"></i> <span data-i18n="title_online_proof">Online Payment Verification (UTR &amp; Screenshot) *</span>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-stone-700 mb-1" data-i18n="label_utr_12">12-Digit UTR / UPI Transaction ID *</label>
@@ -280,8 +277,8 @@
             </div>
 
             <div class="flex justify-end gap-3 pt-3 border-t">
-                <button onclick="closeReturnModal()" class="px-4 py-2 bg-stone-200 text-stone-800 rounded-xl text-sm font-semibold hover:bg-stone-300 transition" data-i18n="btn_cancel">Cancel</button>
-                <button id="submit-return-btn" onclick="submitReturnRequest()" class="px-5 py-2 bg-amber-500 text-white rounded-xl text-sm font-bold hover:bg-amber-600 shadow transition" data-i18n="btn_submit_request">
+                <button type="button" onclick="closeReturnModal()" class="px-4 py-2 bg-stone-200 text-stone-800 rounded-xl text-sm font-semibold hover:bg-stone-300 transition" data-i18n="btn_cancel">Cancel</button>
+                <button type="button" id="submit-return-btn" onclick="submitReturnRequest()" class="px-5 py-2 bg-amber-500 text-white rounded-xl text-sm font-bold hover:bg-amber-600 shadow transition" data-i18n="btn_submit_request">
                     Submit Request
                 </button>
             </div>
@@ -293,7 +290,7 @@
         <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b pb-3">
                 <h3 class="text-lg font-bold text-red-600"><i class="fa-solid fa-ban mr-2"></i><span data-i18n="title_cancel_order">Cancel Order</span></h3>
-                <button onclick="closeCancelModal()" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
+                <button type="button" onclick="closeCancelModal()" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
             </div>
 
             <div class="space-y-3.5">
@@ -337,8 +334,8 @@
             </div>
 
             <div class="flex justify-end gap-2.5 pt-3 border-t">
-                <button onclick="closeCancelModal()" class="px-4 py-2 bg-stone-200 text-stone-800 rounded-xl text-xs font-bold hover:bg-stone-300" data-i18n="btn_close">Close</button>
-                <button id="confirm-cancel-btn" onclick="confirmCancelOrderSubmit()" class="px-5 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700 shadow" data-i18n="btn_confirm_cancel">
+                <button type="button" onclick="closeCancelModal()" class="px-4 py-2 bg-stone-200 text-stone-800 rounded-xl text-xs font-bold hover:bg-stone-300" data-i18n="btn_close">Close</button>
+                <button type="button" id="confirm-cancel-btn" onclick="confirmCancelOrderSubmit()" class="px-5 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700 shadow" data-i18n="btn_confirm_cancel">
                     Confirm Cancel
                 </button>
             </div>
@@ -350,7 +347,7 @@
         <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b pb-3">
                 <h3 class="text-lg font-bold text-stone-800" data-i18n="title_rate_outfit">★ Rate This Outfit</h3>
-                <button onclick="closeRatingModal()" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
+                <button type="button" onclick="closeRatingModal()" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
             </div>
             
             <div class="flex items-center gap-2">
@@ -390,8 +387,8 @@
             </div>
 
             <div class="flex justify-end gap-3 pt-3 border-t">
-                <button onclick="closeRatingModal()" class="px-4 py-2 bg-stone-200 text-stone-800 rounded-xl text-sm font-semibold hover:bg-stone-300 transition" data-i18n="btn_cancel">Cancel</button>
-                <button id="submitReviewBtn" onclick="submitReview()" class="px-5 py-2 bg-pink-600 text-white rounded-xl text-sm font-bold hover:bg-pink-700 shadow transition" data-i18n="btn_submit_review">
+                <button type="button" onclick="closeRatingModal()" class="px-4 py-2 bg-stone-200 text-stone-800 rounded-xl text-sm font-semibold hover:bg-stone-300 transition" data-i18n="btn_cancel">Cancel</button>
+                <button type="button" id="submitReviewBtn" onclick="submitReview()" class="px-5 py-2 bg-pink-600 text-white rounded-xl text-sm font-bold hover:bg-pink-700 shadow transition" data-i18n="btn_submit_review">
                     Submit Review
                 </button>
             </div>
@@ -417,6 +414,30 @@
     <script>
         const CLOUDINARY_CLOUD_NAME = "rzkmuma9";
         const CLOUDINARY_UPLOAD_PRESET = "ml_default";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCZusA-DD8Tgz1Ak3GYT7zxFcqIvomDgj0",
+            authDomain: "auth.pinkilatestfashions.in",
+            projectId: "pinki-latest-fashions",
+            storageBucket: "pinki-latest-fashions.firebasestorage.app",
+            messagingSenderId: "668264461811",
+            appId: "1:668264461811:web:d51468e474750e69634e86",
+            measurementId: "G-21HR2KLRJY"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        window.db = firebase.firestore();
+
+        function getOrdersDb() {
+            if (window.db) return window.db;
+            if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
+                window.db = firebase.firestore();
+                return window.db;
+            }
+            return null;
+        }
 
         function triggerOrdersTranslate(scopeNode = document) {
             if (typeof window.applySiteTranslations === "function") {
@@ -548,21 +569,6 @@
             }
             return { isExpired: false, daysLeft: 7 };
         }
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyCZusA-DD8Tgz1Ak3GYT7zxFcqIvomDgj0",
-            authDomain: "auth.pinkilatestfashions.in",
-            projectId: "pinki-latest-fashions",
-            storageBucket: "pinki-latest-fashions.firebasestorage.app",
-            messagingSenderId: "668264461811",
-            appId: "1:668264461811:web:d51468e474750e69634e86",
-            measurementId: "G-21HR2KLRJY"
-        };
-
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
-        }
-        const db = firebase.firestore();
 
         const loggedInRaw = sessionStorage.getItem("currentLoggedInUser");
         if (!loggedInRaw) {
@@ -873,8 +879,9 @@
             const ordersList = document.getElementById("orders-list");
             const loading = document.getElementById("loading");
             const noOrders = document.getElementById("no-orders");
+            const database = getOrdersDb();
 
-            if (!currentUser.email) {
+            if (!currentUser.email || !database) {
                 loading.classList.add("hidden");
                 noOrders.classList.remove("hidden");
                 triggerOrdersTranslate(document);
@@ -884,7 +891,7 @@
             const loggedEmail = currentUser.email.trim().toLowerCase();
 
             try {
-                const snapshot = await db.collection("orders").get();
+                const snapshot = await database.collection("orders").get();
                 loading.classList.add("hidden");
 
                 const matchedOrders = [];
@@ -959,7 +966,7 @@
                         actionButtonsHTML = `<span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-center uppercase">${formatOrderStatus(statusRaw)}</span>`;
                         if (canCancelReturn) {
                             actionButtonsHTML += `
-                                <button onclick="cancelActiveReturn('${docId}')" class="px-4 py-1.5 bg-stone-800 text-white font-bold rounded-xl text-xs hover:bg-stone-900 shadow-sm transition">
+                                <button type="button" onclick="cancelActiveReturn('${docId}')" class="px-4 py-1.5 bg-stone-800 text-white font-bold rounded-xl text-xs hover:bg-stone-900 shadow-sm transition">
                                     ✕ ${tOrd("btn_cancel_request", "Cancel Request")}
                                 </button>`;
                         } else {
@@ -968,7 +975,7 @@
                     } else if (isDelivered || isReturnRejected) {
                         if (!order.isRated) {
                             actionButtonsHTML += `
-                                <button onclick="openRatingModal('${docId}', '${order.productId || 1}')" class="px-4 py-2 bg-pink-600 text-white font-bold rounded-xl text-sm hover:bg-pink-700 shadow-sm transition">
+                                <button type="button" onclick="openRatingModal('${docId}', '${order.productId || 1}')" class="px-4 py-2 bg-pink-600 text-white font-bold rounded-xl text-sm hover:bg-pink-700 shadow-sm transition">
                                     ★ ${tOrd("btn_rate_product", "Rate Product")}
                                 </button>`;
                         } else {
@@ -977,7 +984,7 @@
 
                         if (!returnWindow.isExpired && !isReturnRejected) {
                             actionButtonsHTML += `
-                                <button onclick="openReturnModal('${docId}')" class="px-4 py-2 bg-amber-500 text-white font-bold rounded-xl text-sm hover:bg-amber-600 shadow-sm transition">
+                                <button type="button" onclick="openReturnModal('${docId}')" class="px-4 py-2 bg-amber-500 text-white font-bold rounded-xl text-sm hover:bg-amber-600 shadow-sm transition">
                                     <i class="fa-solid fa-rotate-left mr-1"></i> ${tOrd("btn_return_exchange", "Return / Exchange")}
                                 </button>
                                 <span class="text-[11px] text-stone-500 text-center font-medium">${returnWindow.daysLeft} ${tOrd("label_days_left", "day(s) left")}</span>`;
@@ -989,7 +996,7 @@
                         }
                     } else {
                         actionButtonsHTML = `
-                            <button onclick="openCancelModal('${docId}')" class="px-4 py-2 bg-red-600 text-white font-bold rounded-xl text-sm hover:bg-red-700 shadow-sm transition">
+                            <button type="button" onclick="openCancelModal('${docId}')" class="px-4 py-2 bg-red-600 text-white font-bold rounded-xl text-sm hover:bg-red-700 shadow-sm transition">
                                 <i class="fa-solid fa-xmark mr-1"></i> ${tOrd("btn_cancel_order", "Cancel Order")}
                             </button>`;
                     }
@@ -1030,10 +1037,12 @@
         }
 
         async function cancelActiveReturn(docId) {
+            const database = getOrdersDb();
+            if (!database) return;
             const isConfirmed = await showConfirm(tOrd("confirm_cancel_request", "Are you sure you want to cancel your request and keep the product?"), tOrd("btn_cancel_request", "Cancel Request"));
             if (!isConfirmed) return;
             try {
-                await db.collection("orders").doc(docId).update({
+                await database.collection("orders").doc(docId).update({
                     deliveryStatus: "delivered",
                     requestCancelledByUserAt: new Date().toLocaleString()
                 });
@@ -1099,6 +1108,9 @@
 
         async function confirmCancelOrderSubmit() {
             if (!selectedCancelDocId) return;
+            const database = getOrdersDb();
+            if (!database) return;
+
             const orderObj = loadedOrdersMap[selectedCancelDocId] || {};
             const reason = document.getElementById("cancel-reason-input").value.trim();
 
@@ -1160,7 +1172,7 @@
                     updatePayload.invoiceImage = invoiceUrl;
                 }
 
-                await db.collection("orders").doc(selectedCancelDocId).update(updatePayload);
+                await database.collection("orders").doc(selectedCancelDocId).update(updatePayload);
                 closeCancelModal();
                 await showAlert("orderCancelledSuccess", "Order Cancelled", "success", "Your order has been cancelled successfully.");
                 loadUserOrders();
@@ -1238,6 +1250,9 @@
         }
 
         async function submitReturnRequest() {
+            const database = getOrdersDb();
+            if (!database || !selectedReturnDocId) return;
+
             const policyCheckbox = document.getElementById("modal-policy-agree");
             if (!policyCheckbox || !policyCheckbox.checked) {
                 await showAlert("policyAgreementRequired", "Agreement Required", "error", "Please read the guidelines and check the agreement box before submitting.");
@@ -1365,7 +1380,7 @@
                     returnedAt: new Date().toLocaleString()
                 };
 
-                await db.collection("orders").doc(selectedReturnDocId).update(dbPayload);
+                await database.collection("orders").doc(selectedReturnDocId).update(dbPayload);
                 
                 await showAlert("requestSubmittedSuccess", "Success", "success", "Your request has been submitted successfully!");
                 closeReturnModal();
@@ -1418,6 +1433,9 @@
         }
 
         async function submitReview() {
+            const database = getOrdersDb();
+            if (!database || !currentReviewOrderId) return;
+
             const comment = document.getElementById("reviewComment").value.trim();
             const submitBtn = document.getElementById("submitReviewBtn");
             const photoBase64List = Object.values(window.reviewAnglePhotos || {}).filter(val => val !== "");
@@ -1442,7 +1460,7 @@
                     }
                 }
 
-                await db.collection("reviews").add({
+                await database.collection("reviews").add({
                     productId: String(currentReviewProductId),
                     orderId: currentReviewOrderId,
                     userId: userEmail,
@@ -1454,7 +1472,7 @@
                     createdAt: new Date().toISOString()
                 });
 
-                await db.collection("orders").doc(currentReviewOrderId).update({
+                await database.collection("orders").doc(currentReviewOrderId).update({
                     isRated: true
                 });
 
