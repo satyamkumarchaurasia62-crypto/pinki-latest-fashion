@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auto GitHub Product Manager | Pinki Latest Fashion</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body class="bg-stone-100 text-stone-800 font-sans min-h-screen p-4 sm:p-6">
+
+  <div class="max-w-4xl mx-auto space-y-6">
+    
+    <!-- Header -->
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 flex flex-wrap justify-between items-center gap-3">
+      <div>
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full mb-1">
+          <i class="fa-brands fa-github"></i> Direct GitHub Auto-Sync (100% Free)
+        </div>
+        <h1 class="text-xl font-bold text-stone-900">Pinki Latest Fashion — Auto Product Manager</h1>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="fetchGithubProducts()" class="px-3.5 py-2 bg-pink-100 text-pink-700 text-xs font-bold rounded-xl hover:bg-pink-200">
+          <i class="fa-solid fa-rotate mr-1"></i> Sync Products
+        </button>
+        <button onclick="toggleSettings()" class="px-3.5 py-2 bg-stone-800 text-white text-xs font-bold rounded-xl hover:bg-stone-900">
+          <i class="fa-solid fa-gear mr-1"></i> GitHub Setup
+        </button>
+      </div>
+    </div>
+
+    <!-- One-Time GitHub Connection Box -->
+    <div id="github-settings-box" class="bg-amber-50 border border-amber-300 rounded-2xl p-5 space-y-3 text-xs">
+      <h2 class="font-bold text-amber-900 text-sm"><i class="fa-solid fa-key mr-1"></i> One-Time GitHub Setup (Sirf ek baar bharna hai)</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">GitHub Username *</label>
+          <input type="text" id="gh-owner" placeholder="satyamkumarchaurasia62-crypto" class="w-full border border-stone-300 rounded-xl px-3 py-2 bg-white">
+        </div>
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">Repository Name *</label>
+          <input type="text" id="gh-repo" placeholder="pinki-latest-fashion" class="w-full border border-stone-300 rounded-xl px-3 py-2 bg-white">
+        </div>
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">File Path *</label>
+          <input type="text" id="gh-path" value="product.js" class="w-full border border-stone-300 rounded-xl px-3 py-2 bg-white">
+        </div>
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">GitHub Token (ghp_...) *</label>
+          <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxx" class="w-full border border-stone-300 rounded-xl px-3 py-2 bg-white">
+        </div>
+      </div>
+      <button onclick="saveGithubConfig()" class="px-5 py-2 bg-amber-700 hover:bg-amber-800 text-white font-bold rounded-xl">
+        Save & Connect GitHub
+      </button>
+    </div>
+
+    <!-- Add / Edit Product Form -->
+    <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-pink-200 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 id="form-heading" class="text-base font-bold text-pink-700 flex items-center gap-2">
+          <i class="fa-solid fa-plus-circle"></i> Seedha GitHub mein Naya Product Add Karein
+        </h2>
+        <button id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs font-bold text-stone-500 hover:text-stone-800 underline">
+          Cancel Edit
+        </button>
+      </div>
+
+      <input type="hidden" id="edit-product-id" value="">
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="sm:col-span-3">
+          <label class="block font-bold text-stone-700 mb-1">Product Name (Title) *</label>
+          <input type="text" id="p-title" placeholder="jaise: Royal Pink Anarkali Kurti" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 bg-stone-50 focus:bg-white focus:border-pink-600 outline-none">
+        </div>
+
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">Old MRP (₹) *</label>
+          <input type="number" id="p-mrp" placeholder="jaise: 1999" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 bg-stone-50 focus:bg-white focus:border-pink-600 outline-none">
+        </div>
+
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">Selling Price (₹) *</label>
+          <input type="number" id="p-price" placeholder="jaise: 1299" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 bg-stone-50 focus:bg-white focus:border-pink-600 outline-none">
+        </div>
+
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">Short Description</label>
+          <input type="text" id="p-desc" placeholder="Pure Silk with Dupatta" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 bg-stone-50 focus:bg-white focus:border-pink-600 outline-none">
+        </div>
+      </div>
+
+      <!-- Multiple Photos Section -->
+      <div class="bg-stone-50 p-3.5 rounded-xl border border-stone-200 space-y-2.5 text-xs">
+        <div class="flex justify-between items-center">
+          <label class="font-bold text-stone-800"><i class="fa-solid fa-images text-pink-600 mr-1"></i> Product Photos (Multiple Links Add Karein) *</label>
+          <button type="button" onclick="addPhotoInput()" class="px-3 py-1 bg-pink-600 text-white font-bold rounded-lg text-[11px] hover:bg-pink-700">
+            + Add Photo
+          </button>
+        </div>
+        <div id="photo-inputs-container" class="space-y-2">
+          <!-- Photo inputs generated by JS -->
+        </div>
+      </div>
+
+      <!-- Sizes & Live Stock Quantities -->
+      <div class="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-200 space-y-2.5 text-xs">
+        <label class="block font-bold text-emerald-900"><i class="fa-solid fa-boxes-stacked mr-1"></i> Sizes & Stock Quantity (Jis size ka stock 0 likhenge woh website par nahi dikhega)</label>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div class="bg-white p-2 rounded-lg border border-emerald-200">
+            <span class="font-bold text-stone-700">Size S:</span>
+            <input type="number" id="stock-S" value="5" min="0" class="w-full mt-1 border border-stone-300 rounded px-2 py-1">
+          </div>
+          <div class="bg-white p-2 rounded-lg border border-emerald-200">
+            <span class="font-bold text-stone-700">Size M:</span>
+            <input type="number" id="stock-M" value="5" min="0" class="w-full mt-1 border border-stone-300 rounded px-2 py-1">
+          </div>
+          <div class="bg-white p-2 rounded-lg border border-emerald-200">
+            <span class="font-bold text-stone-700">Size L:</span>
+            <input type="number" id="stock-L" value="5" min="0" class="w-full mt-1 border border-stone-300 rounded px-2 py-1">
+          </div>
+          <div class="bg-white p-2 rounded-lg border border-emerald-200">
+            <span class="font-bold text-stone-700">Size XL:</span>
+            <input type="number" id="stock-XL" value="5" min="0" class="w-full mt-1 border border-stone-300 rounded px-2 py-1">
+          </div>
+          <div class="bg-white p-2 rounded-lg border border-emerald-200">
+            <span class="font-bold text-stone-700">Size XXL:</span>
+            <input type="number" id="stock-XXL" value="0" min="0" class="w-full mt-1 border border-stone-300 rounded px-2 py-1">
+          </div>
+        </div>
+      </div>
+
+      <button id="push-btn" onclick="saveProductToGithub()" class="w-full sm:w-auto px-6 py-3 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl text-sm shadow transition">
+        <i class="fa-solid fa-bolt mr-1.5"></i> Save & Publish to GitHub
+      </button>
+      <p id="status-msg" class="text-xs font-semibold hidden"></p>
+    </div>
+
+    <!-- Live GitHub Products List -->
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h2 class="text-base font-bold text-stone-900">GitHub (product.js) ke Live Products (<span id="gh-prod-count">0</span>)</h2>
+      </div>
+      <div id="gh-products-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="text-stone-400">GitHub se products load ho rahe hain...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let currentProductsList = [];
+    let currentFileSha = "";
+    let currentTailScript = "";
+
+    window.addEventListener("DOMContentLoaded", () => {
+      resetPhotoInputs([""]);
+      const saved = JSON.parse(localStorage.getItem("pinki_gh_config") || "null");
+      if (saved) {
+        document.getElementById("gh-owner").value = saved.owner || "";
+        document.getElementById("gh-repo").value = saved.repo || "";
+        document.getElementById("gh-path").value = saved.path || "product.js";
+        document.getElementById("gh-token").value = saved.token || "";
+        document.getElementById("github-settings-box").classList.add("hidden");
+        fetchGithubProducts();
+      }
+    });
+
+    function toggleSettings() {
+      document.getElementById("github-settings-box").classList.toggle("hidden");
+    }
+
+    function saveGithubConfig() {
+      const cfg = {
+        owner: document.getElementById("gh-owner").value.trim(),
+        repo: document.getElementById("gh-repo").value.trim(),
+        path: document.getElementById("gh-path").value.trim() || "product.js",
+        token: document.getElementById("gh-token").value.trim()
+      };
+      if (!cfg.owner || !cfg.repo || !cfg.token) {
+        alert("Username, Repo Name aur Token teeno zaroori hain!");
+        return;
+      }
+      localStorage.setItem("pinki_gh_config", JSON.stringify(cfg));
+      document.getElementById("github-settings-box").classList.add("hidden");
+      fetchGithubProducts();
+    }
+
+    // Multiple Photo Inputs Logic
+    function resetPhotoInputs(urls = [""]) {
+      const container = document.getElementById("photo-inputs-container");
+      container.innerHTML = "";
+      urls.forEach((url, index) => addPhotoInput(url, index === 0));
+    }
+
+    function addPhotoInput(val = "", isPrimary = false) {
+      const container = document.getElementById("photo-inputs-container");
+      const row = document.createElement("div");
+      row.className = "flex items-center gap-2";
+      row.innerHTML = `
+        <input type="text" value="${val}" placeholder="${isPrimary ? 'Main Cover Photo URL (https://...)' : 'Extra Angle Photo URL (https://...)'}" class="photo-url-input flex-1 border border-stone-300 rounded-xl px-3 py-2 bg-white focus:border-pink-600 outline-none">
+        ${isPrimary ? `<span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-2 py-1 rounded">Main</span>` : `<button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-2 bg-red-100 text-red-600 rounded-xl font-bold hover:bg-red-200"><i class="fa-solid fa-xmark"></i></button>`}
+      `;
+      container.appendChild(row);
+    }
+
+    function utf8ToBase64(str) {
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+    function base64ToUtf8(str) {
+      return decodeURIComponent(escape(atob(str)));
+    }
+
+    // Fetch and parse product.js from GitHub
+    async function fetchGithubProducts() {
+      const cfg = JSON.parse(localStorage.getItem("pinki_gh_config") || "null");
+      if (!cfg || !cfg.token) return;
+
+      const listEl = document.getElementById("gh-products-list");
+      listEl.innerHTML = `<div class="text-stone-500">GitHub se latest product.js load ho rahi hai...</div>`;
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}?t=${Date.now()}`;
+        const res = await fetch(apiUrl, {
+          headers: {
+            "Authorization": `token ${cfg.token}`,
+            "Accept": "application/vnd.github.v3+json"
+          }
+        });
+        if (!res.ok) throw new Error("GitHub file fetch failed. Token ya Repo check karein.");
+
+        const data = await res.json();
+        currentFileSha = data.sha;
+        const fullCode = base64ToUtf8(data.content.replace(/\n/g, ""));
+
+        // Split PRODUCTS array and the Live Stock Engine script below it
+        const match = fullCode.match(/const\s+PRODUCTS\s*=\s*(\[[\s\S]*?\]);/);
+        if (!match) throw new Error("product.js mein 'const PRODUCTS = [...];' nahi mila.");
+
+        const arrayString = match[1];
+        currentProductsList = (new Function("return " + arrayString))();
+        currentTailScript = fullCode.slice(match.index + match[0].length);
+
+        renderProductsList();
+      } catch (err) {
+        listEl.innerHTML = `<div class="text-red-600 font-semibold">Error: ${err.message}</div>`;
+      }
+    }
+
+    function renderProductsList() {
+      const listEl = document.getElementById("gh-products-list");
+      document.getElementById("gh-prod-count").innerText = currentProductsList.length;
+
+      if (currentProductsList.length === 0) {
+        listEl.innerHTML = `<div class="text-stone-500 col-span-2">Abhi koi product nahi hai.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = currentProductsList.map(p => {
+        const totalPhotos = Array.isArray(p.images) ? p.images.length : (p.image ? 1 : 0);
+        return `
+          <div class="border border-stone-200 rounded-xl p-3 flex items-center gap-3 bg-stone-50">
+            <img src="${p.image}" class="w-14 h-16 object-cover rounded-lg border bg-white shrink-0">
+            <div class="flex-1 min-w-0 space-y-0.5">
+              <div class="font-bold text-stone-900 truncate">${p.title}</div>
+              <div class="text-pink-600 font-extrabold">₹${p.price} <span class="text-stone-400 line-through font-normal">${p.mrp ? '₹' + p.mrp : ''}</span></div>
+              <div class="text-[11px] text-stone-500">Photos: <b>${totalPhotos}</b> | Sizes: ${(p.sizes || []).join(', ')}</div>
+            </div>
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button onclick="editProduct(${p.id})" class="px-2.5 py-1 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg font-bold">Edit</button>
+              <button onclick="deleteProduct(${p.id})" class="px-2.5 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg font-bold">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function editProduct(id) {
+      const p = currentProductsList.find(item => item.id === id);
+      if (!p) return;
+
+      document.getElementById("edit-product-id").value = p.id;
+      document.getElementById("form-heading").innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Edit Product: ${p.title}`;
+      document.getElementById("cancel-edit-btn").classList.remove("hidden");
+      document.getElementById("push-btn").innerHTML = `<i class="fa-solid fa-check mr-1.5"></i> Update Product on GitHub`;
+
+      document.getElementById("p-title").value = p.title || "";
+      document.getElementById("p-mrp").value = p.mrp || "";
+      document.getElementById("p-price").value = p.price || "";
+      document.getElementById("p-desc").value = p.desc || "";
+
+      const photos = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : [""]);
+      resetPhotoInputs(photos);
+
+      const st = p.stock || {};
+      ['S', 'M', 'L', 'XL', 'XXL'].forEach(sz => {
+        document.getElementById(`stock-${sz}`).value = st[sz] !== undefined ? st[sz] : 0;
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetForm() {
+      document.getElementById("edit-product-id").value = "";
+      document.getElementById("form-heading").innerHTML = `<i class="fa-solid fa-plus-circle"></i> Seedha GitHub mein Naya Product Add Karein`;
+      document.getElementById("cancel-edit-btn").classList.add("hidden");
+      document.getElementById("push-btn").innerHTML = `<i class="fa-solid fa-bolt mr-1.5"></i> Save & Publish to GitHub`;
+
+      document.getElementById("p-title").value = "";
+      document.getElementById("p-mrp").value = "";
+      document.getElementById("p-price").value = "";
+      document.getElementById("p-desc").value = "";
+      resetPhotoInputs([""]);
+      ['S', 'M', 'L', 'XL'].forEach(sz => document.getElementById(`stock-${sz}`).value = 5);
+      document.getElementById("stock-XXL").value = 0;
+    }
+
+    async function saveProductToGithub() {
+      const title = document.getElementById("p-title").value.trim();
+      const mrp = Number(document.getElementById("p-mrp").value) || 0;
+      const price = Number(document.getElementById("p-price").value);
+      const desc = document.getElementById("p-desc").value.trim();
+      const editId = document.getElementById("edit-product-id").value;
+
+      const photoUrls = Array.from(document.querySelectorAll(".photo-url-input"))
+        .map(inp => inp.value.trim())
+        .filter(Boolean);
+
+      if (!title || !price || photoUrls.length === 0) {
+        alert("Product Name, Selling Price aur kam se kam 1 Photo Link zaroori hai!");
+        return;
+      }
+
+      const sizes = [];
+      const stock = {};
+      ['S', 'M', 'L', 'XL', 'XXL'].forEach(sz => {
+        const qty = Number(document.getElementById(`stock-${sz}`).value) || 0;
+        if (qty > 0) {
+          sizes.push(sz);
+          stock[sz] = qty;
+        }
+      });
+
+      if (sizes.length === 0) {
+        sizes.push("Free Size");
+        stock["Free Size"] = 10;
+      }
+
+      const productObj = {
+        id: editId ? Number(editId) : Date.now(),
+        title: title,
+        mrp: mrp || price,
+        price: price,
+        image: photoUrls[0],
+        images: photoUrls,
+        sizes: sizes,
+        stock: stock
+      };
+      if (desc) productObj.desc = desc;
+
+      if (editId) {
+        const idx = currentProductsList.findIndex(p => p.id === Number(editId));
+        if (idx !== -1) currentProductsList[idx] = productObj;
+      } else {
+        currentProductsList.push(productObj);
+      }
+
+      await pushUpdatedFileToGithub(editId ? `Update product: ${title}` : `Add product: ${title}`);
+      resetForm();
+    }
+
+    async function deleteProduct(id) {
+      const p = currentProductsList.find(item => item.id === id);
+      if (!p || !confirm(`Kya aap "${p.title}" ko GitHub (product.js) se delete karna chahte hain?`)) return;
+
+      currentProductsList = currentProductsList.filter(item => item.id !== id);
+      await pushUpdatedFileToGithub(`Delete product: ${p.title}`);
+    }
+
+    async function pushUpdatedFileToGithub(commitMsg) {
+      const cfg = JSON.parse(localStorage.getItem("pinki_gh_config") || "null");
+      const btn = document.getElementById("push-btn");
+      const msg = document.getElementById("status-msg");
+      btn.disabled = true;
+      btn.innerText = "GitHub par save ho raha hai...";
+
+      try {
+        const formattedArray = JSON.stringify(currentProductsList, null, 2);
+        const newFileContent = `// product.js - Pinki Latest Fashion Products Catalog, Live Stock & Auto Discount\nconst PRODUCTS = ${formattedArray};${currentTailScript}`;
+
+        const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}`;
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            "Authorization": `token ${cfg.token}`,
+            "Accept": "application/vnd.github.v3+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: commitMsg,
+            content: utf8ToBase64(newFileContent),
+            sha: currentFileSha
+          })
+        });
+
+        if (!putRes.ok) throw new Error("GitHub update fail ho gaya. Dobara Sync karke try karein.");
+
+        msg.className = "text-xs font-bold text-emerald-700 bg-emerald-50 p-3 rounded-xl border border-emerald-200 block";
+        msg.innerText = `✅ GitHub (product.js) update ho gaya hai! 30-60 second mein website par live dikhega.`;
+        await fetchGithubProducts();
+      } catch (err) {
+        msg.className = "text-xs font-bold text-red-700 bg-red-50 p-3 rounded-xl border border-red-200 block";
+        msg.innerText = "❌ Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-bolt mr-1.5"></i> Save & Publish to GitHub`;
+      }
+    }
+  </script>
+</body>
+</html>
