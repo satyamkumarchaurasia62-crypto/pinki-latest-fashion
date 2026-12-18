@@ -182,6 +182,11 @@
         </div>
 
         <div class="form-group">
+          <label>Referrer Reference ID (Optional)</label>
+          <input type="text" id="signup-referral-id" oninput="this.value = this.value.toUpperCase().trim();" placeholder="Enter referrer's Reference ID (e.g. REF-123456)" class="uppercase font-mono text-xs">
+        </div>
+
+        <div class="form-group">
           <label data-i18n="label_create_password">Create Password *</label>
           <input type="password" id="signup-password" placeholder="At least 8 characters" data-i18n-placeholder="ph_min_8_chars" minlength="8" required>
         </div>
@@ -341,6 +346,7 @@
         <p><strong><span data-i18n="label_name_short">Name</span>:</strong> <span id="prof-name"></span> <span class="text-[10px] bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded font-semibold ml-1" data-i18n="badge_locked">Locked</span></p>
         <p><strong><span data-i18n="label_email_short">Email</span>:</strong> <span id="prof-email"></span></p>
         <p><strong><span data-i18n="label_phone_short">Phone</span>:</strong> <span id="prof-phone"></span></p>
+        <p><strong>Referred By:</strong> <span id="prof-referred-by">-</span></p>
         <p><strong><span data-i18n="label_address_short">Address</span>:</strong> <span id="prof-address"></span></p>
         <p><strong><span data-i18n="label_district_state">District / State</span>:</strong> <span id="prof-city"></span>, <span id="prof-state"></span> - <span id="prof-pincode"></span></p>
       </div>
@@ -621,6 +627,7 @@
       document.getElementById("prof-name").innerText = userData.name || "N/A";
       document.getElementById("prof-email").innerText = userData.email || "N/A";
       document.getElementById("prof-phone").innerText = userData.phone || "N/A";
+      document.getElementById("prof-referred-by").innerText = userData.referredBy || "-";
       document.getElementById("prof-address").innerText = userData.address || "N/A";
       document.getElementById("prof-city").innerText = userData.city || "N/A";
       document.getElementById("prof-state").innerText = userData.state || "N/A";
@@ -926,6 +933,7 @@
 
         const name = document.getElementById("signup-name").value.trim();
         const email = document.getElementById("signup-email").value.trim().toLowerCase();
+        const referredBy = (document.getElementById("signup-referral-id")?.value || "").trim().toUpperCase();
         const password = document.getElementById("signup-password").value;
         const phone = document.getElementById("signup-phone").value.trim();
         const question = document.getElementById("signup-question").value;
@@ -937,7 +945,7 @@
 
         try {
           const newUserData = {
-            name, email, password, phone, question, answer,
+            name, email, referredBy, password, phone, question, answer,
             phoneVerified: true, emailVerified: true,
             address, city, state, pincode,
             createdAt: new Date().toISOString()
