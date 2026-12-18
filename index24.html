@@ -122,11 +122,11 @@
     </div>
 
     <div class="grid grid-cols-2 gap-2.5 text-xs font-bold">
-      <a href="account.html" class="flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl transition">
+      <a href="account24.html" class="flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl transition">
         <i class="fa-solid fa-user"></i>
         <span id="account-hub-btn-label" data-i18n="nav_account">Account / Sign In</span>
       </a>
-      <a href="orders.html" class="flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 rounded-xl transition">
+      <a href="orders24.html" class="flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 rounded-xl transition">
         <i class="fa-solid fa-box"></i>
         <span data-i18n="btn_my_orders">My Orders</span>
       </a>
@@ -137,11 +137,11 @@
     </div>
 
     <div class="grid grid-cols-2 gap-2.5 text-xs font-semibold">
-      <a href="account.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-50 hover:bg-pink-50 border border-stone-200/80 text-stone-700 transition">
+      <a href="account24.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-50 hover:bg-pink-50 border border-stone-200/80 text-stone-700 transition">
         <i class="fa-solid fa-gear text-pink-600"></i>
         <span data-i18n="menu_account_settings">Account Settings</span>
       </a>
-      <a href="about.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-50 hover:bg-pink-50 border border-stone-200/80 text-stone-700 transition">
+      <a href="about24.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-50 hover:bg-pink-50 border border-stone-200/80 text-stone-700 transition">
         <i class="fa-solid fa-circle-info text-pink-600"></i>
         <span data-i18n="btn_about_us">About Us</span>
       </a>
@@ -157,15 +157,15 @@
         <i class="fa-solid fa-language text-pink-600"></i>
         <span data-i18n="btn_change_lang">Change Language</span>
       </button>
-      <a href="return-policy.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200/80 text-stone-700 transition">
+      <a href="return-policy24.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200/80 text-stone-700 transition">
         <i class="fa-solid fa-rotate-left text-stone-500"></i>
         <span data-i18n="link_return_policy">Return Policy</span>
       </a>
-      <a href="exchange-policy.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200/80 text-stone-700 transition">
+      <a href="exchange-policy24.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200/80 text-stone-700 transition">
         <i class="fa-solid fa-arrows-rotate text-stone-500"></i>
         <span data-i18n="link_exchange_policy">Exchange Policy</span>
       </a>
-      <a href="privacy-policy.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200/80 text-stone-700 transition">
+      <a href="privacy-policy24.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200/80 text-stone-700 transition">
         <i class="fa-solid fa-shield-halved text-stone-500"></i>
         <span data-i18n="link_privacy">Privacy Policy</span>
       </a>
@@ -362,7 +362,7 @@
         <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3 text-xs">
           <div class="flex items-center justify-between">
             <span class="font-bold text-stone-900" data-i18n="policy_box_title">Return, Refund &amp; Cancellation Policy</span>
-            <a href="privacy.html" target="_blank" class="text-pink-600 font-bold underline hover:text-pink-700" data-i18n="link_view_rules">View Rules ↗</a>
+            <a href="privacy24.html" target="_blank" class="text-pink-600 font-bold underline hover:text-pink-700" data-i18n="link_view_rules">View Rules ↗</a>
           </div>
 
           <div class="flex items-start gap-2.5">
@@ -751,7 +751,7 @@
 
     function openReferPage() {
       closeAllOverlays();
-      window.location.href = "refers.html";
+      window.location.href = "refer24.html";
     }
 
     function selectFabricCategory(fabricKey) {
@@ -1705,7 +1705,7 @@
       if (!loggedInRaw) {
         closeCartModal();
         await showAlert(tText("msg_login_required"), "", "info");
-        window.location.href = "account.html";
+        window.location.href = "account24.html";
         return;
       }
 
@@ -1980,7 +1980,7 @@
         }
 
         await showAlert(`${ctx.batchOrderGroup} — ₹${ctx.grandTotal}`, "", "success");
-        window.location.href = "orders.html";
+        window.location.href = "orders24.html";
       } catch (err) {
         await showAlert(err.message, "", "error");
       } finally {
