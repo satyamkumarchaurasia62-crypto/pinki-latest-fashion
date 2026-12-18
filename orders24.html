@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - Pinki Latest Fashions</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <style>
+        @keyframes popScale {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-[#fcfaf9] text-stone-800 min-h-screen">
+
+    <header class="bg-white shadow-sm border-b border-stone-200 px-4 sm:px-6 py-4 flex justify-between items-center sticky top-0 z-40 gap-2">
+        <div class="flex items-center space-x-3">
+            <a href="index24.html" class="text-pink-600 hover:text-pink-700 font-bold text-sm sm:text-lg whitespace-nowrap">
+                <i class="fa-solid fa-arrow-left mr-1.5"></i><span data-i18n="btn_home">Home</span>
+            </a>
+            <h1 class="text-base sm:text-lg font-bold text-stone-800 border-l-2 border-stone-200 pl-3 whitespace-nowrap" data-i18n="btn_my_orders">My Orders</h1>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div id="user-info" class="hidden sm:block text-sm font-semibold text-stone-600 truncate max-w-[160px]"></div>
+            <button type="button" onclick="if (typeof window.openLanguageGate === 'function') window.openLanguageGate();" class="px-2.5 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 whitespace-nowrap">
+                <i class="fa-solid fa-language text-pink-600"></i>
+                <span data-i18n="btn_change_lang">Change Language</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-4 md:p-6">
+        <div id="loading" class="text-center py-10 font-medium text-stone-500">
+            <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 text-pink-600 block"></i> <span data-i18n="loading_orders">Loading orders...</span>
+        </div>
+
+        <div id="no-orders" class="hidden text-center py-16 bg-white rounded-2xl shadow-sm border border-stone-200">
+            <i class="fa-solid fa-box-open text-5xl text-stone-300 mb-3"></i>
+            <p class="text-lg font-semibold text-stone-600" data-i18n="no_orders_found">No past orders found.</p>
+            <a href="index24.html" class="inline-block mt-4 px-6 py-2.5 bg-pink-600 text-white font-semibold rounded-xl hover:bg-pink-700 transition" data-i18n="btn_start_shopping">Start Shopping</a>
+        </div>
+
+        <div id="orders-list" class="space-y-4"></div>
+    </main>
+
+    <!-- Return / Exchange Modal -->
+    <div id="return-modal" class="hidden fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 id="return-modal-title" class="text-lg font-bold text-stone-800"><i class="fa-solid fa-rotate-left text-amber-500 mr-2"></i><span data-i18n="title_return_exchange">Return / Exchange Request</span></h3>
+                <button type="button" onclick="closeReturnModal()" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Request Type Selection (Return vs Exchange) -->
+                <div class="bg-pink-50 border border-pink-200 rounded-xl p-3.5 space-y-2">
+                    <label class="block text-xs font-bold text-pink-900" data-i18n="label_choose_action">Choose Action *</label>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <label class="flex items-center gap-2 bg-white border border-pink-300 rounded-lg p-2.5 cursor-pointer font-semibold">
+                            <input type="radio" name="request-type" value="return" checked onchange="toggleRequestTypeForm()">
+                            <span data-i18n="opt_return_refund">Return &amp; Refund</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-white border border-pink-300 rounded-lg p-2.5 cursor-pointer font-semibold">
+                            <input type="radio" name="request-type" value="exchange" onchange="toggleRequestTypeForm()">
+                            <span data-i18n="opt_exchange_item">Exchange Size/Item</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Dynamic Policy & Agreement Box (Based on Selection) -->
+                <div id="dynamic-policy-box" class="bg-stone-50 border border-stone-300 rounded-xl p-3.5 space-y-2 text-xs"></div>
+
+                <!-- Return Category Selection -->
+                <div id="return-category-section" class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 space-y-2">
+                    <label class="block text-xs font-bold text-amber-900" data-i18n="label_select_category">1. Select Category *</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <label class="flex items-start gap-2 bg-white border border-amber-300 rounded-lg p-2.5 cursor-pointer font-semibold">
+                            <input type="radio" name="return-category" value="damage" checked onchange="toggleReturnReasons()" class="mt-0.5">
+                            <div>
+                                <div class="text-stone-900" data-i18n="cat_damage">Damaged / Defective Item</div>
+                                <div class="text-[10px] text-emerald-700 font-normal" data-i18n="badge_free_100">100% Free</div>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-2 bg-white border border-amber-300 rounded-lg p-2.5 cursor-pointer font-semibold">
+                            <input type="radio" name="return-category" value="size_other" onchange="toggleReturnReasons()" class="mt-0.5">
+                            <div>
+                                <div class="text-stone-900" data-i18n="cat_size_other">Size Issue / Change of Mind</div>
+                                <div class="text-[10px] text-amber-700 font-normal" data-i18n="badge_inspection">Inspection applies</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Fixed Return Reasons Dropdown -->
+                <div id="return-reason-container">
+                    <label class="block text-sm font-semibold text-stone-700 mb-1" data-i18n="label_fixed_reason">2. Select Fixed Reason *</label>
+                    <select id="return-fixed-reason" class="w-full border border-stone-300 rounded-xl p-2.5 text-sm bg-white focus:outline-none focus:border-pink-500 font-semibold text-stone-800"></select>
+                </div>
+
+                <!-- Exchange Details Box -->
+                <div id="exchange-details-box" class="hidden bg-purple-50 border border-purple-200 rounded-xl p-3.5 space-y-3 text-xs">
+                    <div class="font-bold text-purple-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrows-rotate"></i> <span data-i18n="title_exchange_req">Exchange Requirements *</span>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1" data-i18n="label_new_size">Select New Required Size *</label>
+                        <select id="exchange-new-size" class="w-full border border-purple-300 rounded-lg p-2 bg-white font-semibold">
+                            <option value="S">Small (S)</option>
+                            <option value="M">Medium (M)</option>
+                            <option value="L">Large (L)</option>
+                            <option value="XL">XL</option>
+                            <option value="XXL">XXL</option>
+                        </select>
+                    </div>
+                    <p class="text-[11px] text-purple-700" data-i18n="note_exchange_qc">Note: Hub inspection will be done first, and your order amount will be adjusted via Order ID for the new shipment.</p>
+                </div>
+
+                <!-- Invoice Attachment (Mandatory) -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-2">
+                    <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-invoice"></i> <span data-i18n="label_upload_invoice">Upload GST Invoice (Mandatory) *</span>
+                    </div>
+                    <p class="text-[11px] text-emerald-700" data-i18n="hint_upload_invoice">Attach order invoice photo or PDF to prevent fake requests.</p>
+                    <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition">
+                        <i class="fa-solid fa-upload"></i> <span data-i18n="btn_select_invoice">Select Invoice File / Photo</span>
+                        <input type="file" accept="image/*,application/pdf" onchange="handleInvoiceUpload(event, 'return')" class="hidden">
+                    </label>
+                    <div id="return-invoice-file-name" class="text-xs font-bold text-emerald-700 hidden text-center">✓ Invoice Attached</div>
+                </div>
+
+                <!-- Unboxing Video Attachment -->
+                <div class="bg-pink-50 border border-pink-200 rounded-xl p-3.5 space-y-2">
+                    <div class="text-xs font-bold text-pink-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-video"></i> <span data-i18n="label_upload_video">Upload Unboxing / Product Video *</span>
+                    </div>
+                    <p class="text-[11px] text-pink-700" data-i18n="hint_upload_video">Record clear video showing parcel label and defect.</p>
+                    <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> <span data-i18n="btn_select_video">Select Video File (.mp4, .mov, .webm)</span>
+                        <input type="file" accept="video/*" onchange="handleUnboxingVideoUpload(event)" class="hidden">
+                    </label>
+                    <div id="return-video-file-name" class="text-xs font-bold text-emerald-700 hidden text-center">✓ Video Selected</div>
+                </div>
+
+                <div id="return-online-proof-box" class="hidden bg-blue-50/80 border border-blue-200 rounded-xl p-3.5 space-y-3">
+                    <div class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-receipt"></i> <span data-i18n="title_online_proof">Online Payment Verification (UTR &amp; Screenshot) *</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1" data-i18n="label_utr_12">12-Digit UTR / UPI Transaction ID *</label>
+                        <input type="text" id="return-utr-input" placeholder="Enter 12-digit UTR / Ref No." class="w-full border border-blue-300 rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-blue-600 font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1" data-i18n="label_screenshot">Upload Payment Screenshot *</label>
+                        <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition">
+                            <i class="fa-solid fa-upload"></i> <span data-i18n="btn_select_screenshot">Select Payment Screenshot</span>
+                            <input type="file" accept="image/*" onchange="handlePaymentProofUpload(event, 'return')" class="hidden">
+                        </label>
+                        <img id="return-payment-proof-preview" src="" class="hidden mt-2 w-full max-h-36 object-contain rounded-lg border bg-white p-1">
+                    </div>
+                </div>
+
+                <!-- Refund Bank Details Box (Only for Return) -->
+                <div id="refund-details-section" class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-3">
+                    <div class="space-y-1">
+                        <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-halved"></i> <span data-i18n="title_refund_account">Refund Account Details (Same Name Policy) *</span>
+                        </div>
+                        <p class="text-[11px] text-emerald-800 bg-emerald-100/80 px-2.5 py-1.5 rounded-lg border border-emerald-300/70">
+                            <i class="fa-solid fa-circle-info mr-1"></i> <span data-i18n="hint_same_name">Refund will ONLY be transferred to an account/UPI registered under</span> <strong id="required-holder-name-badge" class="underline">your order name</strong>.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <label class="flex items-center gap-2 bg-white border border-emerald-300 rounded-lg p-2 cursor-pointer font-semibold">
+                            <input type="radio" name="refund-method" value="UPI" checked onchange="toggleRefundFields()">
+                            <span data-i18n="opt_upi_fastest">UPI ID (Fastest)</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-white border border-emerald-300 rounded-lg p-2 cursor-pointer font-semibold">
+                            <input type="radio" name="refund-method" value="Bank Account" onchange="toggleRefundFields()">
+                            <span data-i18n="opt_bank_account">Bank Account</span>
+                        </label>
+                    </div>
+
+                    <div id="refund-upi-box" class="space-y-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-700 mb-0.5" data-i18n="label_holder_locked">Registered Account Holder Name (Locked)</label>
+                            <input type="text" id="refund-upi-holder" readonly class="w-full border border-stone-200 rounded-lg px-3 py-1.5 text-xs bg-stone-100 text-stone-700 font-bold cursor-not-allowed">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-700 mb-0.5" data-i18n="label_enter_upi">Enter Your UPI ID *</label>
+                            <input type="text" id="refund-upi-id" placeholder="e.g., 9876543210@ybl" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-emerald-600">
+                        </div>
+                    </div>
+
+                    <div id="refund-bank-box" class="hidden space-y-2 text-xs">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-semibold text-stone-700 mb-0.5" data-i18n="label_holder_locked">Account Holder Name (Locked) *</label>
+                                <input type="text" id="refund-acc-name" readonly class="w-full border border-stone-200 rounded-lg px-3 py-2 bg-stone-100 text-stone-800 font-bold cursor-not-allowed">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-stone-700 mb-0.5" data-i18n="label_bank_name">Bank Name *</label>
+                                <input type="text" id="refund-bank-name" placeholder="e.g., State Bank of India" class="w-full border border-stone-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-emerald-600">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-semibold text-stone-700 mb-0.5" data-i18n="label_acc_number">Bank Account Number *</label>
+                                <input type="text" id="refund-acc-number" placeholder="Enter Account Number" class="w-full border border-stone-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-stone-700 mb-0.5" data-i18n="label_ifsc">IFSC Code *</label>
+                                <input type="text" id="refund-ifsc" placeholder="e.g., SBIN0001234" class="w-full uppercase border border-stone-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-emerald-600">
+                            </div>
+                        </div>
+                    </div>
+
+                    <label class="flex items-start gap-2 text-[11px] text-stone-700 pt-1 cursor-pointer select-none">
+                        <input type="checkbox" id="refund-name-confirm" class="mt-0.5 rounded border-stone-400 text-emerald-600">
+                        <span><span data-i18n="confirm_holder_prefix">I confirm this UPI / Bank Account belongs to</span> <strong id="confirm-holder-text">me</strong>.</span>
+                    </label>
+                </div>
+
+                <!-- 4-Angle Photos -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50 text-center space-y-2">
+                        <div class="text-xs font-bold text-stone-700" data-i18n="angle_front">1. Front Side</div>
+                        <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
+                            <i class="fa-solid fa-camera"></i> <span data-i18n="btn_camera_upload">Camera / Upload</span>
+                            <input type="file" accept="image/*" capture="environment" onchange="handleAnglePhoto(event, 'front', 'return')" class="hidden">
+                        </label>
+                        <img id="return-preview-front" src="" class="hidden w-full h-24 object-cover rounded-lg border bg-white">
+                    </div>
+
+                    <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50 text-center space-y-2">
+                        <div class="text-xs font-bold text-stone-700" data-i18n="angle_back">2. Back Side</div>
+                        <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
+                            <i class="fa-solid fa-camera"></i> <span data-i18n="btn_camera_upload">Camera / Upload</span>
+                            <input type="file" accept="image/*" capture="environment" onchange="handleAnglePhoto(event, 'back', 'return')" class="hidden">
+                        </label>
+                        <img id="return-preview-back" src="" class="hidden w-full h-24 object-cover rounded-lg border bg-white">
+                    </div>
+
+                    <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50 text-center space-y-2">
+                        <div class="text-xs font-bold text-stone-700" data-i18n="angle_right">3. Right Side</div>
+                        <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
+                            <i class="fa-solid fa-camera"></i> <span data-i18n="btn_camera_upload">Camera / Upload</span>
+                            <input type="file" accept="image/*" capture="environment" onchange="handleAnglePhoto(event, 'right', 'return')" class="hidden">
+                        </label>
+                        <img id="return-preview-right" src="" class="hidden w-full h-24 object-cover rounded-lg border bg-white">
+                    </div>
+
+                    <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50 text-center space-y-2">
+                        <div class="text-xs font-bold text-stone-700" data-i18n="angle_left">4. Left Side</div>
+                        <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
+                            <i class="fa-solid fa-camera"></i> <span data-i18n="btn_camera_upload">Camera / Upload</span>
+                            <input type="file" accept="image/*" capture="environment" onchange="handleAnglePhoto(event, 'left', 'return')" class="hidden">
+                        </label>
+                        <img id="return-preview-left" src="" class="hidden w-full h-24 object-cover rounded-lg border bg-white">
+                    </div>
+                </div>
+                
+                <div id="return-photo-count" class="text-xs font-semibold text-stone-500 text-right">
+                    Uploaded: 0 / 3 minimum required
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-3 border-t">
+                <button type="button" onclick="closeReturnModal()" class="px-4 py-2 bg-stone-200 text-stone-800 rounded-xl text-sm font-semibold hover:bg-stone-300 transition" data-i18n="btn_cancel">Cancel</button>
+                <button type="button" id="submit-return-btn" onclick="submitReturnRequest()" class="px-5 py-2 bg-amber-500 text-white rounded-xl text-sm font-bold hover:bg-amber-600 shadow transition" data-i18n="btn_submit_request">
+                    Submit Request
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancel Order Modal -->
+    <div id="cancel-modal" class="hidden fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-lg font-bold text-red-600"><i class="fa-solid fa-ban mr-2"></i><span data-i18n="title_cancel_order">Cancel Order</span></h3>
+                <button type="button" onclick="closeCancelModal()" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
+            </div>
+
+            <div class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1" data-i18n="label_cancel_reason">Reason for Cancellation *</label>
+                    <textarea id="cancel-reason-input" rows="2" placeholder="Write reason for cancelling..." class="w-full border border-stone-300 rounded-xl p-2.5 text-sm focus:outline-none focus:border-red-500"></textarea>
+                </div>
+
+                <div id="cancel-online-invoice-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-2 text-xs">
+                    <div class="font-bold text-emerald-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-invoice"></i> <span data-i18n="label_upload_invoice_refund">Upload Invoice for Refund Verification *</span>
+                    </div>
+                    <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition">
+                        <i class="fa-solid fa-upload"></i> <span data-i18n="btn_upload_invoice">Upload Invoice File / Photo</span>
+                        <input type="file" accept="image/*,application/pdf" onchange="handleInvoiceUpload(event, 'cancel')" class="hidden">
+                    </label>
+                    <div id="cancel-invoice-file-name" class="text-xs font-bold text-emerald-700 hidden text-center">✓ Invoice Attached</div>
+                </div>
+
+                <div id="cancel-online-refund-box" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3.5 space-y-3 text-xs">
+                    <div class="font-bold text-blue-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-building-columns"></i> <span data-i18n="title_online_refund_details">Online Payment Refund Details *</span>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1" data-i18n="label_utr_12">12-Digit Payment UTR / Transaction ID *</label>
+                        <input type="text" id="cancel-utr-input" placeholder="Enter 12-digit UTR Number" class="w-full border border-blue-300 rounded-lg px-3 py-2 bg-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1" data-i18n="label_refund_upi">Refund UPI ID (Where you want refund) *</label>
+                        <input type="text" id="cancel-refund-upi" placeholder="e.g., 9876543210@ybl" class="w-full border border-blue-300 rounded-lg px-3 py-2 bg-white">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1" data-i18n="label_screenshot">Upload Payment Screenshot *</label>
+                        <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition">
+                            <i class="fa-solid fa-camera"></i> <span data-i18n="btn_upload_screenshot">Upload Payment Screenshot</span>
+                            <input type="file" accept="image/*" onchange="handlePaymentProofUpload(event, 'cancel')" class="hidden">
+                        </label>
+                        <img id="cancel-payment-proof-preview" src="" class="hidden mt-2 w-full max-h-36 object-contain rounded-lg border bg-white p-1">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2.5 pt-3 border-t">
+                <button type="button" onclick="closeCancelModal()" class="px-4 py-2 bg-stone-200 text-stone-800 rounded-xl text-xs font-bold hover:bg-stone-300" data-i18n="btn_close">Close</button>
+                <button type="button" id="confirm-cancel-btn" onclick="confirmCancelOrderSubmit()" class="px-5 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700 shadow" data-i18n="btn_confirm_cancel">
+                    Confirm Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rate Product Modal -->
+    <div id="ratingModal" class="hidden fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-lg font-bold text-stone-800" data-i18n="title_rate_outfit">★ Rate This Outfit</h3>
+                <button type="button" onclick="closeRatingModal()" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-stone-700" data-i18n="label_your_rating">Your Rating:</span>
+                <div style="font-size:28px; cursor:pointer; user-select:none; line-height:1;">
+                    <span class="star-btn" onclick="selectStar(1)" style="color:#f59e0b;">★</span>
+                    <span class="star-btn" onclick="selectStar(2)" style="color:#f59e0b;">★</span>
+                    <span class="star-btn" onclick="selectStar(3)" style="color:#f59e0b;">★</span>
+                    <span class="star-btn" onclick="selectStar(4)" style="color:#f59e0b;">★</span>
+                    <span class="star-btn" onclick="selectStar(5)" style="color:#f59e0b;">★</span>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-stone-700 mb-1" data-i18n="label_write_review">Write Your Review *</label>
+                <textarea id="reviewComment" rows="2" placeholder="Share your experience (fabric, fitting, quality)..." class="w-full border border-stone-300 rounded-xl p-2.5 text-sm focus:outline-none focus:border-pink-500"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50 text-center space-y-2">
+                    <div class="text-xs font-bold text-stone-700" data-i18n="angle_front">1. Front Side</div>
+                    <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
+                        <i class="fa-solid fa-camera"></i> <span data-i18n="btn_camera_upload">Camera / Upload</span>
+                        <input type="file" accept="image/*" capture="environment" onchange="handleAnglePhoto(event, 'front', 'review')" class="hidden">
+                    </label>
+                    <img id="review-preview-front" src="" class="hidden w-full h-24 object-cover rounded-lg border bg-white">
+                </div>
+
+                <div class="border border-stone-200 rounded-xl p-2.5 bg-stone-50 text-center space-y-2">
+                    <div class="text-xs font-bold text-stone-700" data-i18n="angle_back">2. Back Side</div>
+                    <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 w-full py-2 px-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold rounded-lg transition">
+                        <i class="fa-solid fa-camera"></i> <span data-i18n="btn_camera_upload">Camera / Upload</span>
+                        <input type="file" accept="image/*" capture="environment" onchange="handleAnglePhoto(event, 'back', 'review')" class="hidden">
+                    </label>
+                    <img id="review-preview-back" src="" class="hidden w-full h-24 object-cover rounded-lg border bg-white">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-3 border-t">
+                <button type="button" onclick="closeRatingModal()" class="px-4 py-2 bg-stone-200 text-stone-800 rounded-xl text-sm font-semibold hover:bg-stone-300 transition" data-i18n="btn_cancel">Cancel</button>
+                <button type="button" id="submitReviewBtn" onclick="submitReview()" class="px-5 py-2 bg-pink-600 text-white rounded-xl text-sm font-bold hover:bg-pink-700 shadow transition" data-i18n="btn_submit_review">
+                    Submit Review
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Smooth Alert & Confirm Modal -->
+    <div id="customPopupOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(3px); z-index:99999; justify-content:center; align-items:center; padding:16px;">
+        <div style="background:#ffffff; border-radius:20px; width:100%; max-width:360px; padding:24px; box-shadow:0 20px 35px rgba(0,0,0,0.18); text-align:center; animation:popScale 0.2s ease-out;">
+            <div id="customPopupIcon" style="width:48px; height:48px; margin:0 auto 14px; border-radius:50%; background:#fce7f3; color:#db2777; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:bold;">!</div>
+            <h3 id="customPopupTitle" style="margin:0 0 8px; font-size:18px; font-weight:700; color:#1c1917;">Notice</h3>
+            <p id="customPopupMessage" style="margin:0 0 16px; font-size:14px; color:#57534e; line-height:1.5; white-space:pre-line;"></p>
+            <div id="customPopupButtons" style="display:flex; gap:10px; justify-content:center;">
+                <button id="customPopupCancelBtn" style="display:none; flex:1; padding:10px 16px; border:1px solid #d6d3d1; background:#f5f5f4; color:#44403c; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer;" data-i18n="btn_cancel">Cancel</button>
+                <button id="customPopupOkBtn" style="flex:1; padding:10px 16px; border:none; background:#db2777; color:#ffffff; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer;" data-i18n="btn_ok">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Central Language Gate & Translation Script -->
+    <script src="lang.js"></script>
+
+    <script>
+        const CLOUDINARY_CLOUD_NAME = "rzkmuma9";
+        const CLOUDINARY_UPLOAD_PRESET = "ml_default";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCZusA-DD8Tgz1Ak3GYT7zxFcqIvomDgj0",
+            authDomain: "auth.pinkilatestfashions.in",
+            projectId: "pinki-latest-fashions",
+            storageBucket: "pinki-latest-fashions.firebasestorage.app",
+            messagingSenderId: "668264461811",
+            appId: "1:668264461811:web:d51468e474750e69634e86",
+            measurementId: "G-21HR2KLRJY"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        window.db = firebase.firestore();
+
+        function getOrdersDb() {
+            if (window.db) return window.db;
+            if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
+                window.db = firebase.firestore();
+                return window.db;
+            }
+            return null;
+        }
+
+        function triggerOrdersTranslate(scopeNode = document) {
+            if (typeof window.applySiteTranslations === "function") {
+                setTimeout(() => {
+                    window.applySiteTranslations(scopeNode);
+                }, 100);
+            }
+        }
+
+        function tOrd(key, fallback = "") {
+            if (typeof window.getSiteText === "function") {
+                return window.getSiteText(key, fallback);
+            }
+            return fallback || key;
+        }
+
+        function formatOrderStatus(statusRaw) {
+            const cleaned = String(statusRaw || "Processing").trim();
+            if (typeof window.getLocalizedOrderStatus === "function") {
+                const localized = window.getLocalizedOrderStatus(cleaned, "");
+                if (localized && localized !== `status_${cleaned.toLowerCase().replace(/\s+/g, "_")}`) {
+                    return localized;
+                }
+            }
+            return cleaned.replaceAll("_", " ");
+        }
+
+        window.showAlert = function(messageOrKey, title = "Pinki Latest Fashions", type = "info", fallbackMessage = "") {
+            if (typeof window.showSitePopup === "function") {
+                const hasKey = !fallbackMessage && /^[a-zA-Z0-9_]+$/.test(messageOrKey);
+                const textToShow = hasKey ? messageOrKey : (fallbackMessage || messageOrKey);
+                return window.showSitePopup(textToShow, type);
+            }
+
+            return new Promise((resolve) => {
+                const overlay = document.getElementById("customPopupOverlay");
+                const icon = document.getElementById("customPopupIcon");
+                document.getElementById("customPopupTitle").innerText = title;
+                document.getElementById("customPopupMessage").innerText = fallbackMessage || messageOrKey;
+                
+                if (type === "error") {
+                    icon.style.background = "#fee2e2"; icon.style.color = "#dc2626"; icon.innerText = "✕";
+                } else if (type === "success") {
+                    icon.style.background = "#dcfce7"; icon.style.color = "#16a34a"; icon.innerText = "✓";
+                } else {
+                    icon.style.background = "#fce7f3"; icon.style.color = "#db2777"; icon.innerText = "!";
+                }
+
+                document.getElementById("customPopupCancelBtn").style.display = "none";
+                const okBtn = document.getElementById("customPopupOkBtn");
+                okBtn.innerText = tOrd("btn_ok", "OK");
+                overlay.style.display = "flex";
+
+                okBtn.onclick = () => {
+                    overlay.style.display = "none";
+                    resolve(true);
+                };
+            });
+        };
+
+        window.showConfirm = function(message, title = "Confirm") {
+            return new Promise((resolve) => {
+                const overlay = document.getElementById("customPopupOverlay");
+                const icon = document.getElementById("customPopupIcon");
+                document.getElementById("customPopupTitle").innerText = title;
+                document.getElementById("customPopupMessage").innerText = message;
+                
+                icon.style.background = "#fce7f3"; icon.style.color = "#db2777"; icon.innerText = "?";
+
+                const cancelBtn = document.getElementById("customPopupCancelBtn");
+                const okBtn = document.getElementById("customPopupOkBtn");
+                cancelBtn.style.display = "block";
+                cancelBtn.innerText = tOrd("btn_cancel", "Cancel");
+                okBtn.innerText = tOrd("btn_confirm", "Confirm");
+                overlay.style.display = "flex";
+
+                cancelBtn.onclick = () => {
+                    overlay.style.display = "none";
+                    resolve(false);
+                };
+                okBtn.onclick = () => {
+                    overlay.style.display = "none";
+                    resolve(true);
+                };
+            });
+        };
+
+        function parseFlexibleDate(dateStr) {
+            if (!dateStr) return null;
+            if (typeof dateStr === "object" && typeof dateStr.toDate === "function") {
+                return dateStr.toDate();
+            }
+            const cleanStr = String(dateStr).trim();
+            if (cleanStr.includes('/')) {
+                const parts = cleanStr.split(/[\/\s,]+/);
+                if (parts.length >= 3) {
+                    const day = parseInt(parts[0], 10);
+                    const month = parseInt(parts[1], 10) - 1;
+                    const year = parseInt(parts[2], 10);
+                    const hour = parts[3] ? parseInt(parts[3].split(':')[0], 10) : 0;
+                    const minute = parts[4] ? parseInt(parts[4], 10) : 0;
+                    const second = parts[5] ? parseInt(parts[5], 10) : 0;
+                    const customDate = new Date(year, month, day, hour, minute, second);
+                    if (!isNaN(customDate.getTime())) return customDate;
+                }
+            }
+            const fallback = new Date(cleanStr);
+            return isNaN(fallback.getTime()) ? null : fallback;
+        }
+
+        function getReturnWindowStatus(order) {
+            const statusRaw = String(order.deliveryStatus || order.status || "").toLowerCase();
+            if (statusRaw.includes("deliver") || statusRaw.includes("complete")) {
+                const refDateStr = order.deliveredAt || order.updatedAt || order.orderDate;
+                const refDate = parseFlexibleDate(refDateStr);
+                if (refDate) {
+                    const now = new Date();
+                    const msInDay = 24 * 60 * 60 * 1000;
+                    const diffTime = now.getTime() - refDate.getTime();
+                    const daysPassed = Math.floor(diffTime / msInDay);
+                    const safeDaysPassed = daysPassed < 0 ? 0 : daysPassed;
+                    const daysLeft = 7 - safeDaysPassed;
+                    return {
+                        isExpired: safeDaysPassed >= 7,
+                        daysLeft: Math.max(0, daysLeft)
+                    };
+                }
+                return { isExpired: false, daysLeft: 7 };
+            }
+            return { isExpired: false, daysLeft: 7 };
+        }
+
+        const loggedInRaw = sessionStorage.getItem("currentLoggedInUser");
+        if (!loggedInRaw) {
+            window.location.href = "account24.html";
+        }
+        
+        const currentUser = loggedInRaw ? JSON.parse(loggedInRaw) : {};
+        const userInfoEl = document.getElementById("user-info");
+        if (userInfoEl && currentUser.name) {
+            userInfoEl.innerText = `${tOrd("Hello", "Hello")}, ${currentUser.name}`;
+        }
+
+        let selectedReturnDocId = null;
+        let selectedReturnOrderName = "";
+        let selectedCancelDocId = null;
+        let loadedOrdersMap = {};
+        window.returnPhotos = { front: "", back: "", right: "", left: "" };
+        window.reviewAnglePhotos = { front: "", back: "", right: "", left: "" };
+        window.returnPaymentProofImage = "";
+        window.cancelPaymentProofImage = "";
+        window.selectedUnboxingVideoFile = null;
+        window.returnInvoiceFile = null;
+        window.cancelInvoiceFile = null;
+
+        function isOnlineOrder(order) {
+            const pm = (order.paymentMethod || "").toUpperCase();
+            const ps = (order.paymentStatus || "").toUpperCase();
+            return pm.includes("ONLINE") || pm.includes("UPI") || pm.includes("PAID") || ps.includes("PAID");
+        }
+
+        function toggleRequestTypeForm() {
+            const reqType = document.querySelector('input[name="request-type"]:checked')?.value || "return";
+            const policyBox = document.getElementById("dynamic-policy-box");
+            const refundBox = document.getElementById("refund-details-section");
+            const exchangeBox = document.getElementById("exchange-details-box");
+            const returnCatSection = document.getElementById("return-category-section");
+            const returnReasonContainer = document.getElementById("return-reason-container");
+            const modalTitle = document.getElementById("return-modal-title");
+            const submitBtn = document.getElementById("submit-return-btn");
+
+            if (reqType === "exchange") {
+                refundBox.classList.add("hidden");
+                exchangeBox.classList.remove("hidden");
+                returnCatSection.classList.add("hidden");
+                returnReasonContainer.classList.add("hidden");
+                modalTitle.innerHTML = `<i class="fa-solid fa-arrows-rotate text-purple-600 mr-2"></i>${tOrd("title_exchange_modal", "Exchange Product & Guidelines")}`;
+                submitBtn.innerText = tOrd("btn_submit_exchange", "Submit Exchange");
+
+                policyBox.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div class="font-bold text-purple-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-contract text-purple-600"></i> ${tOrd("exchange_guide_title", "Exchange Policy & Amount Adjustment Guide")} *
+                        </div>
+                        <a href="exchange-policy24.html" class="text-purple-700 font-bold underline text-[11px] hover:text-purple-900">${tOrd("link_read_full_policy", "Read Full Policy")} ↗</a>
+                    </div>
+                    <p class="text-stone-600 text-[11px] leading-relaxed">
+                        ${tOrd("exchange_guide_desc", "Exchanges are allowed within 7 days. No cash refund for exchanges; original Order ID amount is adjusted towards the new order after Hub QC inspection.")}
+                    </p>
+                    <label class="flex items-start gap-2 pt-1 cursor-pointer select-none">
+                        <input type="checkbox" id="modal-policy-agree" class="mt-0.5 rounded border-stone-400 text-purple-600 w-4 h-4">
+                        <span class="font-semibold text-stone-800">${tOrd("agree_exchange_terms", "I understand and agree to all Exchange rules, Hub QC inspection and Order ID adjustment terms.")}</span>
+                    </label>
+                `;
+            } else {
+                refundBox.classList.remove("hidden");
+                exchangeBox.classList.add("hidden");
+                returnCatSection.classList.remove("hidden");
+                returnReasonContainer.classList.remove("hidden");
+                modalTitle.innerHTML = `<i class="fa-solid fa-rotate-left text-amber-500 mr-2"></i>${tOrd("title_return_modal", "Return Product & Refund Details")}`;
+                submitBtn.innerText = tOrd("btn_submit_return", "Submit Return");
+
+                policyBox.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div class="font-bold text-amber-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-contract text-amber-600"></i> ${tOrd("return_guide_title", "Return & Refund Guidelines")} *
+                        </div>
+                        <a href="return-policy24.html" class="text-amber-700 font-bold underline text-[11px] hover:text-amber-900">${tOrd("link_read_full_policy", "Read Full Policy")} ↗</a>
+                    </div>
+                    <p class="text-stone-600 text-[11px] leading-relaxed">
+                        ${tOrd("return_guide_desc", "Returns accepted within 7 days (damage reporting within 24-48 hrs). Unboxing video, GST invoice & Same-Name bank verification are mandatory.")}
+                    </p>
+                    <label class="flex items-start gap-2 pt-1 cursor-pointer select-none">
+                        <input type="checkbox" id="modal-policy-agree" class="mt-0.5 rounded border-stone-400 text-amber-600 w-4 h-4">
+                        <span class="font-semibold text-stone-800">${tOrd("agree_return_terms", "I have read and agree to all Return guidelines, Hub QC and Same-Name verification terms.")}</span>
+                    </label>
+                `;
+            }
+
+            triggerOrdersTranslate(document.getElementById("return-modal"));
+        }
+
+        function toggleReturnReasons() {
+            const category = document.querySelector('input[name="return-category"]:checked')?.value || "damage";
+            const reasonSelect = document.getElementById("return-fixed-reason");
+            if (!reasonSelect) return;
+
+            reasonSelect.innerHTML = "";
+
+            if (category === "damage") {
+                const damageReasons = [
+                    tOrd("reason_dmg_1", "Product is completely damaged / broken"),
+                    tOrd("reason_dmg_2", "Major fabric defect / torn item"),
+                    tOrd("reason_dmg_3", "Wrong product / color received"),
+                    tOrd("reason_dmg_4", "Missing items / incomplete set received")
+                ];
+                damageReasons.forEach(res => {
+                    const opt = document.createElement("option");
+                    opt.value = res;
+                    opt.innerText = res;
+                    reasonSelect.appendChild(opt);
+                });
+            } else {
+                const sizeReasons = [
+                    tOrd("reason_size_1", "Size is too small (Need bigger size)"),
+                    tOrd("reason_size_2", "Size is too big (Need smaller size)"),
+                    tOrd("reason_size_3", "Product quality/fitting not as expected"),
+                    tOrd("reason_size_4", "Did not like the fabric / colour choice")
+                ];
+                sizeReasons.forEach(res => {
+                    const opt = document.createElement("option");
+                    opt.value = res;
+                    opt.innerText = res;
+                    reasonSelect.appendChild(opt);
+                });
+            }
+        }
+
+        function handleUnboxingVideoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            window.selectedUnboxingVideoFile = file;
+            const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+            const nameDiv = document.getElementById("return-video-file-name");
+            nameDiv.innerText = `✓ ${file.name} (${sizeInMB} MB)`;
+            nameDiv.classList.remove("hidden");
+        }
+
+        function handleInvoiceUpload(event, mode) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (mode === "return") {
+                    window.returnInvoiceFile = e.target.result;
+                    const nameDiv = document.getElementById("return-invoice-file-name");
+                    nameDiv.innerText = `✓ ${file.name}`;
+                    nameDiv.classList.remove("hidden");
+                } else {
+                    window.cancelInvoiceFile = e.target.result;
+                    const nameDiv = document.getElementById("cancel-invoice-file-name");
+                    nameDiv.innerText = `✓ ${file.name}`;
+                    nameDiv.classList.remove("hidden");
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function uploadVideoToCloudinary(videoFile, orderIdentifier) {
+            const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`;
+            const formData = new FormData();
+            formData.append("file", videoFile);
+            formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+            formData.append("folder", "pinki_return_videos");
+            formData.append("public_id", `order_${orderIdentifier}_${Date.now()}`);
+
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error?.message || "Cloudinary video upload failed");
+            }
+
+            const data = await response.json();
+            return data.secure_url;
+        }
+
+        async function uploadImageToCloudinaryForReturn(base64Data, labelName, orderIdentifier) {
+            const res = await fetch(base64Data);
+            const blob = await res.blob();
+
+            const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`;
+            const formData = new FormData();
+            formData.append("file", blob);
+            formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+            formData.append("folder", "pinki_return_photos");
+            formData.append("public_id", `order_${orderIdentifier}_${labelName}_${Date.now()}`);
+
+            const response = await fetch(url, {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error?.message || "Cloudinary file upload failed");
+            }
+
+            const data = await response.json();
+            return data.secure_url;
+        }
+
+        function handlePaymentProofUpload(event, mode) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement("canvas");
+                    const MAX_WIDTH = 1000;
+                    const scaleSize = img.width > MAX_WIDTH ? (MAX_WIDTH / img.width) : 1;
+                    canvas.width = img.width * scaleSize;
+                    canvas.height = img.height * scaleSize;
+
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressedData = canvas.toDataURL("image/jpeg", 0.95);
+
+                    if (mode === "return") {
+                        window.returnPaymentProofImage = compressedData;
+                        const prev = document.getElementById("return-payment-proof-preview");
+                        prev.src = compressedData;
+                        prev.classList.remove("hidden");
+                    } else {
+                        window.cancelPaymentProofImage = compressedData;
+                        const prev = document.getElementById("cancel-payment-proof-preview");
+                        prev.src = compressedData;
+                        prev.classList.remove("hidden");
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function toggleRefundFields() {
+            const selectedMethod = document.querySelector('input[name="refund-method"]:checked')?.value || "UPI";
+            const upiBox = document.getElementById("refund-upi-box");
+            const bankBox = document.getElementById("refund-bank-box");
+
+            if (selectedMethod === "UPI") {
+                upiBox.classList.remove("hidden");
+                bankBox.classList.add("hidden");
+            } else {
+                upiBox.classList.add("hidden");
+                bankBox.classList.remove("hidden");
+            }
+        }
+
+        function handleAnglePhoto(event, angle, mode) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement("canvas");
+                    const MAX_WIDTH = 1000;
+                    const scaleSize = img.width > MAX_WIDTH ? (MAX_WIDTH / img.width) : 1;
+                    canvas.width = img.width * scaleSize;
+                    canvas.height = img.height * scaleSize;
+
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    const compressedData = canvas.toDataURL("image/jpeg", 0.95);
+
+                    if (mode === "return") {
+                        window.returnPhotos[angle] = compressedData;
+                        const previewImg = document.getElementById(`return-preview-${angle}`);
+                        previewImg.src = compressedData;
+                        previewImg.classList.remove("hidden");
+                        updateAnglePhotoCount("return", 3);
+                    } else if (mode === "review") {
+                        window.reviewAnglePhotos[angle] = compressedData;
+                        const previewImg = document.getElementById(`review-preview-${angle}`);
+                        previewImg.src = compressedData;
+                        previewImg.classList.remove("hidden");
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateAnglePhotoCount(mode, minRequired) {
+            const store = (mode === "return") ? window.returnPhotos : window.reviewAnglePhotos;
+            const count = Object.values(store).filter(val => val !== "").length;
+            const statusElem = document.getElementById(`${mode}-photo-count`);
+            if (!statusElem) return;
+
+            statusElem.innerText = `${tOrd("label_uploaded", "Uploaded")}: ${count} / ${minRequired}`;
+            if (count >= minRequired) {
+                statusElem.className = "text-xs font-bold text-emerald-600 text-right";
+            } else {
+                statusElem.className = "text-xs font-semibold text-stone-500 text-right";
+            }
+        }
+
+        async function loadUserOrders() {
+            const ordersList = document.getElementById("orders-list");
+            const loading = document.getElementById("loading");
+            const noOrders = document.getElementById("no-orders");
+            const database = getOrdersDb();
+
+            if (!currentUser.email || !database) {
+                loading.classList.add("hidden");
+                noOrders.classList.remove("hidden");
+                triggerOrdersTranslate(document);
+                return;
+            }
+
+            const loggedEmail = currentUser.email.trim().toLowerCase();
+
+            try {
+                const snapshot = await database.collection("orders").get();
+                loading.classList.add("hidden");
+
+                const matchedOrders = [];
+                loadedOrdersMap = {};
+
+                snapshot.forEach(doc => {
+                    const order = doc.data();
+                    const dbEmail = (order.email || order.userEmail || "").trim().toLowerCase();
+                    
+                    if (dbEmail === loggedEmail) {
+                        const item = { id: doc.id, ...order };
+                        matchedOrders.push(item);
+                        loadedOrdersMap[doc.id] = item;
+                    }
+                });
+
+                if (matchedOrders.length === 0) {
+                    noOrders.classList.remove("hidden");
+                    ordersList.innerHTML = "";
+                    triggerOrdersTranslate(document);
+                    return;
+                }
+
+                noOrders.classList.add("hidden");
+                ordersList.innerHTML = "";
+
+                matchedOrders.forEach(order => {
+                    const docId = order.id;
+                    const statusRaw = (order.deliveryStatus || order.status || "packing").toLowerCase();
+                    const isCancelled = statusRaw.includes("cancel") && !statusRaw.includes("inspection_failed");
+                    
+                    const isFraudInspectionFailed = statusRaw === "inspection_failed_no_refund";
+                    const isReturnRejected = statusRaw === "return_rejected" || statusRaw === "return rejected";
+                    const isReturnFlow = !isReturnRejected && !isFraudInspectionFailed && !isCancelled && (
+                        statusRaw.includes("return") || 
+                        statusRaw.includes("pickup") || 
+                        statusRaw.includes("picked") ||
+                        statusRaw.includes("refund") ||
+                        statusRaw.includes("exchange")
+                    );
+                    
+                    const canCancelReturn = isReturnFlow && (
+                        statusRaw === "return_requested" || 
+                        statusRaw === "online_qc_pending" || 
+                        statusRaw === "exchange_requested"
+                    );
+
+                    const isDelivered = statusRaw.includes("delivered") || statusRaw.includes("deliver");
+                    const returnWindow = getReturnWindowStatus(order);
+
+                    let paymentMethodText = order.paymentMethod || "COD";
+                    let paymentStatusText = order.paymentStatus || "Pending";
+                    let paymentStatusClass = "text-stone-600";
+
+                    if (isDelivered && !isOnlineOrder(order)) {
+                        paymentStatusText = tOrd("pay_status_cod_paid", "Paid");
+                        paymentStatusClass = "text-emerald-600 font-bold";
+                    } else if (isOnlineOrder(order)) {
+                        paymentStatusText = tOrd("pay_status_paid", "Paid");
+                        paymentStatusClass = "text-emerald-600 font-bold";
+                    }
+
+                    let actionButtonsHTML = "";
+                    if (isFraudInspectionFailed) {
+                        actionButtonsHTML = `
+                            <div class="text-xs font-bold px-3 py-2 rounded-xl bg-red-600 text-white text-center shadow-sm">
+                                🚨 ${tOrd("status_inspection_failed", "Inspection Failed")}
+                            </div>`;
+                    } else if (isCancelled) {
+                        actionButtonsHTML = `<span class="text-sm font-bold px-3 py-1.5 rounded-xl bg-red-100 text-red-700 self-center">${tOrd("status_cancelled", "Order Cancelled")}</span>`;
+                    } else if (isReturnFlow) {
+                        actionButtonsHTML = `<span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-center uppercase">${formatOrderStatus(statusRaw)}</span>`;
+                        if (canCancelReturn) {
+                            actionButtonsHTML += `
+                                <button type="button" onclick="cancelActiveReturn('${docId}')" class="px-4 py-1.5 bg-stone-800 text-white font-bold rounded-xl text-xs hover:bg-stone-900 shadow-sm transition">
+                                    ✕ ${tOrd("btn_cancel_request", "Cancel Request")}
+                                </button>`;
+                        } else {
+                            actionButtonsHTML += `<span class="text-[10px] text-stone-500 text-center">${tOrd("note_pickup_started", "Pickup/Process initiated")}</span>`;
+                        }
+                    } else if (isDelivered || isReturnRejected) {
+                        if (!order.isRated) {
+                            actionButtonsHTML += `
+                                <button type="button" onclick="openRatingModal('${docId}', '${order.productId || 1}')" class="px-4 py-2 bg-pink-600 text-white font-bold rounded-xl text-sm hover:bg-pink-700 shadow-sm transition">
+                                    ★ ${tOrd("btn_rate_product", "Rate Product")}
+                                </button>`;
+                        } else {
+                            actionButtonsHTML += `<span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-center">✓ ${tOrd("label_rated", "Rated")}</span>`;
+                        }
+
+                        if (!returnWindow.isExpired && !isReturnRejected) {
+                            actionButtonsHTML += `
+                                <button type="button" onclick="openReturnModal('${docId}')" class="px-4 py-2 bg-amber-500 text-white font-bold rounded-xl text-sm hover:bg-amber-600 shadow-sm transition">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i> ${tOrd("btn_return_exchange", "Return / Exchange")}
+                                </button>
+                                <span class="text-[11px] text-stone-500 text-center font-medium">${returnWindow.daysLeft} ${tOrd("label_days_left", "day(s) left")}</span>`;
+                        } else {
+                            actionButtonsHTML += `
+                                <span class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-stone-100 text-stone-500 text-center border border-stone-200">
+                                    ${isReturnRejected ? tOrd("status_request_rejected", "Request Rejected") : tOrd("status_window_closed", "Window Closed")}
+                                </span>`;
+                        }
+                    } else {
+                        actionButtonsHTML = `
+                            <button type="button" onclick="openCancelModal('${docId}')" class="px-4 py-2 bg-red-600 text-white font-bold rounded-xl text-sm hover:bg-red-700 shadow-sm transition">
+                                <i class="fa-solid fa-xmark mr-1"></i> ${tOrd("btn_cancel_order", "Cancel Order")}
+                            </button>`;
+                    }
+
+                    const invoiceButtonHTML = `
+                        <a href="invoice24.html?orderId=${docId}" target="_blank" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-600 text-white font-bold rounded-xl text-sm hover:bg-emerald-700 shadow-sm transition">
+                            <i class="fa-solid fa-file-invoice"></i> ${tOrd("btn_view_invoice", "View Your Invoice")}
+                        </a>
+                    `;
+
+                    const card = document.createElement("div");
+                    card.className = "bg-white p-5 rounded-2xl shadow-sm border border-stone-200 flex flex-col md:flex-row justify-between gap-4";
+
+                    card.innerHTML = `
+                        <div class="space-y-1 flex-grow">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs bg-pink-100 text-pink-700 font-bold px-2.5 py-0.5 rounded-full">ID: ${order.orderId || docId}</span>
+                                <span class="text-xs text-stone-500">${order.orderDate || ""}</span>
+                            </div>
+                            <h2 class="text-lg font-bold text-stone-800">${order.productName || "Product"}</h2>
+                            <p class="text-sm text-stone-600">${tOrd("label_total_amount", "Total Amount")}: <span class="font-bold text-pink-600">₹${order.totalAmount}</span> (${paymentMethodText} - <span class="text-xs font-semibold ${paymentStatusClass}">${paymentStatusText}</span>)</p>
+                            <p class="text-sm">${tOrd("label_order_status", "Order Status")}: <span class="font-bold capitalize text-blue-600">${formatOrderStatus(order.deliveryStatus || "Processing")}</span></p>
+                        </div>
+                        <div class="flex md:flex-col justify-end gap-2 shrink-0">
+                            ${invoiceButtonHTML}
+                            ${actionButtonsHTML}
+                        </div>
+                    `;
+
+                    ordersList.appendChild(card);
+                });
+
+                triggerOrdersTranslate(document);
+
+            } catch (err) {
+                loading.innerText = "Error loading orders: " + err.message;
+            }
+        }
+
+        async function cancelActiveReturn(docId) {
+            const database = getOrdersDb();
+            if (!database) return;
+            const isConfirmed = await showConfirm(tOrd("confirm_cancel_request", "Are you sure you want to cancel your request and keep the product?"), tOrd("btn_cancel_request", "Cancel Request"));
+            if (!isConfirmed) return;
+            try {
+                await database.collection("orders").doc(docId).update({
+                    deliveryStatus: "delivered",
+                    requestCancelledByUserAt: new Date().toLocaleString()
+                });
+                await showAlert("requestCancelledSuccess", "Cancelled", "success", "Your request has been cancelled successfully.");
+                loadUserOrders();
+            } catch (err) {
+                await showAlert("serverError", "Error", "error", err.message);
+            }
+        }
+
+        function openCancelModal(docId) {
+            const orderObj = loadedOrdersMap[docId] || {};
+            const statusRaw = (orderObj.deliveryStatus || "").toLowerCase();
+            const isOnline = isOnlineOrder(orderObj);
+
+            if (statusRaw.includes("shipped") || statusRaw.includes("dispatched") || statusRaw.includes("out for delivery") || statusRaw.includes("delivered")) {
+                showAlert("cannotCancelShipped", "Cannot Cancel", "error", "Order cannot be cancelled because it has already been shipped or delivered.");
+                return;
+            }
+
+            if (isOnline) {
+                const orderDateStr = orderObj.orderDate || orderObj.createdAt;
+                const orderTime = parseFlexibleDate(orderDateStr);
+                if (orderTime) {
+                    const hoursPassed = (new Date().getTime() - orderTime.getTime()) / (1000 * 60 * 60);
+                    if (hoursPassed > 24) {
+                        showAlert("cancelWindowExpired", "Cancellation Time Expired", "error", "Online payment orders can only be cancelled within 24 hours of placing the order.");
+                        return;
+                    }
+                }
+            }
+
+            selectedCancelDocId = docId;
+            window.cancelPaymentProofImage = "";
+            window.cancelInvoiceFile = null;
+            document.getElementById("cancel-reason-input").value = "";
+            document.getElementById("cancel-utr-input").value = "";
+            document.getElementById("cancel-refund-upi").value = "";
+            document.getElementById("cancel-invoice-file-name").classList.add("hidden");
+            const prev = document.getElementById("cancel-payment-proof-preview");
+            prev.src = "";
+            prev.classList.add("hidden");
+
+            const onlineBox = document.getElementById("cancel-online-refund-box");
+            const onlineInvoiceBox = document.getElementById("cancel-online-invoice-box");
+            
+            if (isOnline) {
+                onlineBox.classList.remove("hidden");
+                onlineInvoiceBox.classList.remove("hidden");
+            } else {
+                onlineBox.classList.add("hidden");
+                onlineInvoiceBox.classList.add("hidden");
+            }
+
+            document.getElementById("cancel-modal").classList.remove("hidden");
+            triggerOrdersTranslate(document.getElementById("cancel-modal"));
+        }
+
+        function closeCancelModal() {
+            document.getElementById("cancel-modal").classList.add("hidden");
+            selectedCancelDocId = null;
+        }
+
+        async function confirmCancelOrderSubmit() {
+            if (!selectedCancelDocId) return;
+            const database = getOrdersDb();
+            if (!database) return;
+
+            const orderObj = loadedOrdersMap[selectedCancelDocId] || {};
+            const reason = document.getElementById("cancel-reason-input").value.trim();
+
+            if (!reason) {
+                await showAlert("cancelReasonRequired", "Reason Required", "error", "Please write the reason for cancelling this order.");
+                return;
+            }
+
+            const updatePayload = {
+                deliveryStatus: "cancelled",
+                returnReason: `Cancelled: ${reason}`,
+                cancelReason: reason,
+                cancelledAt: new Date().toLocaleString()
+            };
+
+            const btn = document.getElementById("confirm-cancel-btn");
+            btn.disabled = true;
+            btn.innerText = tOrd("btn_cancelling", "Cancelling...");
+
+            try {
+                const orderIdentifier = orderObj.orderId || selectedCancelDocId;
+
+                if (isOnlineOrder(orderObj)) {
+                    const utr = document.getElementById("cancel-utr-input").value.trim();
+                    const upi = document.getElementById("cancel-refund-upi").value.trim();
+
+                    if (!utr || utr.length < 6) {
+                        await showAlert("utrRequired", "UTR Required", "error", "Please enter your Online Payment UTR / Transaction ID for refund verification.");
+                        btn.disabled = false;
+                        btn.innerText = tOrd("btn_confirm_cancel", "Confirm Cancel");
+                        return;
+                    }
+                    if (!upi || !upi.includes("@")) {
+                        await showAlert("refundUpiRequired", "Refund UPI Required", "error", "Please enter a valid UPI ID where you want your refund.");
+                        btn.disabled = false;
+                        btn.innerText = tOrd("btn_confirm_cancel", "Confirm Cancel");
+                        return;
+                    }
+                    if (!window.cancelPaymentProofImage) {
+                        await showAlert("screenshotRequired", "Screenshot Required", "error", "Please upload your Payment Screenshot for refund verification.");
+                        btn.disabled = false;
+                        btn.innerText = tOrd("btn_confirm_cancel", "Confirm Cancel");
+                        return;
+                    }
+                    if (!window.cancelInvoiceFile) {
+                        await showAlert("invoiceRequired", "Invoice Required", "error", "Please upload the Order Invoice for refund verification.");
+                        btn.disabled = false;
+                        btn.innerText = tOrd("btn_confirm_cancel", "Confirm Cancel");
+                        return;
+                    }
+
+                    btn.innerText = tOrd("btn_uploading_proof", "Uploading proof...");
+                    const proofUrl = await uploadImageToCloudinaryForReturn(window.cancelPaymentProofImage, "cancel_proof", orderIdentifier);
+                    const invoiceUrl = await uploadImageToCloudinaryForReturn(window.cancelInvoiceFile, "cancel_invoice", orderIdentifier);
+
+                    updatePayload.paymentUTR = utr;
+                    updatePayload.refundAccountSummary = `UPI: ${upi} | UTR: ${utr}`;
+                    updatePayload.proofImage = proofUrl;
+                    updatePayload.invoiceImage = invoiceUrl;
+                }
+
+                await database.collection("orders").doc(selectedCancelDocId).update(updatePayload);
+                closeCancelModal();
+                await showAlert("orderCancelledSuccess", "Order Cancelled", "success", "Your order has been cancelled successfully.");
+                loadUserOrders();
+            } catch (err) {
+                await showAlert("serverError", "Error", "error", err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = tOrd("btn_confirm_cancel", "Confirm Cancel");
+            }
+        }
+
+        function openReturnModal(docId) {
+            const orderObj = loadedOrdersMap[docId] || {};
+            const winStatus = getReturnWindowStatus(orderObj);
+            if (winStatus.isExpired) {
+                showAlert("returnWindowExpired", "Window Closed", "error", "The 7-day return window for this order has expired.");
+                loadUserOrders();
+                return;
+            }
+
+            selectedReturnDocId = docId;
+            const registeredName = (orderObj.userName || currentUser.name || "").trim();
+            selectedReturnOrderName = registeredName;
+
+            window.returnPhotos = { front: "", back: "", right: "", left: "" };
+            window.returnPaymentProofImage = "";
+            window.selectedUnboxingVideoFile = null;
+            window.returnInvoiceFile = null;
+            
+            document.getElementById("return-video-file-name").classList.add("hidden");
+            document.getElementById("return-invoice-file-name").classList.add("hidden");
+            document.getElementById("return-utr-input").value = "";
+            document.getElementById("refund-upi-id").value = "";
+            document.getElementById("refund-bank-name").value = "";
+            document.getElementById("refund-acc-number").value = "";
+            document.getElementById("refund-ifsc").value = "";
+            document.getElementById("refund-name-confirm").checked = false;
+
+            const proofPrev = document.getElementById("return-payment-proof-preview");
+            proofPrev.src = "";
+            proofPrev.classList.add("hidden");
+
+            const onlineProofBox = document.getElementById("return-online-proof-box");
+            if (isOnlineOrder(orderObj)) {
+                onlineProofBox.classList.remove("hidden");
+            } else {
+                onlineProofBox.classList.add("hidden");
+            }
+
+            document.getElementById("required-holder-name-badge").innerText = registeredName || "your registered name";
+            document.getElementById("confirm-holder-text").innerText = registeredName || "me";
+            document.getElementById("refund-upi-holder").value = registeredName;
+            document.getElementById("refund-acc-name").value = registeredName;
+
+            const upiRadio = document.querySelector('input[name="refund-method"][value="UPI"]');
+            if (upiRadio) upiRadio.checked = true;
+            toggleRefundFields();
+            toggleRequestTypeForm();
+            toggleReturnReasons();
+            
+            ['front', 'back', 'right', 'left'].forEach(angle => {
+                const img = document.getElementById(`return-preview-${angle}`);
+                img.src = "";
+                img.classList.add("hidden");
+            });
+            updateAnglePhotoCount("return", 3);
+            document.getElementById("return-modal").classList.remove("hidden");
+            triggerOrdersTranslate(document.getElementById("return-modal"));
+        }
+
+        function closeReturnModal() {
+            document.getElementById("return-modal").classList.add("hidden");
+            selectedReturnDocId = null;
+            selectedReturnOrderName = "";
+        }
+
+        async function submitReturnRequest() {
+            const database = getOrdersDb();
+            if (!database || !selectedReturnDocId) return;
+
+            const policyCheckbox = document.getElementById("modal-policy-agree");
+            if (!policyCheckbox || !policyCheckbox.checked) {
+                await showAlert("policyAgreementRequired", "Agreement Required", "error", "Please read the guidelines and check the agreement box before submitting.");
+                return;
+            }
+
+            const orderObj = loadedOrdersMap[selectedReturnDocId] || {};
+            if (getReturnWindowStatus(orderObj).isExpired) {
+                await showAlert("returnWindowExpired", "Window Closed", "error", "Sorry, the 7-day return window has expired.");
+                closeReturnModal();
+                loadUserOrders();
+                return;
+            }
+
+            const requestType = document.querySelector('input[name="request-type"]:checked')?.value || "return";
+            const returnCategory = document.querySelector('input[name="return-category"]:checked')?.value || "damage";
+            const fixedReason = document.getElementById("return-fixed-reason").value;
+            const submitBtn = document.getElementById("submit-return-btn");
+            
+            const filledAngles = Object.keys(window.returnPhotos).filter(angle => window.returnPhotos[angle] !== "");
+
+            if (!window.returnInvoiceFile) {
+                await showAlert("invoiceRequired", "Invoice Required", "error", "Please upload the Order Invoice for verification.");
+                return;
+            }
+
+            if (!window.selectedUnboxingVideoFile) {
+                await showAlert("videoRequired", "Video Required", "error", "Please select the unboxing / product video file.");
+                return;
+            }
+
+            let refundSummaryText = "";
+            let refundDetailsObj = {};
+
+            if (requestType === "return") {
+                let utrNumber = "";
+                if (isOnlineOrder(orderObj)) {
+                    utrNumber = document.getElementById("return-utr-input").value.trim();
+                    if (!utrNumber || utrNumber.length < 6) {
+                        await showAlert("utrRequired", "UTR Required", "error", "Please enter your 12-digit Online Payment UTR / Transaction ID.");
+                        return;
+                    }
+                    if (!window.returnPaymentProofImage) {
+                        await showAlert("screenshotRequired", "Screenshot Required", "error", "Please upload your Online Payment Screenshot.");
+                        return;
+                    }
+                }
+
+                const refundMethod = document.querySelector('input[name="refund-method"]:checked')?.value || "UPI";
+                const isNameConfirmed = document.getElementById("refund-name-confirm").checked;
+                const expectedName = (selectedReturnOrderName || currentUser.name || "").trim();
+
+                refundDetailsObj = { method: refundMethod, verifiedAccountHolder: expectedName };
+
+                if (refundMethod === "UPI") {
+                    const upiId = document.getElementById("refund-upi-id").value.trim();
+                    if (!upiId || !upiId.includes("@")) {
+                        await showAlert("refundUpiRequired", "UPI Required", "error", "Please enter a valid UPI ID for your refund.");
+                        return;
+                    }
+                    refundDetailsObj.upiId = upiId;
+                    refundSummaryText = `UPI: ${upiId} (Holder: ${expectedName})`;
+                } else {
+                    const bankName = document.getElementById("refund-bank-name").value.trim();
+                    const accNum = document.getElementById("refund-acc-number").value.trim();
+                    const ifsc = document.getElementById("refund-ifsc").value.trim().toUpperCase();
+
+                    if (!bankName || !accNum || ifsc.length < 8) {
+                        await showAlert("bankDetailsRequired", "Bank Required", "error", "Please enter valid Bank Name, Account Number and IFSC Code.");
+                        return;
+                    }
+                    refundDetailsObj.accountHolder = expectedName;
+                    refundDetailsObj.bankName = bankName;
+                    refundDetailsObj.accountNumber = accNum;
+                    refundDetailsObj.ifscCode = ifsc;
+                    refundSummaryText = `${expectedName} | ${bankName} | A/C: ${accNum} | IFSC: ${ifsc}`;
+                }
+
+                if (!isNameConfirmed) {
+                    await showAlert("holderConfirmRequired", "Confirmation Required", "error", `Please tick the confirmation box verifying that this account belongs to ${expectedName}.`);
+                    return;
+                }
+            } else {
+                const newSize = document.getElementById("exchange-new-size").value;
+                refundSummaryText = `EXCHANGE REQUESTED FOR SIZE: ${newSize} (Original Order ID: ${orderObj.orderId || selectedReturnDocId})`;
+            }
+
+            if (filledAngles.length < 3) {
+                await showAlert("minThreePhotosRequired", "Minimum 3 Photos Required", "error", `Please capture or upload at least 3 outfit photos. Currently uploaded: ${filledAngles.length}`);
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = tOrd("btn_uploading", "Uploading...");
+
+            try {
+                const orderIdentifier = orderObj.orderId || selectedReturnDocId;
+                
+                const invoiceUrl = await uploadImageToCloudinaryForReturn(window.returnInvoiceFile, `${requestType}_invoice`, orderIdentifier);
+                const cloudinaryVideoUrl = await uploadVideoToCloudinary(window.selectedUnboxingVideoFile, orderIdentifier);
+
+                let proofImageUrl = "";
+                if (requestType === "return" && isOnlineOrder(orderObj) && window.returnPaymentProofImage) {
+                    proofImageUrl = await uploadImageToCloudinaryForReturn(window.returnPaymentProofImage, "return_proof", orderIdentifier);
+                }
+
+                let uploadedPhotoUrls = [];
+                for (let angle of filledAngles) {
+                    const photoUrl = await uploadImageToCloudinaryForReturn(window.returnPhotos[angle], angle, orderIdentifier);
+                    uploadedPhotoUrls.push(photoUrl);
+                }
+
+                const dbPayload = {
+                    deliveryStatus: requestType === "exchange" ? "exchange_requested" : "return_requested",
+                    requestType: requestType,
+                    returnCategory: returnCategory,
+                    returnReason: `[${requestType.toUpperCase()} - ${returnCategory.toUpperCase()}] ${fixedReason} (${refundSummaryText})`,
+                    refundDetails: refundDetailsObj,
+                    refundAccountSummary: refundSummaryText,
+                    paymentUTR: document.getElementById("return-utr-input")?.value.trim() || "",
+                    unboxingVideo: String(cloudinaryVideoUrl),
+                    proofImage: String(proofImageUrl),
+                    invoiceImage: String(invoiceUrl),
+                    returnImages: uploadedPhotoUrls,
+                    returnedAt: new Date().toLocaleString()
+                };
+
+                await database.collection("orders").doc(selectedReturnDocId).update(dbPayload);
+                
+                await showAlert("requestSubmittedSuccess", "Success", "success", "Your request has been submitted successfully!");
+                closeReturnModal();
+                loadUserOrders();
+            } catch (err) {
+                await showAlert("serverError", "Error", "error", err.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerText = tOrd("btn_submit_request", "Submit Request");
+            }
+        }
+
+        let selectedRating = 5;
+        let currentReviewOrderId = "";
+        let currentReviewProductId = "";
+
+        function openRatingModal(orderId, productId) {
+            currentReviewOrderId = orderId;
+            currentReviewProductId = (productId && productId !== "undefined") ? productId : "1";
+            selectedRating = 5;
+            updateStarsUI(5);
+            
+            document.getElementById("reviewComment").value = "";
+            window.reviewAnglePhotos = { front: "", back: "", right: "", left: "" };
+            ['front', 'back', 'right', 'left'].forEach(angle => {
+                const img = document.getElementById(`review-preview-${angle}`);
+                if (img) {
+                    img.src = "";
+                    img.classList.add("hidden");
+                }
+            });
+            document.getElementById("ratingModal").classList.remove("hidden");
+            triggerOrdersTranslate(document.getElementById("ratingModal"));
+        }
+
+        function closeRatingModal() {
+            document.getElementById("ratingModal").classList.add("hidden");
+        }
+
+        function selectStar(star) {
+            selectedRating = star;
+            updateStarsUI(star);
+        }
+
+        function updateStarsUI(star) {
+            const stars = document.querySelectorAll(".star-btn");
+            stars.forEach((s, index) => {
+                s.style.color = index < star ? "#f59e0b" : "#d1d5db";
+            });
+        }
+
+        async function submitReview() {
+            const database = getOrdersDb();
+            if (!database || !currentReviewOrderId) return;
+
+            const comment = document.getElementById("reviewComment").value.trim();
+            const submitBtn = document.getElementById("submitReviewBtn");
+            const photoBase64List = Object.values(window.reviewAnglePhotos || {}).filter(val => val !== "");
+
+            if (!comment) {
+                await showAlert("reviewCommentRequired", "Review Required", "error", "Please write a short review about the outfit!");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = tOrd("btn_submitting", "Submitting...");
+
+            try {
+                let userEmail = currentUser.email || "anonymous";
+                let firstName = "Verified Buyer";
+                const loggedInRaw = sessionStorage.getItem("currentLoggedInUser");
+                if (loggedInRaw) {
+                    const userObj = JSON.parse(loggedInRaw);
+                    if (userObj.email) userEmail = userObj.email;
+                    if (userObj.name && userObj.name.trim()) {
+                        firstName = userObj.name.trim().split(" ")[0];
+                    }
+                }
+
+                await database.collection("reviews").add({
+                    productId: String(currentReviewProductId),
+                    orderId: currentReviewOrderId,
+                    userId: userEmail,
+                    buyerName: firstName,
+                    isVerified: true,
+                    rating: selectedRating,
+                    comment: comment,
+                    photos: photoBase64List,
+                    createdAt: new Date().toISOString()
+                });
+
+                await database.collection("orders").doc(currentReviewOrderId).update({
+                    isRated: true
+                });
+
+                closeRatingModal();
+                await showAlert("reviewSubmittedSuccess", "Review Received", "success", "Thank you! Your review has been published.");
+                loadUserOrders();
+            } catch (err) {
+                await showAlert("serverError", "Error", "error", err.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerText = tOrd("btn_submit_review", "Submit Review");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            triggerOrdersTranslate(document);
+            loadUserOrders();
+        });
+
+        window.addEventListener("siteLanguageChanged", () => {
+            triggerOrdersTranslate(document);
+            if (currentUser.name && userInfoEl) {
+                userInfoEl.innerText = `${tOrd("Hello", "Hello")}, ${currentUser.name}`;
+            }
+            loadUserOrders();
+        });
+    </script>
+</body>
+</html>
