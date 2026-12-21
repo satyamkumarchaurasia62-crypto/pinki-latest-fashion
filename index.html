@@ -642,8 +642,132 @@
     window.db = firebase.firestore();
   </script>
 
-  <!-- 2. Core Product Catalog --> 
-  <script src="product.js"></script> 
+  <!-- 2. Core Product Catalog & Seller Route Loader -->
+  <script src="product.js"></script>
+  <script>
+    (function() {
+      const ROUTE_STORAGE_KEY = "pinki_seller_product_routes";
+      const DEFAULT_ROUTES = [
+        "product.js",
+        "products.js"
+      ];
+
+      function normalizeRouteUrl(route) {
+        return String(route || "").trim();
+      }
+
+      function getSavedSellerRoutes() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(ROUTE_STORAGE_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed.map(normalizeRouteUrl).filter(Boolean) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveSellerRoutes(routes) {
+        const unique = Array.from(new Set(routes.map(normalizeRouteUrl).filter(Boolean)));
+        localStorage.setItem(ROUTE_STORAGE_KEY, JSON.stringify(unique));
+        window.PINKI_MART_ROUTES = unique;
+        return unique;
+      }
+
+      // Seller userId ka <userId>_product.js route register / save karne ka helper
+      window.registerSellerProductRoute = function(userIdOrRoute, customRoute = "") {
+        const cleanId = String(userIdOrRoute || "").trim();
+        let targetRoute = normalizeRouteUrl(customRoute);
+        if (!targetRoute) {
+          if (!cleanId) return "";
+          targetRoute = cleanId.endsWith(".js") ? cleanId : `${cleanId}_product.js`;
+        }
+        const current = new Set([...DEFAULT_ROUTES, ...getSavedSellerRoutes()]);
+        current.add(targetRoute);
+        saveSellerRoutes(Array.from(current));
+        return targetRoute;
+      };
+
+      function mergeProductsIntoCatalog(incoming) {
+        if (!Array.isArray(incoming) || incoming.length === 0) return;
+        const base = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
+        const mapById = new Map();
+
+        base.forEach((item) => {
+          if (item && item.id !== undefined) {
+            mapById.set(String(item.id), item);
+          }
+        });
+
+        incoming.forEach((item) => {
+          if (item && item.id !== undefined) {
+            mapById.set(String(item.id), { ...mapById.get(String(item.id)), ...item });
+          }
+        });
+
+        const merged = Array.from(mapById.values());
+        window.PRODUCTS = merged;
+        if (typeof renderProductsGrid === "function") {
+          renderProductsGrid();
+        }
+      }
+
+      function loadScriptRoute(src) {
+        return new Promise((resolve) => {
+          const cleanSrc = normalizeRouteUrl(src);
+          if (!cleanSrc) return resolve(false);
+
+          const existing = document.querySelector(`script[data-pinki-route="${cleanSrc}"]`);
+          if (existing) {
+            return resolve(true);
+          }
+
+          const script = document.createElement("script");
+          script.src = cleanSrc;
+          script.async = true;
+          script.setAttribute("data-pinki-route", cleanSrc);
+          script.onload = () => {
+            if (Array.isArray(window.PINKI_MART_PRODUCTS)) {
+              mergeProductsIntoCatalog(window.PINKI_MART_PRODUCTS);
+            }
+            resolve(true);
+          };
+          script.onerror = () => resolve(false);
+          document.body.appendChild(script);
+        });
+      }
+
+      window.loadAllProductRoutes = async function() {
+        const params = new URLSearchParams(window.location.search);
+        const queryUserId = params.get("sellerId") || params.get("userId") || "";
+        const queryRoute = params.get("route") || "";
+
+        if (queryUserId || queryRoute) {
+          window.registerSellerProductRoute(queryUserId, queryRoute);
+        }
+
+        if (Array.isArray(window.PINKI_MART_PRODUCTS) && window.PINKI_MART_PRODUCTS.length > 0) {
+          mergeProductsIntoCatalog(window.PINKI_MART_PRODUCTS);
+        }
+
+        const routesToLoad = saveSellerRoutes([
+          ...DEFAULT_ROUTES,
+          ...(Array.isArray(window.PINKI_MART_ROUTES) ? window.PINKI_MART_ROUTES : []),
+          ...getSavedSellerRoutes()
+        ]);
+
+        for (const route of routesToLoad) {
+          if (route === "product.js") continue;
+          await loadScriptRoute(route);
+        }
+      };
+
+      document.addEventListener("DOMContentLoaded", function() {
+        if (Array.isArray(window.PINKI_MART_PRODUCTS)) {
+          mergeProductsIntoCatalog(window.PINKI_MART_PRODUCTS);
+        }
+        window.loadAllProductRoutes();
+      });
+    })();
+  </script>
 
   <!-- 3. UI Helpers, Stock Sync & Cart Engine -->
   <script>
@@ -803,6 +927,7 @@
     function getActiveProductsArray() {
       if (Array.isArray(window.PRODUCTS)) return window.PRODUCTS;
       if (typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS)) return PRODUCTS;
+      if (Array.isArray(window.PINKI_MART_PRODUCTS)) return window.PINKI_MART_PRODUCTS;
       return [];
     }
 
