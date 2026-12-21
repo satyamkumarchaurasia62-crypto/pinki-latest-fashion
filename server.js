@@ -24,11 +24,128 @@ const smsTrackingStore = {};
 // In-memory translation cache: key = `${targetLang}::${sourceText}`
 const translationCache = new Map();
 
+// Serial translation queue & delay so API calls run one after another safely
+let translateQueuePromise = Promise.resolve();
+const TRANSLATE_GAP_MS = 1500;
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function enqueueTranslationTask(taskFn) {
+  const nextTask = translateQueuePromise.then(async () => {
+    try {
+      return await taskFn();
+    } finally {
+      await sleep(TRANSLATE_GAP_MS);
+    }
+  });
+  translateQueuePromise = nextTask.catch(() => {});
+  return nextTask;
+}
+
+// Finds only non-empty texts that are not yet cached for langCode
+function findMissingTexts(texts, langCode) {
+  const missing = [];
+  texts.forEach((rawItem, idx) => {
+    const val = String(rawItem ?? '').trim();
+    const cacheKey = `${langCode}::${val}`;
+    if (val && !translationCache.has(cacheKey)) {
+      missing.push({ idx, text: val });
+    }
+  });
+  return missing;
+}
+
+function getGroqApiKey() {
+  const matchedEnvName = [
+    'GROQ_ALL_LANGUAGES_API_KEY',
+    'GROQ_API_KEY',
+    'GROQALL_LANGUAC'
+  ].find((k) => Boolean(process.env[k]));
+
+  return {
+    key: matchedEnvName ? process.env[matchedEnvName] : null,
+    envName: matchedEnvName || 'NONE'
+  };
+}
+
+async function translateBatchWithGroq(textsToTranslate, langCode, languageName) {
+  const { key: groqApiKey, envName } = getGroqApiKey();
+  console.log('[TRANSLATE DEBUG]', {
+    serverUrl: RENDER_SERVER_URL,
+    targetLang: langCode,
+    count: textsToTranslate.length,
+    hasKey: Boolean(groqApiKey),
+    keyName: envName
+  });
+
+  if (!groqApiKey) {
+    throw new Error('No Groq API key found in process.env');
+  }
+
+  const prompt = [
+    `Translate every string in this JSON array into ${languageName || langCode} (${langCode}).`,
+    "Keep numbers, currency symbols like ₹, brand name 'Pinki Latest Fashions', and order IDs unchanged.",
+    'Return ONLY a valid JSON array of strings in the exact same order. No markdown, no extra text.',
+    JSON.stringify(textsToTranslate)
+  ].join('\n');
+
+  const groqResponse = await axios.post(
+    GROQ_ENDPOINT,
+    {
+      model: 'openai/gpt-oss-120b',
+      temperature: 0.2,
+      messages: [
+        {
+          role: 'system',
+          content: 'You are a translation engine. Return ONLY a raw JSON array of strings.'
+        },
+        { role: 'user', content: prompt }
+      ]
+    },
+    {
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${groqApiKey}`
+      },
+      timeout: 20000
+    }
+  );
+
+  const rawContent = groqResponse.data?.choices?.[0]?.message?.content?.trim() || '';
+  console.log('[GROQ RAW PREVIEW]:', rawContent.slice(0, 200));
+
+  const cleaned = rawContent
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  const startIdx = cleaned.indexOf('[');
+  const endIdx = cleaned.lastIndexOf(']');
+  if (startIdx === -1 || endIdx === -1) {
+    console.error('[JSON ARRAY MISSING]:', rawContent);
+    throw new Error('Model did not return a JSON array');
+  }
+
+  const parsedBatch = JSON.parse(cleaned.slice(startIdx, endIdx + 1));
+  if (!Array.isArray(parsedBatch)) {
+    throw new Error('Parsed value is not an array');
+  }
+
+  return textsToTranslate.map((srcText, i) => {
+    const val = typeof parsedBatch[i] === 'string' && parsedBatch[i].trim() ? parsedBatch[i].trim() : srcText;
+    translationCache.set(`${langCode}::${srcText}`, val);
+    return val;
+  });
+}
+
 // Clean URLs constructed via URL API so markdown formatting never breaks them
-const GROQ_ENDPOINT = new URL('/openai/v1/chat/completions', 'https://api.groq.com').href;
-const BREVO_ENDPOINT = new URL('/v3/smtp/email', 'https://api.brevo.com').href;
-const FAST2SMS_ENDPOINT = new URL('/dev/bulkV2', 'https://www.fast2sms.com').href;
-const MYMEMORY_ENDPOINT = new URL('/get', 'https://api.mymemory.translated.net').href;
+const GROQ_ENDPOINT = new URL('/openai/v1/chat/completions', '[https://api.groq.com](https://api.groq.com)').href;
+const BREVO_ENDPOINT = new URL('/v3/smtp/email', '[https://api.brevo.com](https://api.brevo.com)').href;
+const FAST2SMS_ENDPOINT = new URL('/dev/bulkV2', '[https://www.fast2sms.com](https://www.fast2sms.com)').href;
+const MYMEMORY_ENDPOINT = new URL('/get', '[https://api.mymemory.translated.net](https://api.mymemory.translated.net)').href;
 const BRAND_LOGO_URL = new URL('/p-logo.png', RENDER_SERVER_URL).href;
 
 // Email, SMS aur API response templates
@@ -150,6 +267,7 @@ app.get('/server-config', (req, res) => {
     serverUrl: RENDER_SERVER_URL,
     endpoints: {
       translate: `${RENDER_SERVER_URL}/translate`,
+      syncProductTranslations: `${RENDER_SERVER_URL}/sync-product-translations`,
       translateReview: `${RENDER_SERVER_URL}/translate-review`,
       sendEmailOtp: `${RENDER_SERVER_URL}/send-email-otp`,
       verifyEmailOtp: `${RENDER_SERVER_URL}/verify-email-otp`,
@@ -159,7 +277,7 @@ app.get('/server-config', (req, res) => {
   });
 });
 
-// 2A. All Languages Batch Translation Route (Groq + Server Cache)
+// 2A. All Languages Batch Translation Route (Serial Queue + Missing Check + Groq + Server Cache)
 app.post('/translate', async (req, res) => {
   try {
     const { targetLang, languageName, texts } = req.body || {};
@@ -172,127 +290,41 @@ app.post('/translate', async (req, res) => {
     }
 
     const langCode = String(targetLang).trim().toLowerCase();
-    const translations = new Array(texts.length);
-    const missingIndices = [];
-    const missingTexts = [];
 
-    texts.forEach((item, idx) => {
-      const key = `${langCode}::${String(item || '')}`;
-      if (translationCache.has(key)) {
-        translations[idx] = translationCache.get(key);
-      } else {
-        missingIndices.push(idx);
-        missingTexts.push(item);
+    return await enqueueTranslationTask(async () => {
+      const translations = texts.map((item) => {
+        const val = String(item ?? '').trim();
+        const cacheKey = `${langCode}::${val}`;
+        return translationCache.has(cacheKey) ? translationCache.get(cacheKey) : val;
+      });
+
+      const missingItems = findMissingTexts(texts, langCode);
+      const missingTexts = missingItems.map((m) => m.text);
+
+      if (missingTexts.length === 0) {
+        return res.json({
+          success: true,
+          cached: true,
+          missingCount: 0,
+          translations,
+          receivedCount: texts.length,
+          translatedCount: translations.length
+        });
       }
-    });
 
-    if (missingTexts.length === 0) {
+      const translatedMissing = await translateBatchWithGroq(missingTexts, langCode, languageName);
+      missingItems.forEach((entry, batchIdx) => {
+        translations[entry.idx] = translatedMissing[batchIdx] || entry.text;
+      });
+
       return res.json({
         success: true,
-        cached: true,
+        cached: false,
+        missingCount: missingTexts.length,
         translations,
         receivedCount: texts.length,
-        translatedCount: translations.length
+        translatedCount: translations.filter(Boolean).length
       });
-    }
-
-    const matchedEnvName = [
-      'GROQ_ALL_LANGUAGES_API_KEY',
-      'GROQ_API_KEY',
-      'GROQALL_LANGUAC'
-    ].find((k) => Boolean(process.env[k]));
-
-    const groqApiKey = matchedEnvName ? process.env[matchedEnvName] : null;
-    console.log('[TRANSLATE DEBUG]', {
-      serverUrl: RENDER_SERVER_URL,
-      targetLang: langCode,
-      count: missingTexts.length,
-      totalRequested: texts.length,
-      hasKey: Boolean(groqApiKey),
-      keyName: matchedEnvName || 'NONE'
-    });
-
-    if (!groqApiKey) {
-      return res.status(500).json({
-        success: false,
-        error: 'No Groq API key found in process.env'
-      });
-    }
-
-    const prompt = [
-      `Translate every string in this JSON array into ${languageName || langCode} (${langCode}).`,
-      "Keep numbers, currency symbols like ₹, brand name 'Pinki Latest Fashions', and order IDs unchanged.",
-      'Return ONLY a valid JSON array of strings in the exact same order. No markdown, no extra text.',
-      JSON.stringify(missingTexts)
-    ].join('\n');
-
-    const groqResponse = await axios.post(
-      GROQ_ENDPOINT,
-      {
-        model: 'openai/gpt-oss-120b',
-        temperature: 0.2,
-        messages: [
-          {
-            role: 'system',
-            content: 'You are a translation engine. Return ONLY a raw JSON array of strings.'
-          },
-          { role: 'user', content: prompt }
-        ]
-      },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${groqApiKey}`
-        },
-        timeout: 20000
-      }
-    );
-
-    const rawContent = groqResponse.data?.choices?.[0]?.message?.content?.trim() || '';
-    console.log('[GROQ RAW PREVIEW]:', rawContent.slice(0, 200));
-
-    const cleaned = rawContent
-      .replace(/^```json\s*/i, '')
-      .replace(/^```\s*/i, '')
-      .replace(/\s*```$/i, '')
-      .trim();
-
-    const startIdx = cleaned.indexOf('[');
-    const endIdx = cleaned.lastIndexOf(']');
-    if (startIdx === -1 || endIdx === -1) {
-      console.error('[JSON ARRAY MISSING]:', rawContent);
-      return res.status(502).json({
-        success: false,
-        error: 'Model did not return a JSON array',
-        rawPreview: rawContent.slice(0, 200)
-      });
-    }
-
-    const jsonSlice = cleaned.slice(startIdx, endIdx + 1);
-    const parsedBatch = JSON.parse(jsonSlice);
-
-    if (!Array.isArray(parsedBatch)) {
-      return res.status(502).json({
-        success: false,
-        error: 'Parsed value is not an array'
-      });
-    }
-
-    missingIndices.forEach((originalIdx, batchIdx) => {
-      const translatedVal =
-        typeof parsedBatch[batchIdx] === 'string' && parsedBatch[batchIdx].trim()
-          ? parsedBatch[batchIdx].trim()
-          : missingTexts[batchIdx];
-
-      translations[originalIdx] = translatedVal;
-      translationCache.set(`${langCode}::${String(missingTexts[batchIdx] || '')}`, translatedVal);
-    });
-
-    return res.json({
-      success: true,
-      translations,
-      receivedCount: texts.length,
-      translatedCount: translations.filter(Boolean).length
     });
   } catch (err) {
     const status = err.response?.status || 500;
@@ -302,6 +334,123 @@ app.post('/translate', async (req, res) => {
       success: false,
       error: err.message || 'Translation failed',
       groqError: err.response?.data || null
+    });
+  }
+});
+
+// 2A-2. Scan products, find missing keywords for targetLang, translate only missing ones, save once
+app.post('/sync-product-translations', async (req, res) => {
+  try {
+    const { targetLang, languageName, products, localeFilePath } = req.body || {};
+
+    if (!targetLang || !Array.isArray(products)) {
+      return res.status(400).json({
+        success: false,
+        error: 'targetLang and products array are required'
+      });
+    }
+
+    const langCode = String(targetLang).trim().toLowerCase();
+    const resolvedFilePath = localeFilePath
+      ? path.resolve(publicDirPath, localeFilePath)
+      : path.join(publicDirPath, 'locales', `${langCode}.json`);
+
+    let existingData = {};
+    if (fs.existsSync(resolvedFilePath)) {
+      const rawFile = fs.readFileSync(resolvedFilePath, 'utf8');
+      existingData = JSON.parse(rawFile || '{}');
+    }
+
+    const missingEntries = [];
+    products.forEach((prod) => {
+      const pid = String(prod.id || '').trim();
+      if (!pid) return;
+
+      if (!existingData[pid] || typeof existingData[pid] !== 'object') {
+        existingData[pid] = {};
+      }
+
+      const fieldsToCheck = ['title', 'description', 'category', 'fabric', 'color', 'design'];
+      fieldsToCheck.forEach((field) => {
+        const sourceVal = String(prod[field] ?? '').trim();
+        const currentVal = String(existingData[pid][field] ?? '').trim();
+        if (sourceVal && !currentVal) {
+          missingEntries.push({ pid, field, sourceText: sourceVal });
+        }
+      });
+
+      const sourceKeywords = Array.isArray(prod.keywords) ? prod.keywords : [];
+      const currentKeywords = Array.isArray(existingData[pid].keywords) ? existingData[pid].keywords : [];
+      if (sourceKeywords.length > 0 && currentKeywords.length === 0) {
+        missingEntries.push({
+          pid,
+          field: 'keywords',
+          sourceText: sourceKeywords.join(', ')
+        });
+      }
+    });
+
+    if (missingEntries.length === 0) {
+      return res.json({
+        success: true,
+        message: `No missing keywords found for ${langCode}`,
+        translatedCount: 0,
+        savedFile: resolvedFilePath
+      });
+    }
+
+    const translatedTexts = await enqueueTranslationTask(async () => {
+      const rawTexts = missingEntries.map((m) => m.sourceText);
+      const out = rawTexts.map((t) => {
+        const key = `${langCode}::${t}`;
+        return translationCache.has(key) ? translationCache.get(key) : '';
+      });
+
+      const stillNeeded = [];
+      rawTexts.forEach((t, idx) => {
+        if (!out[idx]) stillNeeded.push({ idx, text: t });
+      });
+
+      if (stillNeeded.length > 0) {
+        const batchResult = await translateBatchWithGroq(
+          stillNeeded.map((s) => s.text),
+          langCode,
+          languageName
+        );
+        stillNeeded.forEach((entry, i) => {
+          out[entry.idx] = batchResult[i] || entry.text;
+        });
+      }
+
+      return out;
+    });
+
+    missingEntries.forEach((entry, idx) => {
+      const translatedVal = translatedTexts[idx] || entry.sourceText;
+      if (entry.field === 'keywords') {
+        existingData[entry.pid].keywords = translatedVal
+          .split(',')
+          .map((k) => k.trim())
+          .filter(Boolean);
+      } else {
+        existingData[entry.pid][entry.field] = translatedVal;
+      }
+    });
+
+    fs.mkdirSync(path.dirname(resolvedFilePath), { recursive: true });
+    fs.writeFileSync(resolvedFilePath, JSON.stringify(existingData, null, 2), 'utf8');
+
+    return res.json({
+      success: true,
+      targetLang: langCode,
+      translatedCount: missingEntries.length,
+      savedFile: resolvedFilePath
+    });
+  } catch (err) {
+    console.error('[SYNC PRODUCT TRANSLATIONS ERROR]:', err);
+    return res.status(500).json({
+      success: false,
+      error: err.message || 'Failed to sync product translations'
     });
   }
 });
