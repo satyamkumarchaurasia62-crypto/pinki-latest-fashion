@@ -11,6 +11,13 @@ app.use(cors());
 // Render server base URL (used by static site to reach this backend)
 const RENDER_SERVER_URL = new URL('/', 'https://pinki-latest-fashion.onrender.com').href.replace(/\/$/, '');
 
+// Clean URLs constructed via URL API
+const GROQ_ENDPOINT = new URL('/openai/v1/chat/completions', 'https://api.groq.com').href;
+const BREVO_ENDPOINT = new URL('/v3/smtp/email', 'https://api.brevo.com').href;
+const FAST2SMS_ENDPOINT = new URL('/dev/bulkV2', 'https://www.fast2sms.com').href;
+const MYMEMORY_ENDPOINT = new URL('/get', 'https://api.mymemory.translated.net').href;
+const BRAND_LOGO_URL = new URL('/p-logo.png', RENDER_SERVER_URL).href;
+
 // 1. Static folder path
 const publicDirPath = path.join(__dirname, 'Public');
 app.use(express.static(publicDirPath));
@@ -140,13 +147,6 @@ async function translateBatchWithGroq(textsToTranslate, langCode, languageName) 
     return val;
   });
 }
-
-// Clean URLs constructed via URL API so markdown formatting never breaks them
-const GROQ_ENDPOINT = new URL('/openai/v1/chat/completions', '[https://api.groq.com](https://api.groq.com)').href;
-const BREVO_ENDPOINT = new URL('/v3/smtp/email', '[https://api.brevo.com](https://api.brevo.com)').href;
-const FAST2SMS_ENDPOINT = new URL('/dev/bulkV2', '[https://www.fast2sms.com](https://www.fast2sms.com)').href;
-const MYMEMORY_ENDPOINT = new URL('/get', '[https://api.mymemory.translated.net](https://api.mymemory.translated.net)').href;
-const BRAND_LOGO_URL = new URL('/p-logo.png', RENDER_SERVER_URL).href;
 
 // Email, SMS aur API response templates
 const SERVER_TEMPLATES = {
