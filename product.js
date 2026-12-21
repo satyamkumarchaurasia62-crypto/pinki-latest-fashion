@@ -1,120 +1,238 @@
-window.PRODUCTS = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
-window.liveRemainingStock = window.liveRemainingStock || {};
+// products.js — Pinki Mart Static Catalog (15 Dummy Products)
+// Note: Keep frontend files clean; never place secret tokens here.
 
-function triggerLangs2ForProducts() {
-  if (typeof window.translateOnlyProducts === "function") {
-    window.translateOnlyProducts();
+const PINKI_MART_PRODUCTS = [
+  {
+    id: "PM-101",
+    title: "Jaipuri Printed Pure Cotton Unstitched Suit",
+    category: "Unstitched Suits",
+    fabric: "Cotton",
+    design: "Jaipuri Block Print",
+    color: "Pink",
+    price: 799,
+    mrp: 1199,
+    inStock: true,
+    sizes: ["Unstitched 2.5m Top + 2.25m Bottom + 2.25m Dupatta"],
+    image: "https://via.placeholder.com/600x800/EC407A/FFFFFF?text=Cotton+Unstitched+1",
+    description: "Soft breathable pure cotton unstitched suit set with traditional Jaipuri print and matching cotton dupatta for daily and office wear.",
+    keywords: ["cotton suit", "unstitched", "jaipuri", "pink suit", "daily wear", "dupatta"]
+  },
+  {
+    id: "PM-102",
+    title: "Cotton Chikankari Embroidered Unstitched Suit",
+    category: "Unstitched Suits",
+    fabric: "Cotton",
+    design: "Chikankari Embroidery",
+    color: "White",
+    price: 1099,
+    mrp: 1599,
+    inStock: true,
+    sizes: ["Unstitched 2.5m Top + 2.5m Bottom + 2.3m Dupatta"],
+    image: "https://via.placeholder.com/600x800/F8BBD0/333333?text=Cotton+Chikankari+2",
+    description: "Elegant white cotton unstitched suit featuring delicate chikankari thread embroidery and lightweight breathable fabric.",
+    keywords: ["chikankari", "cotton", "white suit", "embroidery", "unstitched", "summer"]
+  },
+  {
+    id: "PM-103",
+    title: "Cotton Floral Bandhani Unstitched Dress Material",
+    category: "Unstitched Suits",
+    fabric: "Cotton",
+    design: "Bandhani Print",
+    color: "Yellow",
+    price: 849,
+    mrp: 1299,
+    inStock: true,
+    sizes: ["Unstitched 2.5m Top + 2.25m Bottom + 2.2m Dupatta"],
+    image: "https://via.placeholder.com/600x800/FCE4EC/333333?text=Cotton+Bandhani+3",
+    description: "Bright yellow cotton unstitched dress material with festive bandhani pattern and comfortable all-day drape.",
+    keywords: ["bandhani", "yellow suit", "cotton", "unstitched", "festive", "dress material"]
+  },
+  {
+    id: "PM-104",
+    title: "Georgette Sequence Partywear Unstitched Suit",
+    category: "Unstitched Suits",
+    fabric: "Georgette",
+    design: "Sequence Work",
+    color: "Maroon",
+    price: 1499,
+    mrp: 2199,
+    inStock: true,
+    sizes: ["Unstitched 2.4m Top + 2.2m Bottom + 2.25m Dupatta"],
+    image: "https://via.placeholder.com/600x800/AD1457/FFFFFF?text=Georgette+Maroon+4",
+    description: "Rich maroon georgette unstitched suit with subtle sequence work and flowing dupatta for evening gatherings and functions.",
+    keywords: ["georgette", "maroon suit", "partywear", "sequence", "unstitched"]
+  },
+  {
+    id: "PM-105",
+    title: "Art Silk Zari Border Unstitched Suit Set",
+    category: "Unstitched Suits",
+    fabric: "Silk",
+    design: "Zari Border",
+    color: "Green",
+    price: 1699,
+    mrp: 2499,
+    inStock: true,
+    sizes: ["Unstitched 2.5m Top + 2.4m Bottom + 2.3m Dupatta"],
+    image: "https://via.placeholder.com/600x800/880E4F/FFFFFF?text=Silk+Green+5",
+    description: "Classic green silk blend unstitched suit with woven zari border and rich festive sheen for celebrations.",
+    keywords: ["silk suit", "green suit", "zari", "festive", "unstitched", "ethnic"]
+  },
+  {
+    id: "PM-106",
+    title: "Linen Stripes Semi-Formal Unstitched Suit",
+    category: "Unstitched Suits",
+    fabric: "Linen",
+    design: "Striped Weave",
+    color: "Blue",
+    price: 999,
+    mrp: 1449,
+    inStock: true,
+    sizes: ["Unstitched 2.5m Top + 2.25m Bottom + 2.25m Dupatta"],
+    image: "https://via.placeholder.com/600x800/EC407A/FFFFFF?text=Linen+Blue+6",
+    description: "Smart blue linen blend unstitched suit with clean woven stripes suitable for work and casual outings.",
+    keywords: ["linen suit", "blue suit", "stripes", "office wear", "unstitched"]
+  },
+  {
+    id: "PM-107",
+    title: "Rayon Foil Print Straight Unstitched Suit",
+    category: "Unstitched Suits",
+    fabric: "Rayon",
+    design: "Foil Print",
+    color: "Purple",
+    price: 749,
+    mrp: 1099,
+    inStock: true,
+    sizes: ["Unstitched 2.4m Top + 2.2m Bottom + 2.2m Dupatta"],
+    image: "https://via.placeholder.com/600x800/F48FB1/222222?text=Rayon+Purple+7",
+    description: "Smooth purple rayon unstitched suit featuring subtle foil print and soft fall for everyday comfort.",
+    keywords: ["rayon suit", "purple suit", "foil print", "budget suit", "unstitched"]
+  },
+  {
+    id: "PM-108",
+    title: "Cotton Straight Kurta Pant Dupatta Readymade Set",
+    category: "Readymade Suits",
+    fabric: "Cotton",
+    design: "Solid with Lace",
+    color: "Peach",
+    price: 1199,
+    mrp: 1699,
+    inStock: true,
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    image: "https://via.placeholder.com/600x800/EC407A/FFFFFF?text=Readymade+Cotton+8",
+    description: "Ready to wear peach cotton straight kurta with matching pant and printed dupatta, finished with neat lace detail.",
+    keywords: ["readymade suit", "cotton", "kurta pant set", "peach suit", "ready to wear"]
+  },
+  {
+    id: "PM-109",
+    title: "Cotton Anarkali Printed Readymade Suit",
+    category: "Readymade Suits",
+    fabric: "Cotton",
+    design: "Anarkali Flared",
+    color: "Teal",
+    price: 1399,
+    mrp: 1999,
+    inStock: true,
+    sizes: ["S", "M", "L", "XL"],
+    image: "https://via.placeholder.com/600x800/C2185B/FFFFFF?text=Anarkali+Cotton+9",
+    description: "Flared teal cotton readymade anarkali suit offering easy movement and airy comfort for daytime events.",
+    keywords: ["anarkali", "readymade suit", "cotton", "teal suit", "flared"]
+  },
+  {
+    id: "PM-110",
+    title: "Georgette Sharara Readymade Suit Set",
+    category: "Readymade Suits",
+    fabric: "Georgette",
+    design: "Sharara Set",
+    color: "Wine",
+    price: 1899,
+    mrp: 2699,
+    inStock: true,
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    image: "https://via.placeholder.com/600x800/880E4F/FFFFFF?text=Sharara+Wine+10",
+    description: "Stylish wine georgette readymade sharara suit with embroidered yoke and matching dupatta for wedding and party wear.",
+    keywords: ["sharara", "readymade suit", "georgette", "wine suit", "party wear", "wedding"]
+  },
+  {
+    id: "PM-111",
+    title: "Georgette Alia Cut Readymade Suit",
+    category: "Readymade Suits",
+    fabric: "Georgette",
+    design: "Alia Cut",
+    color: "Pink",
+    price: 1599,
+    mrp: 2299,
+    inStock: true,
+    sizes: ["M", "L", "XL", "XXL"],
+    image: "https://via.placeholder.com/600x800/EC407A/FFFFFF?text=Alia+Cut+Pink+11",
+    description: "Trendy pink georgette readymade alia cut suit with gathered waist and graceful dupatta.",
+    keywords: ["alia cut", "readymade suit", "georgette", "pink suit", "trendy"]
+  },
+  {
+    id: "PM-112",
+    title: "Silk Blend Straight Readymade Festive Suit",
+    category: "Readymade Suits",
+    fabric: "Silk",
+    design: "Yoke Embroidery",
+    color: "Gold",
+    price: 2199,
+    mrp: 3199,
+    inStock: true,
+    sizes: ["S", "M", "L", "XL"],
+    image: "https://via.placeholder.com/600x800/AD1457/FFFFFF?text=Silk+Gold+12",
+    description: "Gold silk blend readymade suit with intricate neck embroidery, straight trousers, and organza/silk dupatta.",
+    keywords: ["silk suit", "readymade", "gold suit", "embroidery", "festive wear"]
+  },
+  {
+    id: "PM-113",
+    title: "Silk Angrakha Readymade Suit Set",
+    category: "Readymade Suits",
+    fabric: "Silk",
+    design: "Angrakha Style",
+    color: "Red",
+    price: 2399,
+    mrp: 3399,
+    inStock: true,
+    sizes: ["M", "L", "XL"],
+    image: "https://via.placeholder.com/600x800/B71C1C/FFFFFF?text=Angrakha+Red+13",
+    description: "Traditional red silk readymade angrakha suit with tie-up detail and rich ethnic finish for special occasions.",
+    keywords: ["angrakha", "red suit", "silk", "readymade suit", "ethnic wear"]
+  },
+  {
+    id: "PM-114",
+    title: "Rayon Printed A-Line Readymade Kurtis Suit",
+    category: "Readymade Suits",
+    fabric: "Rayon",
+    design: "A-Line Print",
+    color: "Olive",
+    price: 949,
+    mrp: 1399,
+    inStock: true,
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    image: "https://via.placeholder.com/600x800/F06292/FFFFFF?text=Rayon+Olive+14",
+    description: "Everyday olive rayon readymade suit set with neat print and comfortable trouser fit.",
+    keywords: ["rayon", "readymade suit", "olive suit", "a-line", "daily wear"]
+  },
+  {
+    id: "PM-115",
+    title: "Linen Plain Straight Readymade Suit",
+    category: "Readymade Suits",
+    fabric: "Linen",
+    design: "Minimal Plain",
+    color: "Beige",
+    price: 1299,
+    mrp: 1849,
+    inStock: true,
+    sizes: ["S", "M", "L", "XL"],
+    image: "https://via.placeholder.com/600x800/FCE4EC/333333?text=Linen+Beige+15",
+    description: "Minimalist beige linen readymade suit tailored for clean structure, comfort, and smart everyday styling.",
+    keywords: ["linen suit", "readymade", "beige suit", "minimal", "office wear"]
   }
+];
+
+if (typeof window !== "undefined") {
+  window.PINKI_MART_PRODUCTS = PINKI_MART_PRODUCTS;
 }
 
-async function loadProductsFromFirestoreIfAvailable() {
-  const database =
-    window.db ||
-    (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length
-      ? firebase.firestore()
-      : null);
-  if (!database || !Array.isArray(window.PRODUCTS)) return;
-
-  try {
-    const snap = await database.collection("products").get();
-    if (!snap.empty) {
-      const firestoreProducts = [];
-      snap.forEach((doc) => {
-        const d = doc.data() || {};
-        const fallbackImg = d.image || "logo.png";
-        const gallery =
-          Array.isArray(d.images) && d.images.length ? d.images : [fallbackImg];
-
-        firestoreProducts.push({
-          id: d.id !== undefined ? d.id : doc.id,
-          title: d.title || "",
-          mrp: Number(d.mrp || d.price || 0),
-          price: Number(d.price || 0),
-          desc: d.desc || d.description || "",
-          image: gallery[0],
-          images: gallery,
-          sizes:
-            Array.isArray(d.sizes) && d.sizes.length ? d.sizes : ["Free Size"],
-          stock: d.stock && typeof d.stock === "object" ? d.stock : {}
-        });
-      });
-
-      if (firestoreProducts.length > 0) {
-        window.PRODUCTS.length = 0;
-        firestoreProducts.forEach((item) => window.PRODUCTS.push(item));
-      }
-    }
-  } catch (err) {
-    console.warn("Firestore products fallback to existing PRODUCTS:", err);
-  }
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { PINKI_MART_PRODUCTS };
 }
-
-async function syncProductsAndLiveStock() {
-  if (!Array.isArray(window.PRODUCTS)) return;
-
-  try {
-    const database =
-      window.db ||
-      (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length
-        ? firebase.firestore()
-        : null);
-    if (!database) return;
-
-    await loadProductsFromFirestoreIfAvailable();
-
-    if (typeof renderProductsGrid === "function") {
-      renderProductsGrid();
-    }
-
-    const ordersSnap = await database.collection("orders").get();
-    const soldCount = {};
-
-    ordersSnap.forEach((doc) => {
-      const ord = doc.data() || {};
-      const status = String(ord.deliveryStatus || ord.status || "").toLowerCase();
-
-      const isCancelled =
-        status.includes("cancel") ||
-        ord.deliveryStatus === "कैंसिल किया गया" ||
-        Boolean(ord.cancelledAt);
-
-      const isReturned =
-        status.includes("return_received") ||
-        status.includes("returned") ||
-        status === "return received";
-
-      if (!isCancelled && !isReturned) {
-        const pid = String(ord.productId || "");
-        const sz = String(ord.size || "Free Size");
-        const qty = Number(ord.quantity) || 1;
-        const key = `${pid}_${sz}`;
-        soldCount[key] = (soldCount[key] || 0) + qty;
-      }
-    });
-
-    window.PRODUCTS.forEach((product) => {
-      const pid = String(product.id);
-      const stockObj = product.stock || {};
-      window.liveRemainingStock[pid] = {};
-
-      (product.sizes || []).forEach((sz) => {
-        const totalQty = stockObj[sz] !== undefined ? Number(stockObj[sz]) : 10;
-        const alreadySold = soldCount[`${pid}_${sz}`] || 0;
-        window.liveRemainingStock[pid][sz] = Math.max(0, totalQty - alreadySold);
-      });
-
-      if (typeof refreshProductStockUI === "function") {
-        refreshProductStockUI(pid);
-      }
-    });
-
-    setTimeout(() => {
-      triggerLangs2ForProducts();
-    }, 150);
-  } catch (err) {
-    console.error("Error syncing stock:", err);
-  }
-}
-
-window.loadProductsFromFirestoreIfAvailable = loadProductsFromFirestoreIfAvailable;
-window.syncProductsAndLiveStock = syncProductsAndLiveStock;
