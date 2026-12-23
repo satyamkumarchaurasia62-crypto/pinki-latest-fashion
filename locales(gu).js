@@ -6,7 +6,7 @@ window.PINKI_LOCALE_GU = {
   calling_helpline_label: "કોલિંગ હેલ્પલાઇન (માત્ર કોલ માટે)",
   calling_helpline: "+91 8130748293",
   whatsapp_chat_label: "WhatsApp ચેટ (માત્ર WhatsApp માટે)",
-  whatsapp_number: "+1 555-854-8979",
+  whatsapp_number: "+91 96257 81680",
   btn_change_lang: "ભાષા બદલો",
   btn_cancel: "રદ કરો",
   btn_ok: "બરાબર",
