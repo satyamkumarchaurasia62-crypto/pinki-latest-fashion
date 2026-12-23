@@ -6,7 +6,7 @@ window.PINKI_LOCALE_TA = {
   calling_helpline_label: "அழைப்பு உதவி எண் (அழைப்புகளுக்கு மட்டும்)",
   calling_helpline: "+91 8130748293",
   whatsapp_chat_label: "WhatsApp அரட்டை (WhatsApp-க்கு மட்டும்)",
-  whatsapp_number: "+1 555-854-8979",
+  whatsapp_number: "+91 96257 81680",
   btn_change_lang: "மொழியை மாற்றுக",
   btn_cancel: "ரத்து செய்",
   btn_ok: "சரி",
