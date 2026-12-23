@@ -6,7 +6,7 @@ window.PINKI_LOCALE_KN = {
   calling_helpline_label: "ಕರೆ ಸಹಾಯವಾಣಿ (ಕರೆಗಳಿಗೆ ಮಾತ್ರ)",
   calling_helpline: "+91 8130748293",
   whatsapp_chat_label: "WhatsApp ಚಾಟ್ (WhatsApp ಗೆ ಮಾತ್ರ)",
-  whatsapp_number: "+1 555-854-8979",
+  whatsapp_number: "+91 96257 81680",
   btn_change_lang: "ಭಾಷೆ ಬದಲಾಯಿಸಿ",
   btn_cancel: "ರದ್ದುಮಾಡಿ",
   btn_ok: "ಸರಿ",
