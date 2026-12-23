@@ -6,7 +6,7 @@ window.PINKI_LOCALE_ML = {
   calling_helpline_label: "കോളിംഗ് ഹെൽപ്പ്‌ലൈൻ (കോളുകൾ മാത്രം)",
   calling_helpline: "+91 8130748293",
   whatsapp_chat_label: "വാട്ട്‌സ്ആപ്പ് ചാറ്റ് (വാട്ട്‌സ്ആപ്പ് മാത്രം)",
-  whatsapp_number: "+1 555-854-8979",
+  whatsapp_number: "+91 96257 81680",
   btn_change_lang: "ഭാഷ മാറ്റുക",
   btn_cancel: "റദ്ദാക്കുക",
   btn_ok: "ശരി",
