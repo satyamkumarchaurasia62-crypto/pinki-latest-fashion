@@ -6,7 +6,7 @@ window.PINKI_LOCALE_SA = {
   calling_helpline_label: "दूरवाणी साहाय्यम् (केवलं आह्वानाय)",
   calling_helpline: "+91 8130748293",
   whatsapp_chat_label: "WhatsApp संवादः (केवलं WhatsApp कृते)",
-  whatsapp_number: "+1 555-854-8979",
+  whatsapp_number: "+91 96257 81680",
   btn_change_lang: "भाषां परिवर्तयतु",
   btn_cancel: "निरस्यतु",
   btn_ok: "अस्तु",
