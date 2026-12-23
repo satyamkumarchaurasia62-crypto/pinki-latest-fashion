@@ -5,7 +5,7 @@ window.PINKI_LOCALE_SAT = {
   calling_helpline_label: "ᱠᱚᱞᱤᱝ ᱦᱮᱞᱯᱞᱟᱭᱤᱱ (ᱠᱚᱞ ᱜᱮ)",
   calling_helpline: "+91 8130748293",
   whatsapp_chat_label: "WhatsApp ᱜᱟᱞᱚᱪ (WhatsApp ᱜᱮ)",
-  whatsapp_number: "+1 555-854-8979",
+  whatsapp_number: "+91 96257 81680",
   btn_change_lang: "ᱯᱟᱹᱨᱥᱤ ᱵᱚᱫᱚᱞ ᱢᱮ",
   btn_cancel: "ᱵᱟᱹᱰᱨᱟᱹ ᱢᱮ",
   btn_ok: "ᱴᱷᱤᱠ ᱜᱮᱭᱟ",
