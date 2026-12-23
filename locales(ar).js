@@ -6,7 +6,7 @@ window.PINKI_LOCALE_AR = {
   calling_helpline_label: "خط المساعدة الهاتفي (للمكالمات فقط)",
   calling_helpline: "+91 8130748293",
   whatsapp_chat_label: "دردشة واتساب (واتساب فقط)",
-  whatsapp_number: "+1 555-854-8979",
+  whatsapp_number: "+91 96257 81680",
   btn_change_lang: "تغيير اللغة",
   btn_cancel: "إلغاء",
   btn_ok: "حسناً",
