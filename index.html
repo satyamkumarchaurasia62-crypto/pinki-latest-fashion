@@ -240,6 +240,72 @@
     </a>
   </footer>
 
+  <!-- PRODUCT DETAIL & RELATED PRODUCTS MODAL -->
+  <div id="productDetailModal" class="hidden fixed inset-0 bg-black/65 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div id="productDetailCard" class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-stone-200 space-y-5 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <span class="text-[11px] uppercase tracking-wider font-bold text-pink-600">Outfit Details</span>
+        <button type="button" onclick="closeProductDetailModal()" class="text-stone-400 hover:text-stone-800 text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <!-- Left: Photos -->
+        <div class="space-y-2.5">
+          <div class="relative pt-[125%] bg-stone-50 rounded-2xl overflow-hidden border border-stone-200">
+            <img id="detail-main-img" src="" alt="" class="absolute inset-0 w-full h-full object-cover">
+          </div>
+          <div id="detail-thumbs" class="flex gap-2 flex-wrap"></div>
+        </div>
+
+        <!-- Right: Info, Size, Chart & Actions -->
+        <div class="space-y-3.5 text-xs">
+          <h2 id="detail-title" class="font-serif text-xl font-bold text-stone-900"></h2>
+          <div id="detail-price-box" class="flex items-baseline gap-2"></div>
+          <div id="detail-stock-text" class="font-semibold"></div>
+          <p id="detail-desc" class="text-stone-600 leading-relaxed"></p>
+          <div id="detail-tags" class="flex gap-1.5 flex-wrap"></div>
+
+          <div class="pt-1 space-y-2">
+            <label class="block font-bold text-stone-700">Select Size</label>
+            <select id="detail-size" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold"></select>
+          </div>
+
+          <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-1.5">
+            <div class="font-bold text-stone-800">Size Chart (Inches)</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-[11px] text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-stone-200 text-stone-500">
+                    <th class="py-1 pr-2">Size</th>
+                    <th class="py-1 px-2">Bust</th>
+                    <th class="py-1 px-2">Waist</th>
+                    <th class="py-1 pl-2">Length</th>
+                  </tr>
+                </thead>
+                <tbody id="detail-size-chart-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" id="detail-add-cart-btn" class="py-2.5 px-3 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl transition">
+              Add to Cart
+            </button>
+            <button type="button" id="detail-buy-now-btn" class="py-2.5 px-3 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl transition">
+              Buy Now
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Related / More Products Below -->
+      <div class="border-t border-stone-200 pt-4 space-y-3">
+        <h3 class="font-serif text-base font-bold text-stone-900">More Outfits Like This</h3>
+        <div id="detail-related-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- FULLSCREEN IMAGE PREVIEW MODAL -->
   <div id="productZoomModal" onclick="closeProductZoom()" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 cursor-zoom-out">
     <div class="relative max-w-xl w-full flex flex-col items-center">
@@ -810,8 +876,15 @@
     })();
   </script>
 
-  <!-- 3. UI Helpers, Refer System, Stock Sync & Cart Engine -->
+  <!-- 3. UI Helpers, Refer System, Product Detail, Stock Sync & Cart Engine -->
   <script>
+    const DEFAULT_SIZE_CHART = [
+      { size: "S", bust: "36\"", waist: "32\"", length: "44\"" },
+      { size: "M", bust: "38\"", waist: "34\"", length: "44\"" },
+      { size: "L", bust: "40\"", waist: "36\"", length: "45\"" },
+      { size: "XL", bust: "42\"", waist: "38\"", length: "45\"" }
+    ];
+
     function toggleNavDrawer(show) {
       const drawer = document.getElementById("navDrawer");
       const backdrop = document.getElementById("navDrawerBackdrop");
@@ -831,6 +904,7 @@
     function openReferPage() {
       toggleNavDrawer(false);
       closeCartModal();
+      closeProductDetailModal();
       window.location.href = "refer24.html";
     }
 
@@ -912,11 +986,105 @@
       }
     }
 
+    function openProductDetailModal(productId) {
+      const list = getActiveProductsArray();
+      const product = list.find((p) => String(p.id) === String(productId));
+      if (!product) return;
+
+      const pid = String(product.id);
+      const photos = Array.isArray(product.images) && product.images.length > 0
+        ? product.images
+        : [product.image || "logo.png"];
+
+      document.getElementById("detail-main-img").src = photos[0];
+      document.getElementById("detail-thumbs").innerHTML = photos.map((url, idx) => `
+        <button type="button" onclick="document.getElementById('detail-main-img').src='${url}'" class="w-12 h-14 rounded-lg overflow-hidden border bg-white ${idx === 0 ? "ring-2 ring-pink-600" : "border-stone-200"}">
+          <img src="${url}" class="w-full h-full object-cover">
+        </button>
+      `).join("");
+
+      document.getElementById("detail-title").innerText = product.title || "";
+      document.getElementById("detail-price-box").innerHTML = `
+        <span class="text-lg font-extrabold text-pink-600">₹${product.price}</span>
+        ${product.mrp && product.mrp > product.price ? `<span class="text-xs text-stone-400 line-through">₹${product.mrp}</span>` : ""}
+      `;
+      document.getElementById("detail-desc").innerText = product.description || tText("default_product_desc", "Premium Ready-made Collection");
+
+      const tags = Array.isArray(product.tags) && product.tags.length > 0
+        ? product.tags
+        : [product.fabric, product.category].filter(Boolean);
+      document.getElementById("detail-tags").innerHTML = tags.map((t) => `
+        <span class="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-semibold">#${t}</span>
+      `).join("");
+
+      const sizes = Array.isArray(product.sizes) && product.sizes.length > 0 ? product.sizes : ["Free Size"];
+      const sizeSelect = document.getElementById("detail-size");
+      sizeSelect.innerHTML = sizes.map((s) => `<option value="${s}">${s}</option>`).join("");
+
+      const updateDetailStock = () => {
+        const avail = window.liveRemainingStock?.[pid]?.[sizeSelect.value];
+        const stockEl = document.getElementById("detail-stock-text");
+        if (avail === undefined) {
+          stockEl.innerHTML = `<span class="text-emerald-600">✓ ${tText("stock_in_stock", "In Stock")}</span>`;
+        } else if (avail <= 0) {
+          stockEl.innerHTML = `<span class="text-red-600">✕ ${tText("stock_out_of_stock", "Out of Stock")}</span>`;
+        } else {
+          stockEl.innerHTML = `<span class="text-emerald-600">✓ ${tText("stock_in_stock", "In Stock")} (${avail})</span>`;
+        }
+      };
+      sizeSelect.onchange = updateDetailStock;
+      updateDetailStock();
+
+      const chartRows = Array.isArray(product.sizeChart) && product.sizeChart.length > 0
+        ? product.sizeChart
+        : DEFAULT_SIZE_CHART;
+      document.getElementById("detail-size-chart-body").innerHTML = chartRows.map((row) => `
+        <tr class="border-b border-stone-100 last:border-0">
+          <td class="py-1 pr-2 font-bold text-stone-800">${row.size}</td>
+          <td class="py-1 px-2 text-stone-600">${row.bust || "-"}</td>
+          <td class="py-1 px-2 text-stone-600">${row.waist || "-"}</td>
+          <td class="py-1 pl-2 text-stone-600">${row.length || "-"}</td>
+        </tr>
+      `).join("");
+
+      const syncSizeToCardAndRun = async (openCart) => {
+        const cardSize = document.getElementById(`size-${pid}`);
+        if (cardSize) {
+          cardSize.value = sizeSelect.value;
+          cardSize.dispatchEvent(new Event("change"));
+        }
+        closeProductDetailModal();
+        await addToCart(pid, openCart);
+      };
+
+      document.getElementById("detail-add-cart-btn").onclick = () => syncSizeToCardAndRun(false);
+      document.getElementById("detail-buy-now-btn").onclick = () => syncSizeToCardAndRun(true);
+
+      const sameFabric = list.filter((p) => String(p.id) !== pid && product.fabric && p.fabric === product.fabric);
+      const others = list.filter((p) => String(p.id) !== pid && (!product.fabric || p.fabric !== product.fabric));
+      const related = [...sameFabric, ...others].slice(0, 6);
+
+      document.getElementById("detail-related-grid").innerHTML = related.map((rel) => {
+        const rImg = (Array.isArray(rel.images) && rel.images[0]) || rel.image || "logo.png";
+        return `
+          <button type="button" onclick="openProductDetailModal('${rel.id}')" class="text-left bg-stone-50 hover:bg-rose-50/50 border border-stone-200 rounded-xl p-2 transition space-y-1.5">
+            <img src="${rImg}" alt="${rel.title}" class="w-full h-28 object-cover rounded-lg bg-white">
+            <div class="text-xs font-bold text-stone-800 truncate">${rel.title}</div>
+            <div class="text-xs font-extrabold text-pink-600">₹${rel.price}</div>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("productDetailModal").classList.remove("hidden");
+      document.getElementById("productDetailCard").scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function closeProductDetailModal() {
+      document.getElementById("productDetailModal")?.classList.add("hidden");
+    }
+
     function openProductZoom(productId) {
-      const mainImg = document.getElementById(`main-img-${productId}`); 
-      if (!mainImg) return; 
-      document.getElementById("productZoomImg").src = mainImg.src; 
-      document.getElementById("productZoomModal").classList.remove("hidden"); 
+      openProductDetailModal(productId);
     }  
     
     function closeProductZoom() { 
@@ -1074,13 +1242,13 @@
         const productCard = `
           <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition duration-300 flex flex-col justify-between">
             <div>
-              <div onclick="openProductZoom('${pid}')" class="relative pt-[125%] bg-stone-50 overflow-hidden cursor-zoom-in group">
+              <div onclick="openProductDetailModal('${pid}')" class="relative pt-[125%] bg-stone-50 overflow-hidden cursor-pointer group">
                 <img id="main-img-${pid}" src="${allPhotos[0]}" alt="${product.title}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-300">
                 ${discountPercent > 0 ? `<span class="absolute top-2.5 left-2.5 bg-rose-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow">${discountPercent}% <span data-i18n="badge_off">OFF</span></span>` : ""}
                 ${thumbsHtml}
               </div>
               <div class="p-4">
-                <h3 class="font-serif font-bold text-stone-900 text-base line-clamp-1">${product.title}</h3>
+                <h3 onclick="openProductDetailModal('${pid}')" class="font-serif font-bold text-stone-900 text-base line-clamp-1 cursor-pointer hover:text-pink-600 transition">${product.title}</h3>
                 <p class="text-xs text-stone-500 mt-1" data-i18n="default_product_desc">Premium Ready-made Collection</p>
                 
                 <div class="public-rating-box mt-1.5" data-product-id="${pid}"></div>
