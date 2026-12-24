@@ -244,15 +244,24 @@
   <div id="productDetailModal" class="hidden fixed inset-0 bg-black/65 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div id="productDetailCard" class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-stone-200 space-y-5 my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-stone-100 pb-3">
-        <span class="text-[11px] uppercase tracking-wider font-bold text-pink-600">Outfit Details</span>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] uppercase tracking-wider font-bold text-pink-600">Outfit Details</span>
+          <span id="detail-photo-counter" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700">1 / 1</span>
+        </div>
         <button type="button" onclick="closeProductDetailModal()" class="text-stone-400 hover:text-stone-800 text-2xl leading-none">&times;</button>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <!-- Left: Photos -->
+        <!-- Left: Swipeable & Multi-Photo Gallery -->
         <div class="space-y-2.5">
-          <div class="relative pt-[125%] bg-stone-50 rounded-2xl overflow-hidden border border-stone-200">
+          <div id="detail-photo-stage" class="relative pt-[125%] bg-stone-50 rounded-2xl overflow-hidden border border-stone-200 select-none">
             <img id="detail-main-img" src="" alt="" class="absolute inset-0 w-full h-full object-cover">
+            <button type="button" id="detail-prev-photo-btn" onclick="stepDetailPhoto(-1)" aria-label="Previous Photo" class="hidden absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-stone-800 shadow flex items-center justify-center text-sm font-bold transition">
+              &lsaquo;
+            </button>
+            <button type="button" id="detail-next-photo-btn" onclick="stepDetailPhoto(1)" aria-label="Next Photo" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-stone-800 shadow flex items-center justify-center text-sm font-bold transition">
+              &rsaquo;
+            </button>
           </div>
           <div id="detail-thumbs" class="flex gap-2 flex-wrap"></div>
         </div>
@@ -779,7 +788,6 @@
         return unique;
       }
 
-      // Seller userId ka <userId>_product.js route register / save karne ka helper
       window.registerSellerProductRoute = function(userIdOrRoute, customRoute = "") {
         const cleanId = String(userIdOrRoute || "").trim();
         let targetRoute = normalizeRouteUrl(customRoute);
@@ -885,6 +893,9 @@
       { size: "XL", bust: "42\"", waist: "38\"", length: "45\"" }
     ];
 
+    let activeDetailPhotos = [];
+    let activeDetailPhotoIndex = 0;
+
     function toggleNavDrawer(show) {
       const drawer = document.getElementById("navDrawer");
       const backdrop = document.getElementById("navDrawerBackdrop");
@@ -986,22 +997,121 @@
       }
     }
 
+    function setDetailPhotoIndex(index) {
+      if (!activeDetailPhotos.length) return;
+      const len = activeDetailPhotos.length;
+      activeDetailPhotoIndex = ((index % len) + len) % len;
+
+      const mainImg = document.getElementById("detail-main-img");
+      if (mainImg) {
+        mainImg.src = activeDetailPhotos[activeDetailPhotoIndex];
+      }
+
+      const counterEl = document.getElementById("detail-photo-counter");
+      if (counterEl) {
+        counterEl.innerText = `${activeDetailPhotoIndex + 1} / ${len}`;
+      }
+
+      const prevBtn = document.getElementById("detail-prev-photo-btn");
+      const nextBtn = document.getElementById("detail-next-photo-btn");
+      const hasMultiple = len > 1;
+      prevBtn?.classList.toggle("hidden", !hasMultiple);
+      nextBtn?.classList.toggle("hidden", !hasMultiple);
+
+      const thumbsEl = document.getElementById("detail-thumbs");
+      if (thumbsEl) {
+        Array.from(thumbsEl.children).forEach((btn, idx) => {
+          const isCurrent = idx === activeDetailPhotoIndex;
+          btn.classList.toggle("ring-2", isCurrent);
+          btn.classList.toggle("ring-pink-600", isCurrent);
+          btn.classList.toggle("border-stone-200", !isCurrent);
+        });
+      }
+    }
+
+    function stepDetailPhoto(delta) {
+      setDetailPhotoIndex(activeDetailPhotoIndex + delta);
+    }
+
+    (function setupDetailPhotoSwipe() {
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const stage = document.getElementById("detail-photo-stage");
+        if (!stage) return;
+
+        stage.addEventListener("touchstart", (e) => {
+          touchStartX = e.changedTouches[0]?.screenX || 0;
+        }, { passive: true });
+
+        stage.addEventListener("touchend", (e) => {
+          touchEndX = e.changedTouches[0]?.screenX || 0;
+          const diff = touchEndX - touchStartX;
+          if (Math.abs(diff) > 35 && activeDetailPhotos.length > 1) {
+            stepDetailPhoto(diff < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+      });
+    })();
+
+    async function buyRelatedNow(productId) {
+      const pid = String(productId);
+      const list = getActiveProductsArray();
+      const item = list.find((p) => String(p.id) === pid);
+      if (!item) return;
+
+      const sizes = Array.isArray(item.sizes) && item.sizes.length > 0 ? item.sizes : ["Free Size"];
+      const chosenSize = sizes.find((s) => (window.liveRemainingStock?.[pid]?.[s] ?? 1) > 0) || sizes[0];
+
+      const avail = window.liveRemainingStock?.[pid]?.[chosenSize];
+      if (avail !== undefined && avail <= 0) {
+        await showAlert(`${tText("stock_out_of_stock")} (${chosenSize})`, "", "error");
+        return;
+      }
+
+      const existingIndex = shoppingCart.findIndex((c) => String(c.productId) === pid && c.size === chosenSize);
+      const alreadyInCartQty = existingIndex > -1 ? shoppingCart[existingIndex].quantity : 0;
+      if (avail !== undefined && alreadyInCartQty + 1 > avail) {
+        await showAlert(`${tText("stock_low_stock")}: ${avail} (${chosenSize})`, "", "error");
+        return;
+      }
+
+      if (existingIndex > -1) {
+        shoppingCart[existingIndex].quantity += 1;
+      } else {
+        shoppingCart.push({
+          productId: item.id,
+          title: item.title,
+          price: item.price,
+          image: (Array.isArray(item.images) && item.images[0]) || item.image || "logo.png",
+          size: chosenSize,
+          quantity: 1
+        });
+      }
+
+      saveCartToStorage();
+      closeProductDetailModal();
+      openCartModal();
+    }
+
     function openProductDetailModal(productId) {
       const list = getActiveProductsArray();
       const product = list.find((p) => String(p.id) === String(productId));
       if (!product) return;
 
       const pid = String(product.id);
-      const photos = Array.isArray(product.images) && product.images.length > 0
+      activeDetailPhotos = Array.isArray(product.images) && product.images.length > 0
         ? product.images
         : [product.image || "logo.png"];
+      activeDetailPhotoIndex = 0;
 
-      document.getElementById("detail-main-img").src = photos[0];
-      document.getElementById("detail-thumbs").innerHTML = photos.map((url, idx) => `
-        <button type="button" onclick="document.getElementById('detail-main-img').src='${url}'" class="w-12 h-14 rounded-lg overflow-hidden border bg-white ${idx === 0 ? "ring-2 ring-pink-600" : "border-stone-200"}">
+      document.getElementById("detail-thumbs").innerHTML = activeDetailPhotos.map((url, idx) => `
+        <button type="button" onclick="setDetailPhotoIndex(${idx})" class="w-12 h-14 rounded-lg overflow-hidden border bg-white transition ${idx === 0 ? "ring-2 ring-pink-600" : "border-stone-200 opacity-85 hover:opacity-100"}">
           <img src="${url}" class="w-full h-full object-cover">
         </button>
       `).join("");
+      setDetailPhotoIndex(0);
 
       document.getElementById("detail-title").innerText = product.title || "";
       document.getElementById("detail-price-box").innerHTML = `
@@ -1062,16 +1172,22 @@
 
       const sameFabric = list.filter((p) => String(p.id) !== pid && product.fabric && p.fabric === product.fabric);
       const others = list.filter((p) => String(p.id) !== pid && (!product.fabric || p.fabric !== product.fabric));
-      const related = [...sameFabric, ...others].slice(0, 6);
+      const related = [...sameFabric, ...others].slice(0, 8);
 
       document.getElementById("detail-related-grid").innerHTML = related.map((rel) => {
         const rImg = (Array.isArray(rel.images) && rel.images[0]) || rel.image || "logo.png";
         return `
-          <button type="button" onclick="openProductDetailModal('${rel.id}')" class="text-left bg-stone-50 hover:bg-rose-50/50 border border-stone-200 rounded-xl p-2 transition space-y-1.5">
-            <img src="${rImg}" alt="${rel.title}" class="w-full h-28 object-cover rounded-lg bg-white">
-            <div class="text-xs font-bold text-stone-800 truncate">${rel.title}</div>
-            <div class="text-xs font-extrabold text-pink-600">₹${rel.price}</div>
-          </button>
+          <div class="bg-stone-50 hover:bg-rose-50/40 border border-stone-200 rounded-xl p-2 transition flex flex-col justify-between gap-2">
+            <div onclick="openProductDetailModal('${rel.id}')" class="cursor-pointer space-y-1.5">
+              <img src="${rImg}" alt="${rel.title}" class="w-full h-28 object-cover rounded-lg bg-white">
+              <div class="text-xs font-bold text-stone-800 truncate">${rel.title}</div>
+              <div class="text-xs font-extrabold text-pink-600">₹${rel.price}</div>
+            </div>
+            <button type="button" onclick="buyRelatedNow('${rel.id}')" class="w-full py-1.5 px-2 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-lg text-[11px] transition flex items-center justify-center gap-1">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Buy Now</span>
+            </button>
+          </div>
         `;
       }).join("");
 
