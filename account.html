@@ -85,14 +85,6 @@
 
   <div class="auth-container">
 
-    <!-- Top Language Switcher -->
-    <div class="flex justify-end mb-3">
-      <button type="button" onclick="if (typeof window.openLanguageGate === 'function') window.openLanguageGate();" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold rounded-lg transition flex items-center gap-1.5">
-        <i class="fa-solid fa-language text-pink-600"></i>
-        <span data-i18n="btn_change_lang">Change Language</span>
-      </button>
-    </div>
-
     <!-- PWA Install Banner -->
     <div id="pwa-install-banner" class="hidden mb-4 p-3 bg-pink-50 border border-pink-200 rounded-xl flex items-center justify-between">
       <div class="flex items-center gap-2">
@@ -149,10 +141,11 @@
           </div>
           <div class="flex gap-2">
             <input type="email" id="signup-email" placeholder="example@mail.com" data-i18n-placeholder="ph_email" required>
-            <button type="button" id="send-email-otp-btn" onclick="requestEmailOtp()" class="px-3 py-2 bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold rounded-lg shrink-0 transition" data-i18n="btn_send_otp">
+            <button type="button" id="send-email-otp-btn" onclick="requestEmailOtp()" class="px-3 py-2 bg-stone-800 hover:bg-stone-900 disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg shrink-0 transition" data-i18n="btn_send_otp">
               Send OTP
             </button>
           </div>
+          <div id="email-otp-timer-text" class="hidden mt-1 text-[11px] font-semibold text-stone-500"></div>
           <div id="email-otp-box" class="hidden mt-2 flex gap-2 bg-pink-50 p-2 rounded-lg border border-pink-200">
             <input type="text" id="email-otp-input" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="Enter 6-digit Email OTP" data-i18n-placeholder="ph_email_otp" class="text-xs font-mono font-bold bg-white">
             <button type="button" onclick="verifyEmailOtp()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shrink-0 transition" data-i18n="btn_verify">
@@ -168,16 +161,22 @@
           </div>
           <div class="flex gap-2">
             <input type="tel" id="signup-phone" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="9876543210" data-i18n-placeholder="ph_phone" required>
-            <button type="button" id="send-mobile-otp-btn" onclick="requestFast2SmsOtp()" class="px-3 py-2 bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold rounded-lg shrink-0 transition" data-i18n="btn_send_otp">
+            <button type="button" id="send-mobile-otp-btn" onclick="requestFast2SmsOtp()" class="px-3 py-2 bg-stone-800 hover:bg-stone-900 disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg shrink-0 transition" data-i18n="btn_send_otp">
               Send OTP
             </button>
           </div>
+          <div id="mobile-otp-timer-text" class="hidden mt-1 text-[11px] font-semibold text-stone-500"></div>
           <div id="mobile-otp-box" class="hidden mt-2 flex gap-2 bg-pink-50 p-2 rounded-lg border border-pink-200">
             <input type="text" id="mobile-otp-input" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="Enter 6-digit SMS OTP" data-i18n-placeholder="ph_sms_otp" class="text-xs font-mono font-bold bg-white">
             <button type="button" onclick="verifyFast2SmsOtp()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shrink-0 transition" data-i18n="btn_verify">
               Verify
             </button>
           </div>
+        </div>
+
+        <div class="form-group">
+          <label data-i18n="label_referral_id">Referrer Reference ID (Optional)</label>
+          <input type="text" id="signup-referral-id" oninput="this.value = this.value.toUpperCase().trim();" placeholder="Enter referrer's Reference ID (e.g. REF-123456)" class="uppercase font-mono text-xs">
         </div>
 
         <div class="form-group">
@@ -219,38 +218,38 @@
           <label data-i18n="label_state">State *</label>
           <select id="signup-state" required>
             <option value="" data-i18n="opt_select_state">Select State</option>
-            <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
-            <option value="Andhra Pradesh">Andhra Pradesh</option>
-            <option value="Arunachal Pradesh">Arunachal Pradesh</option>
-            <option value="Assam">Assam</option>
-            <option value="Bihar">Bihar</option>
-            <option value="Chandigarh">Chandigarh</option>
-            <option value="Chhattisgarh">Chhattisgarh</option>
-            <option value="Delhi">Delhi</option>
-            <option value="Goa">Goa</option>
-            <option value="Gujarat">Gujarat</option>
-            <option value="Haryana">Haryana</option>
-            <option value="Himachal Pradesh">Himachal Pradesh</option>
-            <option value="Jammu and Kashmir">Jammu and Kashmir</option>
-            <option value="Jharkhand">Jharkhand</option>
-            <option value="Karnataka">Karnataka</option>
-            <option value="Kerala">Kerala</option>
-            <option value="Madhya Pradesh">Madhya Pradesh</option>
-            <option value="Maharashtra">Maharashtra</option>
-            <option value="Manipur">Manipur</option>
-            <option value="Meghalaya">Meghalaya</option>
-            <option value="Mizoram">Mizoram</option>
-            <option value="Nagaland">Nagaland</option>
-            <option value="Odisha">Odisha</option>
-            <option value="Punjab">Punjab</option>
-            <option value="Rajasthan">Rajasthan</option>
-            <option value="Sikkim">Sikkim</option>
-            <option value="Tamil Nadu">Tamil Nadu</option>
-            <option value="Telangana">Telangana</option>
-            <option value="Tripura">Tripura</option>
-            <option value="Uttar Pradesh">Uttar Pradesh</option>
-            <option value="Uttarakhand">Uttarakhand</option>
-            <option value="West Bengal">West Bengal</option>
+            <option value="Andaman and Nicobar Islands" data-state-key="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+            <option value="Andhra Pradesh" data-state-key="Andhra Pradesh">Andhra Pradesh</option>
+            <option value="Arunachal Pradesh" data-state-key="Arunachal Pradesh">Arunachal Pradesh</option>
+            <option value="Assam" data-state-key="Assam">Assam</option>
+            <option value="Bihar" data-state-key="Bihar">Bihar</option>
+            <option value="Chandigarh" data-state-key="Chandigarh">Chandigarh</option>
+            <option value="Chhattisgarh" data-state-key="Chhattisgarh">Chhattisgarh</option>
+            <option value="Delhi" data-state-key="Delhi">Delhi</option>
+            <option value="Goa" data-state-key="Goa">Goa</option>
+            <option value="Gujarat" data-state-key="Gujarat">Gujarat</option>
+            <option value="Haryana" data-state-key="Haryana">Haryana</option>
+            <option value="Himachal Pradesh" data-state-key="Himachal Pradesh">Himachal Pradesh</option>
+            <option value="Jammu and Kashmir" data-state-key="Jammu and Kashmir">Jammu and Kashmir</option>
+            <option value="Jharkhand" data-state-key="Jharkhand">Jharkhand</option>
+            <option value="Karnataka" data-state-key="Karnataka">Karnataka</option>
+            <option value="Kerala" data-state-key="Kerala">Kerala</option>
+            <option value="Madhya Pradesh" data-state-key="Madhya Pradesh">Madhya Pradesh</option>
+            <option value="Maharashtra" data-state-key="Maharashtra">Maharashtra</option>
+            <option value="Manipur" data-state-key="Manipur">Manipur</option>
+            <option value="Meghalaya" data-state-key="Meghalaya">Meghalaya</option>
+            <option value="Mizoram" data-state-key="Mizoram">Mizoram</option>
+            <option value="Nagaland" data-state-key="Nagaland">Nagaland</option>
+            <option value="Odisha" data-state-key="Odisha">Odisha</option>
+            <option value="Punjab" data-state-key="Punjab">Punjab</option>
+            <option value="Rajasthan" data-state-key="Rajasthan">Rajasthan</option>
+            <option value="Sikkim" data-state-key="Sikkim">Sikkim</option>
+            <option value="Tamil Nadu" data-state-key="Tamil Nadu">Tamil Nadu</option>
+            <option value="Telangana" data-state-key="Telangana">Telangana</option>
+            <option value="Tripura" data-state-key="Tripura">Tripura</option>
+            <option value="Uttar Pradesh" data-state-key="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Uttarakhand" data-state-key="Uttarakhand">Uttarakhand</option>
+            <option value="West Bengal" data-state-key="West Bengal">West Bengal</option>
           </select>
         </div>
 
@@ -305,10 +304,11 @@
         <div id="forgot-otp-section" style="display: none;">
           <div class="form-group">
             <div class="flex gap-2">
-              <button type="button" onclick="requestForgotEmailOtp()" class="w-full py-2 bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold rounded-lg transition" data-i18n="btn_send_email_otp">
+              <button type="button" id="send-forgot-otp-btn" onclick="requestForgotEmailOtp()" class="w-full py-2 bg-stone-800 hover:bg-stone-900 disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg transition" data-i18n="btn_send_email_otp">
                 Send OTP to Email
               </button>
             </div>
+            <div id="forgot-otp-timer-text" class="hidden mt-1 text-[11px] font-semibold text-stone-500"></div>
           </div>
           <div class="form-group">
             <label data-i18n="label_enter_email_otp">Enter 6-Digit Email OTP</label>
@@ -340,6 +340,7 @@
         <p><strong><span data-i18n="label_name_short">Name</span>:</strong> <span id="prof-name"></span> <span class="text-[10px] bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded font-semibold ml-1" data-i18n="badge_locked">Locked</span></p>
         <p><strong><span data-i18n="label_email_short">Email</span>:</strong> <span id="prof-email"></span></p>
         <p><strong><span data-i18n="label_phone_short">Phone</span>:</strong> <span id="prof-phone"></span></p>
+        <p><strong><span data-i18n="label_referred_by">Referred By</span>:</strong> <span id="prof-referred-by">-</span></p>
         <p><strong><span data-i18n="label_address_short">Address</span>:</strong> <span id="prof-address"></span></p>
         <p><strong><span data-i18n="label_district_state">District / State</span>:</strong> <span id="prof-city"></span>, <span id="prof-state"></span> - <span id="prof-pincode"></span></p>
       </div>
@@ -366,15 +367,15 @@
         <div>
           <label class="text-xs" data-i18n="label_state">State *</label>
           <select id="edit-state" required class="text-xs">
-            <option value="Delhi">Delhi</option>
-            <option value="Uttar Pradesh">Uttar Pradesh</option>
-            <option value="Haryana">Haryana</option>
-            <option value="Bihar">Bihar</option>
-            <option value="Maharashtra">Maharashtra</option>
-            <option value="Rajasthan">Rajasthan</option>
-            <option value="Madhya Pradesh">Madhya Pradesh</option>
-            <option value="Punjab">Punjab</option>
-            <option value="Other">Other</option>
+            <option value="Delhi" data-state-key="Delhi">Delhi</option>
+            <option value="Uttar Pradesh" data-state-key="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Haryana" data-state-key="Haryana">Haryana</option>
+            <option value="Bihar" data-state-key="Bihar">Bihar</option>
+            <option value="Maharashtra" data-state-key="Maharashtra">Maharashtra</option>
+            <option value="Rajasthan" data-state-key="Rajasthan">Rajasthan</option>
+            <option value="Madhya Pradesh" data-state-key="Madhya Pradesh">Madhya Pradesh</option>
+            <option value="Punjab" data-state-key="Punjab">Punjab</option>
+            <option value="Other" data-state-key="Other">Other</option>
           </select>
         </div>
         <div class="flex gap-2 pt-2">
@@ -414,25 +415,188 @@
   <script src="lang.js"></script>
 
   <script>
+    const OTP_COOLDOWN_SECONDS = 90; // 1.5 minute lock before Resend OTP unlocks
+
+    // Har language ke mutabik State / District keywords aur names yahan define/extend kiye ja sakte hain
+    window.PINCODE_LOCALIZED_MAP = window.PINCODE_LOCALIZED_MAP || {
+      hi: {
+        states: {
+          "Andaman and Nicobar Islands": "अंडमान और निकोबार द्वीपसमूह",
+          "Andhra Pradesh": "आंध्र प्रदेश",
+          "Arunachal Pradesh": "अरुणाचल प्रदेश",
+          "Assam": "असम",
+          "Bihar": "बिहार",
+          "Chandigarh": "चंडीगढ़",
+          "Chhattisgarh": "छत्तीसगढ़",
+          "Delhi": "दिल्ली",
+          "Goa": "गोवा",
+          "Gujarat": "गुजरात",
+          "Haryana": "हरियाणा",
+          "Himachal Pradesh": "हिमाचल प्रदेश",
+          "Jammu and Kashmir": "जम्मू और कश्मीर",
+          "Jharkhand": "झारखंड",
+          "Karnataka": "कर्नाटक",
+          "Kerala": "केरल",
+          "Madhya Pradesh": "मध्य प्रदेश",
+          "Maharashtra": "महाराष्ट्र",
+          "Manipur": "मणिपुर",
+          "Meghalaya": "मेघालय",
+          "Mizoram": "मिज़ोरम",
+          "Nagaland": "नागालैंड",
+          "Odisha": "ओडिशा",
+          "Punjab": "पंजाब",
+          "Rajasthan": "राजस्थान",
+          "Sikkim": "सिक्किम",
+          "Tamil Nadu": "तमिलनाडु",
+          "Telangana": "तेलंगाना",
+          "Tripura": "त्रिपुरा",
+          "Uttar Pradesh": "उत्तर प्रदेश",
+          "Uttarakhand": "उत्तराखंड",
+          "West Bengal": "पश्चिम बंगाल",
+          "Other": "अन्य"
+        },
+        districts: {
+          "Gautam Buddha Nagar": "गौतम बुद्ध नगर",
+          "New Delhi": "नई दिल्ली",
+          "Central Delhi": "मध्य दिल्ली",
+          "North Delhi": "उत्तरी दिल्ली",
+          "South Delhi": "दक्षिणी दिल्ली",
+          "East Delhi": "पूर्वी दिल्ली",
+          "West Delhi": "पश्चिमी दिल्ली",
+          "Lucknow": "लखनऊ",
+          "Kanpur Nagar": "कानपुर नगर",
+          "Varanasi": "वाराणसी",
+          "Agra": "आगरा",
+          "Ghaziabad": "ग़ाज़ियाबाद",
+          "Meerut": "मेरठ",
+          "Prayagraj": "प्रयागराज",
+          "Jaipur": "जयपुर",
+          "Mumbai": "मुंबई",
+          "Mumbai Suburban": "मुंबई उपनगर",
+          "Pune": "पुणे",
+          "Bengaluru Urban": "बेंगलुरु शहरी",
+          "Patna": "पटना",
+          "Gurugram": "गुरुग्राम",
+          "Faridabad": "फ़रीदाबाद",
+          "Bhopal": "भोपाल",
+          "Indore": "इंदौर",
+          "Kolkata": "कोलकाता",
+          "Chennai": "चेन्नई",
+          "Hyderabad": "हैदराबाद",
+          "Ahmedabad": "अहमदाबाद",
+          "Surat": "सूरत",
+          "Chandigarh": "चंडीगढ़"
+        }
+      }
+    };
+
+    function getCurrentLangCode() {
+      const raw = (
+        typeof window.getSiteLanguage === "function"
+          ? window.getSiteLanguage()
+          : (localStorage.getItem("pinki_site_lang") || localStorage.getItem("pinki_selected_lang") || "en")
+      );
+      return String(raw || "en").trim().toLowerCase();
+    }
+
+    function localizeStateName(stateName, langCode = getCurrentLangCode()) {
+      if (!stateName) return "";
+      const clean = String(stateName).trim();
+      const langPack = window.PINCODE_LOCALIZED_MAP?.[langCode];
+      if (langPack?.states?.[clean]) return langPack.states[clean];
+      const globalDict = window["PINKI_LOCALE_" + langCode.toUpperCase()];
+      if (globalDict?.states?.[clean]) return globalDict.states[clean];
+      return clean;
+    }
+
+    function localizeDistrictName(districtName, langCode = getCurrentLangCode()) {
+      if (!districtName) return "";
+      const clean = String(districtName).trim();
+      const langPack = window.PINCODE_LOCALIZED_MAP?.[langCode];
+      if (langPack?.districts?.[clean]) return langPack.districts[clean];
+      const globalDict = window["PINKI_LOCALE_" + langCode.toUpperCase()];
+      if (globalDict?.districts?.[clean]) return globalDict.districts[clean];
+      return clean;
+    }
+
+    function refreshLocalizedStateSelects() {
+      const langCode = getCurrentLangCode();
+      document.querySelectorAll("select[id$='-state']").forEach((selectEl) => {
+        Array.from(selectEl.options).forEach((opt) => {
+          const baseKey = opt.getAttribute("data-state-key") || opt.value;
+          if (!baseKey) return;
+          opt.textContent = localizeStateName(baseKey, langCode);
+        });
+      });
+    }
+
     function triggerPageTranslate() {
       if (typeof window.applySiteTranslations === "function") {
         window.applySiteTranslations(document);
       }
-    }
-
-    function getCurrentLangCode() {
-      return typeof window.getSiteLanguage === "function" ? window.getSiteLanguage() : "en";
+      refreshLocalizedStateSelects();
     }
 
     function selectMatchingState(selectEl, apiState) {
       if (!selectEl || !apiState) return;
       const target = String(apiState).trim().toLowerCase();
       const matched = Array.from(selectEl.options).find(
-        (opt) => String(opt.value || "").trim().toLowerCase() === target
+        (opt) => {
+          const v = String(opt.value || "").trim().toLowerCase();
+          const k = String(opt.getAttribute("data-state-key") || "").trim().toLowerCase();
+          return v === target || k === target;
+        }
       );
       if (matched) {
         selectEl.value = matched.value;
       }
+    }
+
+    const otpCooldownTimers = {};
+
+    function formatCountdown(sec) {
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      return mins > 0 ? `${mins}:${String(rem).padStart(2, "0")}` : `${rem}s`;
+    }
+
+    function startOtpCooldown(btnId, timerTextId, seconds = OTP_COOLDOWN_SECONDS) {
+      const btn = document.getElementById(btnId);
+      const timerEl = document.getElementById(timerTextId);
+      if (!btn) return;
+
+      if (otpCooldownTimers[btnId]) {
+        clearInterval(otpCooldownTimers[btnId]);
+      }
+
+      let remaining = seconds;
+      btn.disabled = true;
+      btn.setAttribute("data-has-sent", "true");
+      btn.innerText = `Resend OTP (${formatCountdown(remaining)})`;
+
+      if (timerEl) {
+        timerEl.classList.remove("hidden");
+        timerEl.innerText = `OTP locked for ${formatCountdown(remaining)} to prevent repeated requests.`;
+      }
+
+      otpCooldownTimers[btnId] = setInterval(() => {
+        remaining -= 1;
+        if (remaining > 0) {
+          btn.disabled = true;
+          btn.innerText = `Resend OTP (${formatCountdown(remaining)})`;
+          if (timerEl) {
+            timerEl.innerText = `Resend available in ${formatCountdown(remaining)}.`;
+          }
+        } else {
+          clearInterval(otpCooldownTimers[btnId]);
+          delete otpCooldownTimers[btnId];
+          btn.disabled = false;
+          btn.innerText = "Resend OTP";
+          if (timerEl) {
+            timerEl.innerText = "You can click Resend OTP now.";
+          }
+        }
+      }, 1000);
     }
 
     let deferredPrompt;
@@ -519,7 +683,8 @@
         const data = await response.json();
         if (Array.isArray(data) && data[0] && data[0].Status === "Success" && Array.isArray(data[0].PostOffice) && data[0].PostOffice.length > 0) {
           const postOffice = data[0].PostOffice[0];
-          cityEl.value = postOffice.District || postOffice.Name || "";
+          const rawDistrict = postOffice.District || postOffice.Name || "";
+          cityEl.value = localizeDistrictName(rawDistrict);
           selectMatchingState(stateEl, postOffice.State);
         } else {
           cityEl.value = "Invalid Pincode";
@@ -542,7 +707,8 @@
         const data = await response.json();
         if (Array.isArray(data) && data[0] && data[0].Status === "Success" && Array.isArray(data[0].PostOffice) && data[0].PostOffice.length > 0) {
           const postOffice = data[0].PostOffice[0];
-          cityEl.value = postOffice.District || postOffice.Name || "";
+          const rawDistrict = postOffice.District || postOffice.Name || "";
+          cityEl.value = localizeDistrictName(rawDistrict);
           selectMatchingState(stateEl, postOffice.State);
         }
       } catch (err) {
@@ -592,6 +758,16 @@
 
     window.addEventListener("siteLanguageChanged", () => {
       triggerPageTranslate();
+      const signupPin = document.getElementById("signup-pincode")?.value || "";
+      if (signupPin.length === 6) fetchDistrictByPincode(signupPin);
+      const editPin = document.getElementById("edit-pincode")?.value || "";
+      if (editPin.length === 6) fetchDistrictForEdit(editPin);
+      const loggedUser = sessionStorage.getItem("currentLoggedInUser");
+      if (loggedUser) {
+        try {
+          showProfileBox(JSON.parse(loggedUser));
+        } catch (e) {}
+      }
     });
 
     function showProfileBox(userData) {
@@ -603,14 +779,15 @@
       document.getElementById("prof-name").innerText = userData.name || "N/A";
       document.getElementById("prof-email").innerText = userData.email || "N/A";
       document.getElementById("prof-phone").innerText = userData.phone || "N/A";
+      document.getElementById("prof-referred-by").innerText = userData.referredBy || "-";
       document.getElementById("prof-address").innerText = userData.address || "N/A";
-      document.getElementById("prof-city").innerText = userData.city || "N/A";
-      document.getElementById("prof-state").innerText = userData.state || "N/A";
+      document.getElementById("prof-city").innerText = localizeDistrictName(userData.city || "N/A");
+      document.getElementById("prof-state").innerText = localizeStateName(userData.state || "N/A");
       document.getElementById("prof-pincode").innerText = userData.pincode || "N/A";
 
       document.getElementById("edit-name").value = userData.name || "";
       document.getElementById("edit-address").value = userData.address || "";
-      document.getElementById("edit-city").value = userData.city || "";
+      document.getElementById("edit-city").value = localizeDistrictName(userData.city || "");
       document.getElementById("edit-state").value = userData.state || "Delhi";
       document.getElementById("edit-pincode").value = userData.pincode || "";
 
@@ -691,6 +868,9 @@
     }
 
     async function requestEmailOtp() {
+      const btn = document.getElementById("send-email-otp-btn");
+      if (btn?.disabled || otpCooldownTimers["send-email-otp-btn"]) return;
+
       const email = document.getElementById("signup-email").value.trim().toLowerCase();
       if (!email || !email.includes('@')) {
         await showAlert("Please enter a valid email address.", "Error", "error");
@@ -707,7 +887,6 @@
         console.error("Database check error", err);
       }
 
-      const btn = document.getElementById("send-email-otp-btn");
       btn.disabled = true;
 
       try {
@@ -719,14 +898,16 @@
         const data = await res.json();
         if (data.success) {
           document.getElementById("email-otp-box").classList.remove("hidden");
+          startOtpCooldown("send-email-otp-btn", "email-otp-timer-text", OTP_COOLDOWN_SECONDS);
           await showAlert(data.message || "OTP sent to your email.", "OTP Sent", "success");
         } else {
+          btn.disabled = false;
           await showAlert(data.message || "Could not send OTP.", "Notice", "error");
         }
       } catch (err) {
+        btn.disabled = false;
         await showAlert("Something went wrong. Please try again.", "Error", "error");
       } finally {
-        btn.disabled = false;
         triggerPageTranslate();
       }
     }
@@ -747,6 +928,11 @@
         const data = await res.json();
         if (data.success) {
           isEmailVerified = true;
+          if (otpCooldownTimers["send-email-otp-btn"]) {
+            clearInterval(otpCooldownTimers["send-email-otp-btn"]);
+            delete otpCooldownTimers["send-email-otp-btn"];
+          }
+          document.getElementById("email-otp-timer-text").classList.add("hidden");
           document.getElementById("email-otp-box").classList.add("hidden");
           document.getElementById("send-email-otp-btn").style.display = "none";
           document.getElementById("signup-email").readOnly = true;
@@ -762,11 +948,17 @@
     }
 
     async function requestForgotEmailOtp() {
+      const btn = document.getElementById("send-forgot-otp-btn");
+      if (btn?.disabled || otpCooldownTimers["send-forgot-otp-btn"]) return;
+
       const email = document.getElementById("forgot-email").value.trim().toLowerCase();
       if (!email || !email.includes('@')) {
         await showAlert("Please enter a valid email address.", "Error", "error");
         return;
       }
+
+      btn.disabled = true;
+
       try {
         const res = await fetch(`${BACKEND_URL}/send-email-otp`, {
           method: "POST",
@@ -775,16 +967,22 @@
         });
         const data = await res.json();
         if (data.success) {
+          startOtpCooldown("send-forgot-otp-btn", "forgot-otp-timer-text", OTP_COOLDOWN_SECONDS);
           await showAlert(data.message || "OTP sent to your email.", "OTP Sent", "success");
         } else {
+          btn.disabled = false;
           await showAlert(data.message || "Could not send OTP.", "Notice", "error");
         }
       } catch (err) {
+        btn.disabled = false;
         await showAlert("Something went wrong. Please try again.", "Error", "error");
       }
     }
 
     async function requestFast2SmsOtp() {
+      const btn = document.getElementById("send-mobile-otp-btn");
+      if (btn?.disabled || otpCooldownTimers["send-mobile-otp-btn"]) return;
+
       const phone = document.getElementById("signup-phone").value.trim();
       if (phone.length !== 10) {
         await showAlert("Please enter a valid 10-digit mobile number.", "Error", "error");
@@ -801,7 +999,6 @@
         console.error("Phone check error", err);
       }
 
-      const btn = document.getElementById("send-mobile-otp-btn");
       btn.disabled = true;
 
       try {
@@ -813,14 +1010,16 @@
         const data = await res.json();
         if (data.success) {
           document.getElementById("mobile-otp-box").classList.remove("hidden");
+          startOtpCooldown("send-mobile-otp-btn", "mobile-otp-timer-text", OTP_COOLDOWN_SECONDS);
           await showAlert(data.message || "OTP sent to your mobile.", "OTP Sent", "success");
         } else {
+          btn.disabled = false;
           await showAlert(data.message || "Could not send OTP.", "Notice", "error");
         }
       } catch (err) {
+        btn.disabled = false;
         await showAlert("Something went wrong. Please try again.", "Error", "error");
       } finally {
-        btn.disabled = false;
         triggerPageTranslate();
       }
     }
@@ -841,6 +1040,11 @@
         const data = await res.json();
         if (data.success) {
           isPhoneVerified = true;
+          if (otpCooldownTimers["send-mobile-otp-btn"]) {
+            clearInterval(otpCooldownTimers["send-mobile-otp-btn"]);
+            delete otpCooldownTimers["send-mobile-otp-btn"];
+          }
+          document.getElementById("mobile-otp-timer-text").classList.add("hidden");
           document.getElementById("mobile-otp-box").classList.add("hidden");
           document.getElementById("send-mobile-otp-btn").style.display = "none";
           document.getElementById("signup-phone").readOnly = true;
@@ -905,6 +1109,7 @@
 
         const name = document.getElementById("signup-name").value.trim();
         const email = document.getElementById("signup-email").value.trim().toLowerCase();
+        const referredBy = (document.getElementById("signup-referral-id")?.value || "").trim().toUpperCase();
         const password = document.getElementById("signup-password").value;
         const phone = document.getElementById("signup-phone").value.trim();
         const question = document.getElementById("signup-question").value;
@@ -916,7 +1121,7 @@
 
         try {
           const newUserData = {
-            name, email, password, phone, question, answer,
+            name, email, referredBy, password, phone, question, answer,
             phoneVerified: true, emailVerified: true,
             address, city, state, pincode,
             createdAt: new Date().toISOString()
