@@ -94,6 +94,14 @@
           <i class="fa-solid fa-box w-4 text-center text-pink-600"></i>
           <span data-i18n="btn_my_orders">My Orders</span>
         </a>
+        <button type="button" onclick="openReferPage()" class="w-full flex items-center gap-2.5 text-left px-3 py-2.5 rounded-xl bg-amber-50/80 hover:bg-amber-100 text-amber-900 font-semibold transition">
+          <i class="fa-solid fa-gift w-4 text-center text-amber-700"></i>
+          <span>Refer</span>
+        </button>
+        <a href="support24.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-emerald-50 hover:text-emerald-700 transition">
+          <i class="fa-solid fa-headset w-4 text-center text-emerald-600"></i>
+          <span>Help &amp; Support</span>
+        </a>
         <a href="account.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-pink-50 hover:text-pink-700 transition">
           <i class="fa-solid fa-gear w-4 text-center text-pink-600"></i>
           <span data-i18n="menu_account_settings">Account Settings</span>
@@ -270,6 +278,35 @@
           <div id="cart-coupon-msg" class="text-[11px] font-medium"></div>
         </div>
 
+        <!-- Referral Reward Claim Box inside Order Checkout -->
+        <div class="bg-pink-50/70 border border-pink-200 rounded-xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-bold text-pink-950 flex items-center gap-1.5">
+              <i class="fa-solid fa-gift text-pink-600"></i>
+              <span>Referral Reward ID</span>
+            </label>
+            <span id="reward-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-stone-600 border border-pink-200">
+              Not Checked
+            </span>
+          </div>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="cart-reward-id-input"
+              oninput="this.value = this.value.toUpperCase(); resetRewardIdCheckState();"
+              placeholder="Paste Reward ID (e.g. RWD-...)"
+              class="w-full text-xs uppercase font-mono border border-pink-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-pink-600"
+            >
+            <button type="button" onclick="applyReferralRewardIdInCart()" class="px-4 py-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold rounded-lg shrink-0 transition">
+              Apply
+            </button>
+            <button type="button" id="remove-reward-id-btn" onclick="clearReferralRewardIdInCart()" class="hidden px-2.5 py-2 bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold rounded-lg shrink-0 transition">
+              Remove
+            </button>
+          </div>
+          <div id="cart-reward-msg" class="text-[11px] font-medium text-stone-600"></div>
+        </div>
+
         <!-- OPTIONAL EXCHANGE ORDER ID ADJUSTMENT BOX -->
         <div class="bg-purple-50/80 border border-purple-200 rounded-xl p-3 space-y-2">
           <label class="flex items-center gap-2 text-xs font-bold text-purple-900 cursor-pointer select-none">
@@ -301,6 +338,10 @@
           <div id="bill-discount-row" class="hidden flex justify-between text-emerald-700 font-bold">
             <span><span data-i18n="bill_coupon_discount">Coupon Discount</span> (<span id="bill-coupon-name"></span>):</span>
             <span id="bill-discount">-₹0</span>
+          </div>
+          <div id="bill-reward-row" class="hidden flex justify-between text-pink-700 font-bold">
+            <span>Referral Reward (<span id="bill-reward-id"></span>):</span>
+            <span id="bill-reward-amount">-₹0</span>
           </div>
           <div id="bill-exchange-row" class="hidden flex justify-between text-purple-700 font-bold">
             <span><span data-i18n="bill_exchange_credit">Exchange Credit</span> (<span id="bill-exchange-id"></span>):</span>
@@ -769,7 +810,7 @@
     })();
   </script>
 
-  <!-- 3. UI Helpers, Stock Sync & Cart Engine -->
+  <!-- 3. UI Helpers, Refer System, Stock Sync & Cart Engine -->
   <script>
     function toggleNavDrawer(show) {
       const drawer = document.getElementById("navDrawer");
@@ -785,6 +826,12 @@
         drawer.classList.add("hidden");
         backdrop.classList.add("hidden");
       }
+    }
+
+    function openReferPage() {
+      toggleNavDrawer(false);
+      closeCartModal();
+      window.location.href = "refer24.html";
     }
 
     function openLanguageGateFromDrawer() {
@@ -903,12 +950,13 @@
           badge.innerHTML = `<span class="text-emerald-600 font-semibold">✓ ${tText("stock_in_stock", "In Stock")} (${avail})</span>`;
         }
         if (addCartBtn) { addCartBtn.disabled = false; addCartBtn.classList.remove("opacity-50", "cursor-not-allowed"); }
-        if (buyBtn) { buyBtn.disabled = false; addCartBtn.classList.remove("opacity-50", "cursor-not-allowed"); }
+        if (buyBtn) { buyBtn.disabled = false; buyBtn.classList.remove("opacity-50", "cursor-not-allowed"); }
       }
     };
 
     let shoppingCart = JSON.parse(localStorage.getItem("pinki_fashion_cart") || "[]");
     let activeCartCoupon = null;
+    let activeReferralRewardId = null;
     let activeExchangeCredit = null;
     let pendingUpiOrderPayload = null;
     let uploadedUpiScreenshotBase64 = "";
@@ -1204,6 +1252,137 @@
       document.getElementById("cartModal").classList.add("hidden");
     }
 
+    function resetRewardIdCheckState() {
+      const badgeEl = document.getElementById("reward-status-badge");
+      const msgEl = document.getElementById("cart-reward-msg");
+      if (!activeReferralRewardId) {
+        if (badgeEl) badgeEl.innerText = "Not Checked";
+        if (msgEl) {
+          msgEl.className = "text-[11px] font-medium text-stone-600";
+          msgEl.innerText = "";
+        }
+      }
+    }
+
+    function clearReferralRewardIdInCart() {
+      activeReferralRewardId = null;
+      const inputEl = document.getElementById("cart-reward-id-input");
+      const removeBtn = document.getElementById("remove-reward-id-btn");
+      const badgeEl = document.getElementById("reward-status-badge");
+      const msgEl = document.getElementById("cart-reward-msg");
+
+      if (inputEl) {
+        inputEl.value = "";
+        inputEl.readOnly = false;
+      }
+      if (removeBtn) removeBtn.classList.add("hidden");
+      if (badgeEl) badgeEl.innerText = "Removed";
+      if (msgEl) {
+        msgEl.className = "text-[11px] font-medium text-stone-600";
+        msgEl.innerText = "Reward ID removed.";
+      }
+      renderCartModal();
+    }
+
+    async function applyReferralRewardIdInCart() {
+      const inputEl = document.getElementById("cart-reward-id-input");
+      const removeBtn = document.getElementById("remove-reward-id-btn");
+      const badgeEl = document.getElementById("reward-status-badge");
+      const msgEl = document.getElementById("cart-reward-msg");
+
+      const rewardId = (inputEl.value || "").trim().toUpperCase();
+      if (!rewardId) {
+        activeReferralRewardId = null;
+        if (badgeEl) badgeEl.innerText = "Empty";
+        if (msgEl) msgEl.innerHTML = `<span class="text-red-600">Please enter your Reward ID.</span>`;
+        renderCartModal();
+        return;
+      }
+
+      const loggedInRaw = sessionStorage.getItem("currentLoggedInUser");
+      if (!loggedInRaw) {
+        if (badgeEl) badgeEl.innerText = "Login Required";
+        if (msgEl) msgEl.innerHTML = `<span class="text-red-600">${tText("msg_login_required")}</span>`;
+        return;
+      }
+
+      const user = JSON.parse(loggedInRaw);
+      const currentEmail = (user.email || "").trim().toLowerCase();
+
+      if (badgeEl) badgeEl.innerText = "Checking...";
+
+      try {
+        const snap = await db.collection("referrals")
+          .where("rewardId", "==", rewardId)
+          .get();
+
+        if (snap.empty) {
+          activeReferralRewardId = null;
+          if (badgeEl) badgeEl.innerText = "Invalid ID";
+          if (msgEl) msgEl.innerHTML = `<span class="text-red-600">Reward ID not found in database.</span>`;
+          renderCartModal();
+          return;
+        }
+
+        const rDoc = snap.docs[0];
+        const rData = rDoc.data() || {};
+        const savedOwnerEmail = String(rData.ownerEmail || rData.referrerEmail || "").trim().toLowerCase();
+
+        if (!savedOwnerEmail || savedOwnerEmail !== currentEmail) {
+          activeReferralRewardId = null;
+          if (badgeEl) badgeEl.innerText = "Not Your ID";
+          if (msgEl) msgEl.innerHTML = `<span class="text-red-600">This Reward ID belongs to another user and cannot be used.</span>`;
+          renderCartModal();
+          return;
+        }
+
+        if (rData.isRewardClaimed === true) {
+          activeReferralRewardId = null;
+          if (badgeEl) badgeEl.innerText = "Already Used";
+          if (msgEl) msgEl.innerHTML = `<span class="text-red-600">This Reward ID has already been used.</span>`;
+          renderCartModal();
+          return;
+        }
+
+        const st = String(rData.status || "").toLowerCase();
+        const isApproved = Number(rData.stageIndex || 0) === 4 || st === "approved";
+        if (!isApproved) {
+          activeReferralRewardId = null;
+          if (badgeEl) badgeEl.innerText = "Not Approved";
+          if (msgEl) msgEl.innerHTML = `<span class="text-amber-700">This referral reward is not approved yet.</span>`;
+          renderCartModal();
+          return;
+        }
+
+        const rewardAmount = Number(rData.rewardAmount ?? 100);
+        if (rewardAmount <= 0) {
+          activeReferralRewardId = null;
+          if (badgeEl) badgeEl.innerText = "₹0 Reward";
+          if (msgEl) msgEl.innerHTML = `<span class="text-red-600">No reward discount available on this ID.</span>`;
+          renderCartModal();
+          return;
+        }
+
+        activeReferralRewardId = {
+          rewardId,
+          docId: rDoc.id,
+          ownerEmail: savedOwnerEmail,
+          amount: rewardAmount
+        };
+
+        if (inputEl) inputEl.readOnly = true;
+        if (removeBtn) removeBtn.classList.remove("hidden");
+        if (badgeEl) badgeEl.innerText = `Verified • ₹${rewardAmount}`;
+        if (msgEl) msgEl.innerHTML = `<span class="text-emerald-700 font-bold">✓ Reward ID verified (${rewardId}) — ₹${rewardAmount} discount applied.</span>`;
+        renderCartModal();
+      } catch (err) {
+        activeReferralRewardId = null;
+        if (badgeEl) badgeEl.innerText = "Error";
+        if (msgEl) msgEl.innerHTML = `<span class="text-red-600">${err.message}</span>`;
+        renderCartModal();
+      }
+    }
+
     function toggleExchangeCreditBox() {
       const isChecked = document.getElementById("exchange-credit-checkbox").checked;
       const box = document.getElementById("exchange-credit-input-container");
@@ -1317,6 +1496,7 @@
         emptyView.classList.remove("hidden");
         filledView.classList.add("hidden");
         activeCartCoupon = null;
+        activeReferralRewardId = null;
         activeExchangeCredit = null;
         return;
       }
@@ -1376,6 +1556,24 @@
         discountRow.classList.add("hidden");
       }
 
+      let rewardDeduction = 0;
+      const rewardRow = document.getElementById("bill-reward-row");
+      if (activeReferralRewardId) {
+        const loggedUser = JSON.parse(sessionStorage.getItem("currentLoggedInUser") || "{}");
+        const curEmail = (loggedUser.email || "").trim().toLowerCase();
+        if (curEmail && curEmail === activeReferralRewardId.ownerEmail) {
+          rewardDeduction = Math.min(Number(activeReferralRewardId.amount) || 0, subtotal + deliveryCharge - discountAmount);
+          rewardRow.classList.remove("hidden");
+          document.getElementById("bill-reward-id").innerText = activeReferralRewardId.rewardId;
+          document.getElementById("bill-reward-amount").innerText = `-₹${rewardDeduction}`;
+        } else {
+          activeReferralRewardId = null;
+          rewardRow.classList.add("hidden");
+        }
+      } else {
+        rewardRow.classList.add("hidden");
+      }
+
       let exchangeDeduction = 0;
       const exchangeRow = document.getElementById("bill-exchange-row");
       if (activeExchangeCredit) {
@@ -1387,7 +1585,7 @@
         exchangeRow.classList.add("hidden");
       }
 
-      const grandTotal = Math.max(0, subtotal + deliveryCharge - discountAmount - exchangeDeduction);
+      const grandTotal = Math.max(0, subtotal + deliveryCharge - discountAmount - rewardDeduction - exchangeDeduction);
       document.getElementById("bill-total-qty").innerText = totalQty;
       document.getElementById("bill-subtotal").innerText = `₹${subtotal}`;
       document.getElementById("bill-delivery").innerHTML = deliveryCharge === 0 
@@ -1510,6 +1708,7 @@
       }
 
       const user = JSON.parse(loggedInRaw);
+      const currentEmail = (user.email || "").trim().toLowerCase();
       const payElem = document.querySelector('input[name="cart-payment-mode"]:checked');
       const paymentMethod = payElem ? payElem.value : "COD";
 
@@ -1539,6 +1738,23 @@
         appliedCode = activeCartCoupon.code;
       }
 
+      let rewardDeduction = 0;
+      let rewardRefInfo = null;
+
+      if (activeReferralRewardId) {
+        const rSnap = await db.collection("referrals").doc(activeReferralRewardId.docId).get();
+        const rData = rSnap.exists ? (rSnap.data() || {}) : {};
+        const rOwner = String(rData.ownerEmail || rData.referrerEmail || "").trim().toLowerCase();
+        if (rSnap.exists && rOwner === currentEmail && rData.isRewardClaimed !== true) {
+          rewardDeduction = Math.min(Number(activeReferralRewardId.amount) || 0, subtotal + deliveryCharge - discountAmount);
+          rewardRefInfo = { ...activeReferralRewardId };
+        } else {
+          activeReferralRewardId = null;
+          renderCartModal();
+          return;
+        }
+      }
+
       let exchangeDeduction = 0;
       let exchangeRefInfo = null;
 
@@ -1553,7 +1769,7 @@
         exchangeRefInfo = { ...activeExchangeCredit };
       }
 
-      const grandTotal = Math.max(0, subtotal + deliveryCharge - discountAmount - exchangeDeduction);
+      const grandTotal = Math.max(0, subtotal + deliveryCharge - discountAmount - rewardDeduction - exchangeDeduction);
       const batchOrderGroup = "GRP-" + Math.floor(100000 + Math.random() * 900000);
 
       const orderContext = {
@@ -1561,6 +1777,8 @@
         deliveryCharge,
         discountAmount,
         appliedCode,
+        rewardDeduction,
+        rewardRefInfo,
         exchangeDeduction,
         exchangeRefInfo,
         grandTotal,
@@ -1568,10 +1786,10 @@
         paymentMethod
       };
 
-      if (grandTotal === 0 && exchangeDeduction > 0) {
+      if (grandTotal === 0 && (exchangeDeduction > 0 || rewardDeduction > 0)) {
         const isConfirmed = await showConfirm(`${tText("bill_grand_total")}: ₹0`);
         if (!isConfirmed) return;
-        await finalizeOrderInFirestore(orderContext, "EXCHANGE-ADJUSTED", "");
+        await finalizeOrderInFirestore(orderContext, "REWARD-ADJUSTED", "");
         return;
       }
 
@@ -1686,7 +1904,7 @@
 
           const isFirst = (i === 0);
           const netItemPayable = isFirst 
-            ? Math.max(0, itemAmount + ctx.deliveryCharge - ctx.discountAmount - (ctx.exchangeDeduction || 0)) 
+            ? Math.max(0, itemAmount + ctx.deliveryCharge - ctx.discountAmount - (ctx.rewardDeduction || 0) - (ctx.exchangeDeduction || 0)) 
             : itemAmount;
 
           await db.collection("orders").doc(singleOrderId).set({
@@ -1701,15 +1919,17 @@
             deliveryCharge: isFirst ? ctx.deliveryCharge : 0,
             couponUsed: isFirst ? (ctx.appliedCode || "None") : (ctx.appliedCode ? `Included in ${ctx.batchOrderGroup}` : "None"),
             discountGiven: isFirst ? ctx.discountAmount : 0,
+            rewardIdUsed: isFirst && ctx.rewardRefInfo ? ctx.rewardRefInfo.rewardId : "",
+            rewardDiscountDeducted: isFirst ? (ctx.rewardDeduction || 0) : 0,
             exchangeOrderIdUsed: isFirst && ctx.exchangeRefInfo ? ctx.exchangeRefInfo.orderId : "",
             exchangeCreditDeducted: isFirst ? (ctx.exchangeDeduction || 0) : 0,
             totalAmount: netItemPayable,
             cartGrandTotal: ctx.grandTotal,
-            paymentMethod: ctx.grandTotal === 0 && ctx.exchangeDeduction > 0 ? "Exchange Credit Adjusted" : ctx.paymentMethod,
+            paymentMethod: ctx.grandTotal === 0 && (ctx.exchangeDeduction > 0 || ctx.rewardDeduction > 0) ? "Reward/Exchange Adjusted" : ctx.paymentMethod,
             utrNumber: ctx.paymentMethod === "Online UPI" ? utrNumber : "",
             paymentScreenshot: ctx.paymentMethod === "Online UPI" ? paymentScreenshot : "",
-            paymentStatus: ctx.grandTotal === 0 && ctx.exchangeDeduction > 0 
-              ? `Paid via Exchange (${ctx.exchangeRefInfo.orderId})` 
+            paymentStatus: ctx.grandTotal === 0 && (ctx.exchangeDeduction > 0 || ctx.rewardDeduction > 0)
+              ? "Adjusted via Reward/Exchange"
               : (ctx.paymentMethod === "COD" ? "Pending (Cash on Delivery)" : `UPI Verification Pending (UTR: ${utrNumber})`), 
             deliveryStatus: "packing", 
             userEmail: (ctx.user.email || "").toLowerCase(), 
@@ -1718,6 +1938,15 @@
             shippingAddress: `${ctx.user.address || ""}, ${ctx.user.city || ""}, ${ctx.user.pincode || ""}`,
             orderDate: new Date().toLocaleString()
           });
+        }
+
+        if (ctx.rewardRefInfo && ctx.rewardRefInfo.docId) {
+          await db.collection("referrals").doc(ctx.rewardRefInfo.docId).set({
+            isRewardClaimed: true,
+            claimedByEmail: (ctx.user.email || "").trim().toLowerCase(),
+            claimedOrderGroupId: ctx.batchOrderGroup,
+            claimedAt: new Date().toISOString()
+          }, { merge: true });
         }
 
         if (ctx.exchangeRefInfo && ctx.exchangeRefInfo.docId) {
@@ -1739,6 +1968,7 @@
 
         shoppingCart = [];
         activeCartCoupon = null;
+        activeReferralRewardId = null;
         activeExchangeCredit = null;
         saveCartToStorage();
         closeCartModal();
