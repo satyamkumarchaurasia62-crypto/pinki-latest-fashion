@@ -1,7 +1,7 @@
 window.PINKI_LOCALE_EN = {
   // ===== META & COMMON =====
   brand_name: "Pinki Latest Fashions",
-  store_address: "Omicron-1, EWS Apartment, Lal Building, Block-C 193, Gautam Buddha Nagar, Uttar Pradesh",
+  store_address: "Omicron-1, Block-C 193, Greater Noida, Uttar Pradesh",
   store_hours: "Open Monday - Sunday (10 AM - 5 PM)",
   calling_helpline_label: "Calling Helpline (Calls Only)",
   calling_helpline: "+91 8130748293",
