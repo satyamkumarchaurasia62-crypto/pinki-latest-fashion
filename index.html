@@ -2366,5 +2366,42 @@
     });
   </script>
 
+  <!-- 5. Bot Direct Product Link Auto-Opener (?product=PM-101) -->
+  <script>
+    (function() {
+      const pid = new URLSearchParams(window.location.search).get("product");
+      if (!pid) return;
+
+      let opened = false;
+      let attempts = 0;
+
+      function tryOpenProduct() {
+        if (opened) return;
+        attempts++;
+
+        const list = typeof getActiveProductsArray === "function" ? getActiveProductsArray() : [];
+        const exactItem = list.find((p) => String(p.id).toUpperCase() === String(pid).trim().toUpperCase());
+
+        if (exactItem && typeof openProductDetailModal === "function") {
+          opened = true;
+          openProductDetailModal(exactItem.id);
+          return;
+        }
+
+        if (attempts < 25) {
+          setTimeout(tryOpenProduct, 200);
+        }
+      }
+
+      window.addEventListener("load", function() {
+        setTimeout(tryOpenProduct, 300);
+      });
+
+      window.addEventListener("siteLanguageChanged", function() {
+        setTimeout(tryOpenProduct, 200);
+      });
+    })();
+  </script>
+
 </body>
 </html>
